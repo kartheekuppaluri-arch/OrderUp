@@ -1,0 +1,96 @@
+import { Calendar, ArrowRight } from 'lucide-react';
+import type { DemoOrder, OrderPriority, OrderStatus } from '@/types';
+import { Avatar } from './Avatar';
+import { Badge, type BadgeVariant } from './Badge';
+import { cn } from '@/utils/cn';
+
+interface OrderTicketCardProps {
+  order: DemoOrder;
+  compact?: boolean;
+  interactive?: boolean;
+  onAdvanceStatus?: (orderId: string) => void;
+  className?: string;
+}
+
+const PRIORITY_MAP: Record<OrderPriority, { label: string; variant: BadgeVariant }> = {
+  urgent: { label: 'Rush', variant: 'tomato' },
+  high: { label: 'High', variant: 'mustard' },
+  normal: { label: 'Normal', variant: 'neutral' },
+};
+
+const NEXT_STATUS_LABEL: Record<OrderStatus, string> = {
+  todo: 'Start cooking',
+  in_progress: 'Mark served',
+  served: 'Reopen order',
+};
+
+export function OrderTicketCard({
+  order,
+  compact = false,
+  interactive = false,
+  onAdvanceStatus,
+  className,
+}: OrderTicketCardProps) {
+  const priorityInfo = PRIORITY_MAP[order.priority];
+  const isServed = order.status === 'served';
+
+  return (
+    <article
+      className={cn(
+        'group relative bg-[#FAF6EC] border border-[#292827] rounded-[3px] transition-all duration-150',
+        isServed ? 'opacity-85 shadow-[2px_2px_0px_rgba(41,40,39,0.45)]' : 'shadow-[3px_3px_0px_#292827]',
+        interactive && 'hover:-translate-y-0.5',
+        compact ? 'p-3' : 'p-3.5',
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">
+          {order.ticketCode}
+        </span>
+        <Badge variant={priorityInfo.variant} mono>
+          {priorityInfo.label}
+        </Badge>
+      </div>
+
+      <h4
+        className={cn(
+          'text-sm font-semibold text-[#292827] leading-snug',
+          isServed && 'line-through decoration-[#C83E32]/70',
+        )}
+      >
+        {order.title}
+      </h4>
+
+      <p className="mt-1 text-[11px] font-medium text-[#76726C]">{order.project}</p>
+
+      <div className="mt-3 pt-2.5 border-t border-dashed border-[#292827]/20 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Avatar
+            initials={order.assignee.initials}
+            name={order.assignee.name}
+            size="xs"
+            tone={isServed ? 'cream' : 'charcoal'}
+          />
+          <span className="text-xs text-[#292827] truncate">{order.assignee.name}</span>
+        </div>
+
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+          <Calendar className="h-3 w-3 text-[#C83E32]" aria-hidden="true" />
+          {order.deadline}
+        </span>
+      </div>
+
+      {interactive && onAdvanceStatus && (
+        <button
+          type="button"
+          onClick={() => onAdvanceStatus(order.id)}
+          className="mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-[11px] font-medium transition-colors duration-150 cursor-pointer"
+        >
+          <span>{NEXT_STATUS_LABEL[order.status]}</span>
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </button>
+      )}
+    </article>
+  );
+}

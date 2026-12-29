@@ -1,0 +1,1135 @@
+
+
+# ORDER UP
+## Phase 01 — Product Foundation, Visual Identity & Experience
+
+---
+
+# 1. PROJECT OVERVIEW
+
+You are building **ORDER UP**, a premium, modern project and task management platform designed primarily for student clubs, technical societies, college organisations and teams coordinating multiple events and initiatives.
+
+ORDER UP uses a restaurant kitchen as its central visual and conceptual metaphor.
+
+However, this is NOT a restaurant-management application.
+
+The restaurant terminology is simply the product's identity and interaction language. The actual purpose is to help student organisations manage projects, coordinate team members, distribute responsibilities, track deadlines and execute events efficiently.
+
+Think of ORDER UP as a project-management application with the personality of a restaurant kitchen.
+
+The platform should make organising a college club feel less chaotic, more structured and genuinely enjoyable.
+
+## The central metaphor
+
+| Product concept | ORDER UP terminology |
+|---|---|
+| Organisation | Workspace |
+| Projects and events | Projects |
+| Tasks | Orders |
+| Team members | Chefs / Crew |
+| Task board | Kitchen |
+| Completed tasks | Served |
+| Event readiness | Kitchen Rush |
+| Message-to-task extraction | Message Decoder |
+
+The terminology should be memorable without compromising clarity.
+
+A new user must be able to understand the application without needing to learn an entirely new vocabulary.
+
+Use conventional terms in supporting descriptions wherever necessary.
+
+For example:
+
+**Kitchen**
+
+"Every order, every deadline, every chef. Your entire workflow in one place."
+
+**Kitchen Rush**
+
+"Is everything ready before the big day?"
+
+**Message Decoder**
+
+"Turn chaotic group chats into actionable orders."
+
+---
+
+# 2. PRODUCT VISION
+
+ORDER UP should solve the following problems commonly experienced by student clubs:
+
+1. Responsibilities are distributed through WhatsApp and other group chats, making them difficult to track.
+2. People forget deadlines.
+3. Team members are assigned too many tasks without anyone noticing.
+4. Project progress is difficult to understand.
+5. Club leaders struggle to determine whether an event is actually ready.
+6. Information gets scattered across conversations, documents and spreadsheets.
+7. There is no clear overview of what needs attention immediately.
+
+The product should provide a unified workspace for handling these problems.
+
+## Product principles
+
+- Every task should have a clear status.
+- Every task should belong to a project.
+- Every assignment should be visible.
+- Important deadlines should be difficult to miss.
+- Workload should be transparent.
+- Analytics must reflect real application data.
+- Recommendations must be explainable.
+- Users must remain in control of important actions.
+- The interface should be visually interesting without sacrificing usability.
+
+## Target users
+
+The primary target audience is college student clubs and societies.
+
+Examples:
+- Technical clubs.
+- Coding clubs.
+- Cultural clubs.
+- Entrepreneurship cells.
+- College event committees.
+- Student-led communities.
+
+Design for teams with approximately 5–50 active members, while avoiding unnecessary limitations that would prevent larger teams from using the application.
+
+---
+
+# 3. VISUAL IDENTITY
+
+This is one of the most important parts of the project.
+
+ORDER UP must have a distinctive and recognisable visual identity.
+
+Do not produce a generic SaaS dashboard with a restaurant-themed logo pasted on top.
+
+The entire experience must reflect the chosen brand direction.
+
+## 3.1 Core colour palette
+
+Use these exact primary colours:
+
+| Colour | Hex | Intended use |
+|---|---|---|
+| Cream | `#F5EEDC` | Main background |
+| Tomato Red | `#C83E32` | Primary brand accent |
+| Charcoal | `#292827` | Typography and dark surfaces |
+
+Additional supporting colours may be introduced for borders, muted text, backgrounds, status indicators and charts.
+
+However, they must complement the main identity rather than replace it.
+
+### Cream
+
+The main canvas should feel warm, editorial and welcoming.
+
+Avoid making every surface pure white.
+
+Use variations of cream for:
+- Main page background.
+- Section backgrounds.
+- Cards.
+- Secondary surfaces.
+
+### Tomato red
+
+This is the principal accent colour.
+
+Use it for:
+- Primary CTAs.
+- Important highlights.
+- Active navigation states.
+- Important status indicators.
+- Brand elements.
+- Selected interactions.
+
+Do not make the entire application red.
+
+### Charcoal
+
+Use it for:
+- Main typography.
+- Navigation.
+- Important headings.
+- Strong borders.
+- Dark sections.
+- High-contrast interface elements.
+
+## 3.2 Visual direction
+
+The visual language should combine:
+
+- Editorial magazine design.
+- Modern productivity software.
+- Independent restaurant branding.
+- Premium digital product design.
+- Playful but controlled visual storytelling.
+
+The interface should feel art-directed.
+
+Use deliberate compositions rather than mechanically repeating the same card layout everywhere.
+
+### Typography
+
+Typography is a major part of the identity.
+
+Use a distinctive display typeface for large headlines and a highly readable sans-serif for application interfaces.
+
+Suggested combinations:
+
+- Display: DM Serif Display, Playfair Display or a similarly expressive editorial serif.
+- Interface: Inter, Geist or Manrope.
+
+Choose a combination that works well together.
+
+Use a clear hierarchy:
+- Large editorial headlines.
+- Strong section headings.
+- Readable body text.
+- Small uppercase labels where appropriate.
+- Monospaced typography for order IDs, timestamps or technical metadata where visually suitable.
+
+Do not use too many font families.
+
+Load fonts efficiently and provide sensible fallbacks.
+
+## 3.3 Shape language
+
+The visual language should not consist exclusively of rounded rectangles.
+
+Use a deliberate mixture of:
+- Sharp editorial containers.
+- Moderately rounded cards.
+- Thin borders.
+- Small-radius controls.
+- Offset elements.
+- Layered panels.
+- Occasional rotated labels and banners.
+
+The interface should feel designed rather than assembled from a component library's defaults.
+
+## 3.4 Iconography
+
+Use Lucide React.
+
+Maintain consistent:
+- Stroke weight.
+- Icon sizing.
+- Alignment.
+- Spacing.
+
+Avoid using emojis as the primary interface icon system.
+
+Emojis may be used sparingly in demo content where appropriate.
+
+## 3.5 Things to avoid
+
+Do not use these common AI-generated design patterns:
+
+- Random purple-blue gradients.
+- Excessive glassmorphism.
+- Large decorative gradient blobs.
+- Unnecessary glowing borders.
+- Excessive floating cards.
+- Random abstract circles.
+- Overly rounded everything.
+- Generic dashboard templates.
+- Unnecessary animations on every element.
+- Excessive use of shadows.
+- Arbitrary decorative elements that have no relationship with the product.
+
+The result should look like a real product with a deliberate brand identity.
+
+---
+
+# 4. LANDING PAGE — THE MOST IMPORTANT VISUAL EXPERIENCE
+
+Route: `/`
+
+The landing page should be exceptionally well designed.
+
+It is the first impression of ORDER UP and should immediately communicate that this is a thoughtful, professionally designed product.
+
+Do not build a conventional SaaS landing page with a heading, three cards and a pricing section.
+
+Instead, create a visually interesting, editorial experience with strong storytelling and interactive product demonstrations.
+
+## 4.1 Overall creative direction
+
+Imagine an independent restaurant's visual identity combined with the quality of a premium software product.
+
+The website should feel:
+- Confident.
+- Playful.
+- Editorial.
+- Modern.
+- Distinctive.
+- Professional.
+- Slightly unconventional.
+
+Use the cream, tomato red and charcoal palette consistently.
+
+The landing page should have a clear visual rhythm.
+
+Alternate between different compositions rather than repeating the same section layout.
+
+## 4.2 Navigation
+
+Create a clean navigation bar.
+
+Include:
+- ORDER UP logo/wordmark.
+- Product.
+- How it works.
+- Features.
+- A prominent "Open Kitchen" or "Get Started" CTA.
+
+The navigation should adapt to mobile screens.
+
+Use an appropriate sticky or scroll-responsive navigation treatment if it improves usability.
+
+The CTA should navigate to `/app`.
+
+The logo should return to the landing page.
+
+## 4.3 Hero section
+
+The hero section must make a strong first impression.
+
+It should include:
+
+### Main headline
+
+Use a bold editorial headline.
+
+Explore a direction such as:
+
+"Your club.
+One busy kitchen.
+Zero missed orders."
+
+This is an example, not an exact restriction. You may develop a stronger headline while preserving the concept.
+
+The headline should be large and visually distinctive.
+
+Use a staggered entrance animation for its different lines.
+
+### Supporting text
+
+Explain the product in one or two concise sentences.
+
+For example:
+
+"From chaotic group chats to perfectly organised events. Manage your club's projects, people and deadlines without losing your mind."
+
+Do not use generic marketing jargon.
+
+### Primary CTA
+
+Use a visually prominent CTA such as:
+
+"Enter the Kitchen"
+
+It must navigate to `/app`.
+
+### Secondary CTA
+
+Use a secondary CTA such as:
+
+"See how it works"
+
+It should smoothly scroll to the relevant section.
+
+### Hero visual composition
+
+Do not rely only on text.
+
+Create an interesting visual composition inspired by:
+- Restaurant order tickets.
+- Kitchen counters.
+- Editorial food posters.
+- Task slips.
+- Chef-related graphic motifs.
+- Project status labels.
+
+Possible visual elements:
+- A tilted order ticket.
+- A floating task card.
+- A bold red banner.
+- A small animated status indicator.
+- A stylised kitchen board.
+- A visual representation of tasks being completed.
+
+The composition must feel connected to the actual product.
+
+Avoid generic illustrations unrelated to ORDER UP.
+
+## 4.4 Hero animations
+
+Use Motion for React.
+
+Implement carefully designed animations such as:
+
+- Staggered headline entrance.
+- Supporting text reveal.
+- CTA entrance.
+- Subtle movement of the hero visual.
+- Small floating ticket elements.
+- Controlled rotation or translation.
+- Scroll-linked transitions where appropriate.
+
+The animations should feel intentional.
+
+Do not make the entire page bounce or move continuously.
+
+Avoid animation that delays access to the main application.
+
+## 4.5 Typing animation
+
+Include a self-typing or rotating text element somewhere in the hero or an appropriate nearby section.
+
+Possible rotating phrases:
+
+- "Too many orders?"
+- "Deadlines everywhere?"
+- "Who's handling this?"
+- "Is the event ready?"
+
+It should communicate the organisational chaos ORDER UP helps solve.
+
+Ensure:
+- The animation does not cause layout shifts.
+- Text remains readable.
+- It does not run excessively fast.
+- Reduced-motion users receive a static alternative.
+
+## 4.6 Marquee
+
+Include an editorial horizontal marquee.
+
+Potential content:
+
+"PLAN IT. ASSIGN IT. TRACK IT. SERVE IT."
+
+Or:
+
+"GOOD EVENTS DON'T JUST HAPPEN. THEY GET ORGANISED."
+
+Use a controlled continuous scrolling animation.
+
+It should:
+- Work across desktop and mobile.
+- Avoid excessive CPU usage.
+- Pause when appropriate if interactive.
+- Respect reduced-motion preferences.
+
+Do not add multiple competing marquees.
+
+## 4.7 Editorial tilted banners
+
+Use tilted banners or rotated typography as an occasional visual device.
+
+Examples:
+- A tomato-red banner containing "ORDER UP!"
+- A small rotated "IN THE KITCHEN" label.
+- An editorial strip containing a product slogan.
+
+These elements should reinforce the brand.
+
+Do not rotate important interface controls or make text difficult to read.
+
+---
+
+# 5. LANDING PAGE STORYTELLING
+
+Create a sequence of sections that explain the product through its kitchen metaphor.
+
+Each section should have a distinct composition.
+
+## Section 1 — The chaos
+
+Headline direction:
+
+"Every great event starts with a little chaos."
+
+Show a visual representation of messy task management.
+
+Use:
+- Scattered task tickets.
+- Different deadlines.
+- Unassigned responsibilities.
+- A visually interesting composition.
+
+This is a storytelling section, not a real interactive feature.
+
+It should communicate the problem without becoming visually overwhelming.
+
+## Section 2 — The kitchen
+
+Headline direction:
+
+"Bring every order into one kitchen."
+
+Introduce the task board.
+
+Show a convincing product preview with:
+- To Do.
+- In Progress.
+- Served.
+
+Include realistic task cards with:
+- Task titles.
+- Priority indicators.
+- Assignees.
+- Deadlines.
+
+The preview should look like an actual application interface.
+
+Prefer reusing real application components where practical.
+
+Avoid creating a completely separate fake design system for the preview.
+
+## Section 3 — The crew
+
+Headline direction:
+
+"Everyone has a role. Everyone has an order."
+
+Show how crew members and workload are organised.
+
+Include a visual representation of:
+- Team members.
+- Assignments.
+- Workload.
+- Progress.
+
+## Section 4 — Kitchen Rush
+
+Headline direction:
+
+"Before the big day, know where you stand."
+
+Introduce event readiness intelligence.
+
+Show a visual readiness indicator.
+
+For example, a readiness score with:
+- Completed work.
+- Outstanding orders.
+- Important deadlines.
+- Items needing attention.
+
+Make it clear that this feature helps users understand event readiness.
+
+Do not present fake live statistics as real product data.
+
+## Section 5 — Message Decoder
+
+Headline direction:
+
+"Your group chat is not a project manager."
+
+Explain how informal conversations can become structured tasks.
+
+Show a small example:
+
+Input:
+"Rahul, please confirm the venue by Friday."
+
+Output:
+- Confirm venue.
+- Suggested assignee: Rahul.
+- Deadline: Friday.
+
+Make it visually obvious that proposed tasks are reviewed before creation.
+
+## Section 6 — Final CTA
+
+Use a strong final visual section.
+
+Potential headline:
+
+"Ready to run a tighter kitchen?"
+
+CTA:
+
+"Enter ORDER UP"
+
+Navigate to `/app`.
+
+## Footer
+
+Include:
+- Brand wordmark.
+- Short product description.
+- Navigation links.
+- Relevant project information.
+- Copyright notice.
+
+Do not invent social media accounts or external links.
+
+---
+
+# 6. SCROLL-DRIVEN INTERACTION
+
+Scroll-driven motion is important to the intended aesthetic.
+
+Use it selectively.
+
+Possible effects:
+- Hero visual moves slightly as the user scrolls.
+- Editorial banners reveal themselves.
+- Section content enters through staggered transitions.
+- Product-preview elements move subtly.
+- Background sections transition between cream and charcoal.
+- Decorative elements respond to scroll progress.
+
+The objective is to make the page feel alive.
+
+Do not create motion that makes scrolling difficult.
+
+Do not lock the page into unnecessary scroll sequences.
+
+Ensure the site remains usable without animation.
+
+Use the Motion library rather than introducing several animation libraries.
+
+---
+
+# 7. INTERACTIVE PRODUCT PREVIEW
+
+This is an important enhancement.
+
+The landing page should contain at least one product preview that users can interact with.
+
+For example, a miniature Kitchen board with:
+- Three status columns.
+- Sample task cards.
+- A status toggle or tab.
+- A project selector or small interaction.
+
+The interaction should be genuine, not a static screenshot disguised as an interactive element.
+
+It must:
+- Respond to user interaction.
+- Have sensible visual feedback.
+- Work on mobile.
+- Be lightweight.
+- Avoid interfering with the actual `/app` experience.
+
+Where possible, reuse actual application components.
+
+Do not duplicate complex business logic purely for the landing page preview.
+
+---
+
+# 8. APPLICATION SHELL
+
+Route: `/app`
+
+Build the main application shell.
+
+This phase establishes the visual and architectural foundation. Full project and task functionality is implemented in Phase 2.
+
+## 8.1 Overall layout
+
+The desktop layout should contain:
+
+### Sidebar
+
+Include:
+- ORDER UP logo.
+- Workspace identity.
+- Navigation links.
+- Optional workspace switcher placeholder if appropriate.
+- Settings navigation.
+- A small contextual footer area.
+
+Navigation:
+
+1. Overview
+2. Kitchen
+3. Crew
+4. Kitchen Intelligence
+5. Message Decoder
+6. Settings
+
+Use Lucide icons.
+
+The active navigation item should be visually distinctive.
+
+Use tomato red selectively.
+
+### Main content area
+
+Include:
+- Page heading.
+- Optional description.
+- Contextual actions.
+- Main page content.
+
+Use consistent spacing.
+
+### Mobile navigation
+
+On mobile:
+- Replace the full desktop sidebar with a usable compact navigation.
+- Use a drawer, collapsible menu or bottom navigation depending on what fits the product best.
+- Ensure every major section remains accessible.
+- Avoid horizontal overflow.
+
+Do not simply shrink the desktop sidebar.
+
+## 8.2 Workspace identity
+
+Create a fictional technical student club workspace for demonstration purposes.
+
+Example:
+
+"VIT Tech Collective"
+
+This is sample content, not an assumption about a real organisation.
+
+Use the workspace name consistently in the interface.
+
+Do not add account authentication or user-management infrastructure in this phase.
+
+## 8.3 Page placeholders
+
+Create routes and basic page layouts for:
+
+- Overview.
+- Kitchen.
+- Crew.
+- Kitchen Intelligence.
+- Message Decoder.
+- Settings.
+
+The pages may have clearly labelled Phase 1 placeholders.
+
+However:
+- Navigation must work.
+- Route transitions must work.
+- Page headers must be consistent.
+- No buttons should falsely suggest completed functionality.
+
+Do not create fake analytics.
+
+Do not build Phase 2 or Phase 3 functionality prematurely.
+
+---
+
+# 9. COMPONENT AND DESIGN SYSTEM
+
+Build reusable interface components.
+
+At minimum, consider:
+
+## Layout components
+- AppShell.
+- Sidebar.
+- MobileNavigation.
+- PageHeader.
+- MainContent.
+- SectionContainer.
+
+## Shared UI
+- Button.
+- Input.
+- Textarea.
+- Select.
+- Badge.
+- Card.
+- Modal/Dialog.
+- Dropdown.
+- Tooltip.
+- Avatar.
+- EmptyState.
+- LoadingState.
+- Toast notification.
+
+Do not build every component in advance if it is not required.
+
+However, establish a consistent system that later phases can extend.
+
+## Button variants
+
+Include:
+- Primary.
+- Secondary.
+- Outline.
+- Ghost.
+- Destructive.
+
+Support:
+- Disabled state.
+- Loading state where relevant.
+- Focus state.
+- Hover state.
+- Active state.
+
+## Design tokens
+
+Centralise:
+- Colours.
+- Typography.
+- Spacing.
+- Border radius.
+- Shadows.
+- Transitions.
+- Breakpoints where practical.
+
+Avoid scattering arbitrary values across components.
+
+Use CSS variables or an equivalent maintainable approach.
+
+---
+
+# 10. TECHNICAL STACK
+
+Use the following stack unless the existing project has a strong reason to retain an alternative.
+
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router.
+- Zustand.
+- Motion for React.
+- Lucide React.
+- Zod.
+- dnd-kit.
+- Recharts.
+- Vitest.
+
+The first phase does not need to implement every dependency's functionality, but establish a sensible foundation for later phases.
+
+Avoid installing unnecessary packages.
+
+Use compatible versions.
+
+## Architecture principles
+
+- Functional React components.
+- TypeScript throughout.
+- Reusable components.
+- Separation of business logic and presentation.
+- Clear feature boundaries.
+- Minimal global state in Phase 1.
+- Consistent naming.
+- No giant monolithic components.
+- No unnecessary abstraction.
+
+Suggested structure:
+
+```text
+ORDER-UP/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   │
+│   ├── components/
+│   │   ├── landing/
+│   │   ├── layout/
+│   │   ├── shared/
+│   │   ├── kitchen/
+│   │   ├── orders/
+│   │   ├── crew/
+│   │   └── analytics/
+│   │
+│   ├── features/
+│   │   ├── projects/
+│   │   ├── orders/
+│   │   ├── crew/
+│   │   ├── intelligence/
+│   │   └── message-decoder/
+│   │
+│   ├── hooks/
+│   │
+│   ├── services/
+│   │
+│   ├── store/
+│   │
+│   ├── types/
+│   │
+│   ├── utils/
+│   │
+│   ├── pages/
+│   │
+│   ├── App.tsx
+│   ├── main.tsx
+│   └── index.css
+│
+├── ORDER_UP_01_FOUNDATION.md
+├── ORDER_UP_02_CORE_PRODUCT.md
+├── ORDER_UP_03_INTELLIGENCE_AND_POLISH.md
+├── PROJECT_CONTEXT.md
+├── package.json
+└── README.md
+```
+
+This is a suggested structure, not an instruction to create empty folders for every future feature.
+
+Adapt it to the actual implementation.
+
+---
+
+# 11. RESPONSIVENESS
+
+The application must be designed for desktop, tablet and mobile.
+
+## Desktop
+
+Prioritise:
+- Spacious layouts.
+- Clear navigation.
+- Useful information density.
+- Multi-column sections.
+- Full application sidebar.
+
+## Tablet
+
+Adapt:
+- Navigation.
+- Card grids.
+- Board layout.
+- Spacing.
+- Content widths.
+
+## Mobile
+
+Prioritise:
+- Readable typography.
+- Compact navigation.
+- Touch-friendly controls.
+- Properly stacked layouts.
+- No horizontal page overflow.
+- Usable forms and dialogs.
+
+The landing page must also be responsive.
+
+Do not treat mobile as an afterthought.
+
+---
+
+# 12. ACCESSIBILITY AND MOTION
+
+Implement:
+
+- Semantic HTML.
+- Keyboard-accessible navigation.
+- Visible focus indicators.
+- Accessible form labels.
+- Suitable contrast.
+- Descriptive button labels.
+- Proper dialog behaviour.
+- Reduced-motion support.
+
+Animations must be progressively enhanced.
+
+If a user has enabled reduced motion, remove or substantially reduce nonessential animation.
+
+Avoid excessive parallax or motion that may cause discomfort.
+
+---
+
+# 13. PERFORMANCE
+
+Keep the initial experience fast.
+
+Consider:
+- Lazy loading where useful.
+- Avoiding unnecessarily large images.
+- Optimising font loading.
+- Avoiding excessive animation work.
+- Avoiding unnecessary dependencies.
+- Keeping components reasonably small.
+
+Do not sacrifice maintainability for premature micro-optimisation.
+
+The landing page should load quickly and the application should remain responsive.
+
+---
+
+# 14. PROJECT CONTINUITY — PROJECT_CONTEXT.MD
+
+Create `PROJECT_CONTEXT.md` in the project root.
+
+This document is essential.
+
+It is the continuity record for all three development phases.
+
+Record the following:
+
+## Product
+- Product purpose.
+- Target users.
+- Product hierarchy.
+- Kitchen terminology.
+
+## Design
+- Primary colours.
+- Typography.
+- Design tokens.
+- Component conventions.
+- Animation conventions.
+- Responsive design decisions.
+
+## Technical architecture
+- Framework.
+- Dependencies and versions.
+- Folder structure.
+- Routing.
+- State-management decisions.
+- Component architecture.
+
+## Implementation
+- Pages created.
+- Components created.
+- Functionality completed.
+- Functionality intentionally deferred.
+- Important file locations.
+
+## Verification
+- Commands used.
+- Build results.
+- Tests actually run.
+- Known issues.
+
+## Future phases
+
+Clearly document that:
+
+Phase 2 will implement:
+- Projects.
+- Tasks.
+- Kitchen board.
+- Crew.
+- Smart assignment.
+- Persistence.
+- Activity history.
+- Real dashboard data.
+
+Phase 3 will implement:
+- Kitchen Rush.
+- Readiness intelligence.
+- Weather.
+- Message Decoder.
+- Analytics.
+- Final quality and documentation.
+
+Update this file at the end of every phase.
+
+Do not let it become an outdated description of what the application was supposed to be. It must describe what actually exists.
+
+---
+
+# 15. IMPLEMENTATION RULES
+
+Follow these rules throughout development.
+
+1. Inspect the existing repository before changing anything.
+2. Preserve useful existing work.
+3. Implement the specification instead of merely proposing a plan.
+4. Do not implement later-phase features prematurely.
+5. Do not create fake functionality.
+6. Do not hardcode analytics.
+7. Do not introduce unnecessary dependencies.
+8. Do not create enormous components.
+9. Do not duplicate state or styling unnecessarily.
+10. Use proper TypeScript types.
+11. Make buttons and links functional.
+12. Avoid browser alerts and browser confirmation dialogs.
+13. Use consistent naming conventions.
+14. Handle errors gracefully.
+15. Test the actual application rather than assuming it works.
+16. Do not claim that tests or workflows passed unless they were actually run.
+17. Explain important architectural decisions.
+18. Update PROJECT_CONTEXT.md.
+
+When uncertain about a minor implementation detail, choose the simplest maintainable solution that preserves the product direction.
+
+Do not repeatedly stop to ask about small choices that can reasonably be decided by an experienced developer.
+
+Ask for clarification only when an unresolved decision materially changes the product or architecture.
+
+---
+
+# 16. PHASE 1 ACCEPTANCE CRITERIA
+
+Phase 1 is complete only when all of the following are satisfied.
+
+### Landing page
+- Distinctive ORDER UP visual identity.
+- Editorial hero section.
+- Strong typography.
+- Primary and secondary CTAs.
+- Functional navigation.
+- Typing or rotating text.
+- Marquee.
+- Appropriate scroll-driven motion.
+- Tilted editorial elements.
+- Product storytelling sections.
+- Interactive product preview.
+- Responsive footer.
+
+### Application shell
+- `/app` works.
+- Sidebar navigation works.
+- Mobile navigation works.
+- All six main navigation routes exist.
+- Shared page layout exists.
+- Visual identity is consistent.
+
+### Engineering
+- React and TypeScript foundation is established.
+- Routing works.
+- Design tokens exist.
+- Components are reusable.
+- No major build errors.
+- No major runtime errors.
+- Responsive layouts are usable.
+- Reduced-motion support is implemented.
+
+### Documentation
+- PROJECT_CONTEXT.md exists.
+- It accurately documents the implementation.
+- It records outstanding work for later phases.
+
+---
+
+# 17. FINAL INSTRUCTIONS
+
+Work as an experienced product engineer.
+
+Do not treat this as a quick UI-generation exercise.
+
+The goal is to create the foundation of a real, polished product that can be extended into a functional application.
+
+The landing page should be memorable.
+
+The application shell should be coherent.
+
+The architecture should be maintainable.
+
+The implementation should be understandable to the developer reviewing it.
+
+Complete Phase 1 before proceeding to anything else.
+
+At the end, provide a concise but detailed report containing:
+
+1. What was implemented.
+2. Important design decisions.
+3. Important architecture decisions.
+4. Files created and modified.
+5. Commands to run the application.
+6. Actual build results.
+7. Tests actually run, if any.
+8. Known limitations.
+9. Confirmation that PROJECT_CONTEXT.md has been updated.
+
+Do not begin Phase 2 automatically.
+

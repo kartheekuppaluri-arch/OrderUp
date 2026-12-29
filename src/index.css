@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "DM Serif Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-cream: #F5EEDC;
+  --color-cream-light: #FAF6EC;
+  --color-cream-dark: #EAE0C8;
+  --color-cream-deep: #DDD0B4;
+
+  --color-tomato: #C83E32;
+  --color-tomato-hover: #B03227;
+  --color-tomato-soft: #F7E1DE;
+
+  --color-charcoal: #292827;
+  --color-charcoal-light: #4A4845;
+  --color-charcoal-muted: #6E6B66;
+  --color-charcoal-dark: #1C1B1A;
+
+  --color-herb: #2F6F4E;
+  --color-herb-soft: #DFEDE4;
+  --color-mustard: #C48A1E;
+  --color-mustard-soft: #F9EED6;
+}
+
+:root {
+  --bg-canvas: #F5EEDC;
+  --bg-surface: #FAF6EC;
+  --bg-surface-muted: #EAE0C8;
+  --bg-dark: #292827;
+  --bg-dark-elevated: #343230;
+
+  --accent-primary: #C83E32;
+  --accent-primary-hover: #B03227;
+  --accent-primary-soft: #F7E1DE;
+
+  --text-primary: #292827;
+  --text-secondary: #54514C;
+  --text-muted: #76726C;
+  --text-on-dark: #F5EEDC;
+
+  --border-subtle: rgba(41, 40, 39, 0.14);
+  --border-strong: rgba(41, 40, 39, 0.85);
+
+  --radius-sharp: 2px;
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --shadow-ticket: 4px 4px 0px #292827;
+  --shadow-ticket-sm: 2px 2px 0px #292827;
+  --shadow-elevated: 0 12px 32px -8px rgba(41, 40, 39, 0.12);
+
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-base: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Marquee animation */
+@keyframes orderup-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: orderup-marquee 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle ticket perforation edge */
+.ticket-edge-bottom {
+  background-image: radial-gradient(circle at 8px 100%, transparent 4px, #FAF6EC 4.5px);
+  background-size: 16px 8px;
+  background-repeat: repeat-x;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
