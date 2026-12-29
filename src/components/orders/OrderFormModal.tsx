@@ -1,0 +1,338 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Sparkles, Check } from 'lucide-react';
+import { toast } from 'sonner';
+import type { Order, OrderPriority } from '@/types';
+import { Modal } from '@/components/shared/Modal';
+import { Button } from '@/components/shared/Button';
+import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
+import { useKitchenStore } from '@/store/useKitchenStore';
+import { recommendChefsForOrder } from '@/utils/smartAssignment';
+import { orderFormSchema } from '@/utils/validation';
+
+interface OrderFormModalProps {
+  open: boolean;
+  onClose: () => void;
+  order?: Order | null;
+  defaultProjectId?: string;
+}
+
+const PRIORITY_OPTIONS: Array<{ value: OrderPriority; label: string }> = [
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' },
+  { value: 'urgent', label: 'Urgent' },
+];
+
+export function OrderFormModal({
+  open,
+  onClose,
+  order,
+  defaultProjectId,
+}: OrderFormModalProps) {
+  const projects = useKitchenStore((state) => state.projects);
+  const crew = useKitchenStore((state) => state.crew);
+  const orders = useKitchenStore((state) => state.orders);
+  const createOrder = useKitchenStore((state) => state.createOrder);
+  const updateOrder = useKitchenStore((state) => state.updateOrder);
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [projectId, setProjectId] = useState('');
+  const [assigneeId, setAssigneeId] = useState<string>('');
+  const [priority, setPriority] = useState<OrderPriority>('medium');
+  const [dueDate, setDueDate] = useState('');
+  const [showRecommendations, setShowRecommendations] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!open) return;
+    if (order) {
+      setTitle(order.title);
+      setDescription(order.description);
+      setProjectId(order.projectId);
+      setAssigneeId(order.assigneeId ?? '');
+      setPriority(order.priority);
+      setDueDate(order.dueDate ?? '');
+    } else {
+      const fallbackProject =
+        defaultProjectId && defaultProjectId !== 'all'
+          ? defaultProjectId
+          : projects[0]?.id ?? '';
+      setTitle('');
+      setDescription('');
+      setProjectId(fallbackProject);
+      setAssigneeId('');
+      setPriority('medium');
+      setDueDate('');
+    }
+    setShowRecommendations(false);
+    setErrors({});
+  }, [open, order, defaultProjectId, projects]);
+
+  const recommendations = useMemo(() => {
+    if (!showRecommendations) return [];
+    return recommendChefsForOrder(
+      {
+        title,
+        description,
+        priority,
+        dueDate: dueDate.trim() || null,
+      },
+      crew,
+      orders,
+    ).slice(0, 3);
+  }, [showRecommendations, title, description, priority, dueDate, crew, orders]);
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const parsed = orderFormSchema.safeParse({
+      title,
+      description,
+      projectId,
+      assigneeId: assigneeId === '' ? null : assigneeId,
+      priority,
+      dueDate: dueDate.trim() === '' ? null : dueDate,
+    });
+
+    if (!parsed.success) {
+      const nextErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? 'form');
+        if (!nextErrors[key]) nextErrors[key] = issue.message;
+      }
+      setErrors(nextErrors);
+      return;
+    }
+
+    try {
+      if (order) {
+        updateOrder(order.id, parsed.data);
+        toast.success(`Updated ${order.ticketNumber}.`);
+      } else {
+        const created = createOrder(parsed.data);
+        toast.success(`Created ${created.ticketNumber}: ${created.title}`);
+      }
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Unable to save order.');
+    }
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={order ? `Edit ${order.ticketNumber}` : 'New Order'}
+      subtitle="Every order belongs to a project and enters the Kitchen in To Do."
+    >
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label
+            htmlFor="order-title"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1"
+          >
+            Order Title <span className="text-[#C83E32]">*</span>
+          </label>
+          <input
+            id="order-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Confirm auditorium booking"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+          />
+          {errors.title && <p className="mt-1 text-xs text-[#C83E32]">{errors.title}</p>}
+        </div>
+
+        <div>
+          <label
+            htmlFor="order-description"
+            className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1"
+          >
+            Notes / Instructions
+          </label>
+          <textarea
+            id="order-description"
+            rows={2}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Add context, links, or handoff notes..."
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+          />
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <label
+              htmlFor="order-project"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1"
+            >
+              Project <span className="text-[#C83E32]">*</span>
+            </label>
+            <select
+              id="order-project"
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            >
+              <option value="">Select a project...</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            {errors.projectId && (
+              <p className="mt-1 text-xs text-[#C83E32]">{errors.projectId}</p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="order-priority"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1"
+            >
+              Priority
+            </label>
+            <select
+              id="order-priority"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as OrderPriority)}
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            >
+              {PRIORITY_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-3.5">
+          <div>
+            <div className="flex items-center justify-between mb-1">
+              <label
+                htmlFor="order-assignee"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#292827]"
+              >
+                Assigned Chef
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowRecommendations((prev) => !prev)}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C83E32] hover:underline cursor-pointer"
+              >
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                {showRecommendations ? 'Hide suggestions' : 'Recommend Chef'}
+              </button>
+            </div>
+            <select
+              id="order-assignee"
+              value={assigneeId}
+              onChange={(e) => setAssigneeId(e.target.value)}
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            >
+              <option value="">Unassigned</option>
+              {crew.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.role})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="order-due"
+              className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1"
+            >
+              Deadline (Optional)
+            </label>
+            <input
+              id="order-due"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            />
+            {errors.dueDate && <p className="mt-1 text-xs text-[#C83E32]">{errors.dueDate}</p>}
+          </div>
+        </div>
+
+        {/* Smart Assignment Recommendation Panel */}
+        {showRecommendations && (
+          <div className="rounded-[6px] border border-[#292827]/25 bg-[#F5EEDC] p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#292827]">
+                Smart Chef Recommendations
+              </span>
+              <span className="font-mono text-[10px] text-[#76726C]">
+                Deterministic • You approve
+              </span>
+            </div>
+
+            {recommendations.length === 0 ? (
+              <p className="text-xs text-[#54514C]">
+                No available crew members right now (either none added or all are marked unavailable). You can leave this order unassigned.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {recommendations.map((rec, index) => {
+                  const isSelected = assigneeId === rec.member.id;
+                  return (
+                    <div
+                      key={rec.member.id}
+                      className="rounded-[5px] border border-[#292827]/18 bg-[#FAF6EC] p-2.5 flex flex-col gap-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-semibold text-[#292827]">
+                            {index === 0 ? '★ ' : ''}
+                            {rec.member.name}
+                          </span>
+                          <span className="ml-1.5 text-[11px] text-[#76726C]">
+                            {rec.member.role}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setAssigneeId(rec.member.id)}
+                          className={`inline-flex items-center gap-1 rounded-[4px] px-2.5 py-1 text-[11px] font-semibold border cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#292827] text-[#F5EEDC] border-[#292827]'
+                              : 'bg-[#EAE0C8] text-[#292827] border-[#292827]/25 hover:bg-[#C83E32] hover:text-[#F5EEDC]'
+                          }`}
+                        >
+                          {isSelected && <Check className="h-3 w-3" aria-hidden="true" />}
+                          {isSelected ? 'Selected' : 'Assign'}
+                        </button>
+                      </div>
+
+                      <p className="text-[11px] text-[#54514C]">{rec.reasons[0]}</p>
+
+                      <CrewWorkloadBar
+                        activeCount={rec.workload.activeCount}
+                        status={rec.workload.status}
+                        compact
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-end gap-2.5">
+          <Button variant="outline" size="sm" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" size="sm" disabled={projects.length === 0}>
+            {order ? 'Save Changes' : 'Create Order'}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

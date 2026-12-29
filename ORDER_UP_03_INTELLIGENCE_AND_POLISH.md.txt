@@ -1,0 +1,862 @@
+# ORDER UP — PHASE 3: INTELLIGENCE, INTEGRATIONS & FINAL POLISH
+
+**Document:** `ORDER_UP_03_INTELLIGENCE_AND_POLISH.md`  
+**Project:** ORDER UP  
+**Phase:** 3 — Final Implementation  
+**Objective:** Transform the existing ORDER UP application into a complete, intelligent, polished project-management platform for student clubs.
+
+---
+
+# 1. YOUR ROLE AND IMPLEMENTATION RULES
+
+You are working on the existing ORDER UP codebase.
+
+Phase 1 established the visual identity, landing page, application shell and navigation.
+
+Phase 2 implemented the core product: workspace management, projects, orders, crew management, workload calculations, smart assignment, LocalStorage persistence, validation and the Kitchen board.
+
+Phase 3 must complete the remaining product features and bring the application to a submission-ready state.
+
+## Mandatory rules
+
+1. Read `PROJECT_CONTEXT.md` before making changes.
+2. Read this document completely before implementation.
+3. Inspect the existing source code and understand the current architecture.
+4. Preserve the existing visual identity, component architecture and working functionality.
+5. Extend existing stores, utilities and components wherever possible.
+6. Do not rewrite Phase 1 or Phase 2 features simply because you prefer a different implementation.
+7. Do not introduce unnecessary dependencies.
+8. Do not create fake functionality, fake analytics, placeholder buttons or fabricated API responses.
+9. All user-facing controls must work.
+10. Keep the application usable when external APIs fail.
+11. Update tests and `PROJECT_CONTEXT.md` to reflect the actual implementation.
+
+**Important:** This is the final implementation phase. Prioritise completing the required features over introducing additional experimental features.
+
+---
+
+# 2. PHASE 3 FEATURE OVERVIEW
+
+Implement the following:
+
+1. Kitchen Intelligence — actual event-readiness analysis.
+2. Open-Meteo integration — weather intelligence for outdoor events.
+3. Message Decoder — convert pasted group-chat messages into reviewable order suggestions.
+4. Analytics — meaningful visualisation of real workspace data.
+5. Improved Smart Assignment — better workload-aware recommendations where appropriate.
+6. Settings improvements — workspace data management and safe export/import.
+7. Final UX, accessibility, responsiveness and performance improvements.
+8. Documentation and submission readiness.
+
+The existing routes should be completed rather than replaced.
+
+---
+
+# 3. KITCHEN INTELLIGENCE — `/app/intelligence`
+
+This is one of the most important features of ORDER UP.
+
+The purpose is to answer:
+
+**"How ready is our club for its upcoming event, and what should we fix first?"**
+
+The page must use actual data from the Zustand store.
+
+Do not hardcode readiness values.
+
+## 3.1 Readiness score
+
+Implement a readiness score between 0 and 100.
+
+The score must be deterministic and derived from existing workspace data.
+
+Consider these factors:
+
+- Overall order completion.
+- Number of unfinished orders.
+- Overdue orders.
+- High-priority and urgent unfinished orders.
+- Time remaining until the project deadline.
+- Crew workload imbalance.
+- Whether important orders are assigned.
+
+Use a transparent weighted formula. Document the weights in the utility implementing the calculation.
+
+Suggested approach:
+
+| Factor | Suggested weight |
+|---|---:|
+| Order completion | 35% |
+| Overdue order penalty | 25% |
+| High/urgent pending order penalty | 15% |
+| Deadline pressure | 15% |
+| Crew workload balance | 10% |
+
+Normalise each factor so the final result stays within 0–100.
+
+Avoid double-counting the same issue excessively. For example, an overdue urgent order should not cause an unreasonable penalty simply because it belongs to two categories.
+
+Handle edge cases:
+
+- No orders.
+- No active project.
+- No project deadline.
+- Project deadline already passed.
+- No crew members.
+- No assigned orders.
+- All orders already served.
+
+Do not show a misleading 100% readiness score when there is insufficient information. Explain when the score is unavailable or based on limited information.
+
+## 3.2 Readiness status
+
+Map the score to three understandable states:
+
+- 80–100: READY
+- 50–79: NEEDS ATTENTION
+- 0–49: AT RISK
+
+Make these thresholds easy to understand.
+
+Display:
+
+- Readiness score.
+- Status label.
+- A visual progress indicator.
+- A short explanation of the current state.
+- Last calculated timestamp, if appropriate.
+
+## 3.3 Actionable insights
+
+The intelligence page must explain why a project is not ready.
+
+Generate insights from actual data.
+
+Examples:
+
+- "3 orders are overdue."
+- "The venue confirmation is still incomplete."
+- "Rahul has 6 active orders, while other chefs have fewer."
+- "2 urgent orders remain unfinished."
+- "The event is approaching and 40% of orders remain pending."
+
+Each insight should ideally:
+
+- Identify the underlying problem.
+- Explain why it matters.
+- Suggest a practical next action.
+- Link to the relevant project, order or crew member when possible.
+
+Do not generate generic advice unrelated to actual data.
+
+Sort the most important issues first.
+
+Do not automatically change task status, reassign chefs or modify deadlines. Intelligence should recommend; the user decides.
+
+## 3.4 Project selection
+
+Allow users to select a project for analysis.
+
+Show the selected project's:
+
+- Name.
+- Event date/deadline.
+- Completion percentage.
+- Pending orders.
+- Overdue orders.
+- Urgent orders.
+- Crew workload summary.
+- Readiness score.
+
+Support workspaces containing multiple projects.
+
+If a project is archived or has no relevant information, handle it gracefully.
+
+---
+
+# 4. WEATHER INTELLIGENCE — OPEN-METEO
+
+Integrate the public Open-Meteo API.
+
+This is the external API component of the project and should solve a real club-management problem.
+
+**Problem solved:** Student clubs frequently organise outdoor events. Weather conditions can affect event planning, logistics and venue arrangements.
+
+The application should provide weather information relevant to an outdoor project.
+
+## 4.1 API integration
+
+Use the official Open-Meteo services:
+
+- Geocoding API to resolve a project location when coordinates are not available.
+- Forecast API to retrieve relevant weather information.
+
+Verify the current API documentation and supported forecast horizon before implementation.
+
+Use the appropriate public endpoints without requiring an API key for normal non-commercial use.
+
+Do not invent weather information.
+
+## 4.2 Project location
+
+Use the existing project model wherever possible.
+
+If necessary, extend it with:
+
+- Location text.
+- Latitude.
+- Longitude.
+- Outdoor event flag.
+
+Do not break existing project records or LocalStorage data.
+
+When a project has a location but no coordinates:
+
+1. Resolve the location using geocoding.
+2. Retrieve coordinates.
+3. Request the relevant forecast.
+
+Cache resolved coordinates when practical.
+
+Do not geocode the same location repeatedly without reason.
+
+## 4.3 Weather display
+
+For outdoor projects, display relevant weather information:
+
+- Expected weather conditions.
+- Temperature.
+- Precipitation probability, where available.
+- Weather code translated into a readable condition.
+- Relevant forecast date.
+
+Use a compact, visually integrated weather panel.
+
+Provide a clear distinction between:
+
+- Favourable conditions.
+- Conditions requiring attention.
+- Potentially unfavourable conditions.
+
+Weather warnings should be informative rather than alarmist.
+
+If the project date falls outside the available forecast period, clearly explain that a reliable forecast is not yet available.
+
+Do not display today's weather as though it were the event-day forecast.
+
+## 4.4 Error handling
+
+Implement:
+
+- Loading state.
+- Retry action.
+- API error state.
+- Invalid location state.
+- No forecast available state.
+- Unsupported forecast date state.
+- Empty location state.
+
+Weather must never be a dependency for the rest of the application.
+
+If Open-Meteo is unavailable, users must still be able to manage projects and orders normally.
+
+Do not block the Intelligence page because of a weather request.
+
+## 4.5 Caching and performance
+
+Avoid unnecessary API calls.
+
+Implement reasonable caching for:
+
+- Geocoding results.
+- Weather responses.
+
+Use a suitable cache expiry.
+
+Do not add a complicated backend or database purely for caching.
+
+---
+
+# 5. MESSAGE DECODER — `/app/decoder`
+
+This is another major differentiating feature.
+
+Student club coordination happens in WhatsApp and other group chats.
+
+Important tasks frequently get buried inside conversations.
+
+Message Decoder should convert pasted group-chat messages into structured order suggestions.
+
+The central user flow:
+
+**Paste conversation → Analyse → Review suggestions → Edit → Approve → Create orders**
+
+## 5.1 Interface
+
+Create a polished interface with:
+
+- Large text input area.
+- Clear instructions.
+- Example conversation.
+- Analyse Messages button.
+- Clear/reset action.
+- Loading/processing state.
+- Results area.
+
+The page should feel like a useful tool, not a generic AI chat interface.
+
+## 5.2 Parsing approach
+
+Implement a deterministic, rule-based parser first.
+
+Do not require a paid AI API, external LLM key or backend service.
+
+Keep the parser separated into its own utility/module so a future AI-based implementation can replace it without rewriting the interface.
+
+Attempt to identify:
+
+- Task title.
+- Additional context.
+- Assigned chef, when clearly mentioned.
+- Deadline, when clearly mentioned.
+- Priority, when clearly indicated.
+- Project association, where unambiguous.
+
+Example input:
+
+"Guys, TechFest is next Friday. Rahul please confirm the auditorium booking by tomorrow. Meera, finish the registration poster by Wednesday. The sponsor reel is urgent, someone needs to take that up."
+
+Possible suggestions:
+
+1. Confirm auditorium booking — Rahul — Tomorrow.
+2. Finish registration poster — Meera — Wednesday.
+3. Create sponsor reel — Unassigned — Urgent.
+
+The parser should not blindly convert every sentence into a task.
+
+## 5.3 Confidence and uncertainty
+
+The parser must be honest about what it can infer.
+
+For each proposed order, show an appropriate confidence indicator.
+
+Examples:
+
+- High confidence: explicit task and assignee.
+- Medium confidence: task identified but deadline or assignment unclear.
+- Low confidence: ambiguous statement that may not represent a task.
+
+Do not invent:
+
+- Assignees.
+- Deadlines.
+- Project associations.
+- Priority levels.
+
+If a value cannot be inferred, leave it unassigned or empty.
+
+For example, "someone needs to finish the sponsor reel" must not automatically assign it to a random crew member.
+
+## 5.4 Review interface
+
+Every parsed suggestion must be editable before creation.
+
+Allow the user to:
+
+- Select or deselect suggestions.
+- Edit the task title.
+- Edit description/context.
+- Change the project.
+- Assign a crew member.
+- Change priority.
+- Set or change a deadline.
+- Remove unwanted suggestions.
+
+Validate suggestions using the existing Zod schemas.
+
+## 5.5 Approval
+
+Orders must only be created after explicit user approval.
+
+Provide a clear action such as:
+
+"Create selected orders"
+
+On approval:
+
+- Validate selected suggestions.
+- Create valid orders using the existing store actions.
+- Generate unique ticket numbers using the existing mechanism.
+- Add appropriate activity entries.
+- Show success/failure feedback.
+- Do not create duplicate orders simply because the user clicks twice.
+
+After successful creation, allow the user to navigate to the Kitchen board.
+
+## 5.6 Empty and error states
+
+Handle:
+
+- Empty input.
+- Extremely short input.
+- No tasks detected.
+- Ambiguous conversation.
+- Invalid parsed data.
+- No crew members.
+- No projects.
+- Repeated analysis.
+- Partial parsing success.
+
+Do not crash or show fabricated suggestions.
+
+---
+
+# 6. ANALYTICS
+
+Implement useful analytics using actual workspace data.
+
+Do not display hardcoded charts or numbers.
+
+The analytics should help club organisers understand how work is progressing.
+
+You may integrate analytics into the existing Overview and Intelligence pages or create a dedicated route if the existing navigation architecture supports it cleanly.
+
+Avoid creating unnecessary navigation complexity.
+
+## 6.1 Suggested analytics
+
+Include:
+
+1. Orders by status.
+2. Orders by priority.
+3. Project completion comparison.
+4. Crew workload distribution.
+5. Completed versus pending orders.
+6. Overdue order count.
+7. Activity over time, if sufficient activity history exists.
+
+Charts should be readable, appropriately labelled and responsive.
+
+## 6.2 Charting library
+
+Check whether an appropriate charting dependency already exists.
+
+If not, use Recharts only if it materially improves the interface.
+
+Do not add multiple charting libraries.
+
+For small datasets, simple CSS-based visualisations may be more appropriate.
+
+## 6.3 Correctness
+
+All analytics must be derived from the existing store.
+
+Handle:
+
+- Empty workspaces.
+- Projects without orders.
+- Crew members without assigned orders.
+- Missing activity history.
+
+Do not imply historical trends when the data does not support them.
+
+Clearly distinguish current snapshots from actual historical trends.
+
+---
+
+# 7. SMART ASSIGNMENT IMPROVEMENTS
+
+Phase 2 already introduced deterministic smart chef assignment.
+
+Do not replace it unnecessarily.
+
+Review the existing implementation and improve it only where there is a meaningful benefit.
+
+Consider:
+
+- Current active workload.
+- Existing assigned orders.
+- Crew member skills and specialties, if represented in the data.
+- Whether a member is overloaded.
+- Fair distribution of work.
+
+Recommendations must remain explainable.
+
+Display a short reason for a recommendation.
+
+For example:
+
+"Recommended because this chef has the lowest active workload and matches the task specialty."
+
+Never automatically assign an order without user confirmation.
+
+If there are no suitable crew members, show an appropriate empty state.
+
+---
+
+# 8. SETTINGS AND DATA MANAGEMENT
+
+Extend the existing Settings page.
+
+Preserve the existing workspace editing and Restore Demo Workspace functionality.
+
+## 8.1 Workspace settings
+
+Allow editing of:
+
+- Workspace name.
+- Workspace description.
+
+Use existing validation.
+
+## 8.2 Export workspace data
+
+Add an option to export workspace data as JSON.
+
+Include relevant information:
+
+- Workspace.
+- Projects.
+- Orders.
+- Crew.
+- Activity history.
+- Relevant identifiers and timestamps.
+
+The exported file should be valid JSON and contain a clear format/version identifier.
+
+## 8.3 Import workspace data
+
+Allow importing a previously exported JSON file.
+
+Requirements:
+
+- Validate imported data using Zod or equivalent existing schemas.
+- Check references between projects, orders and crew.
+- Reject malformed or incompatible data.
+- Show useful validation errors.
+- Ask for confirmation before replacing current workspace data.
+- Avoid partially importing invalid data.
+- Ensure the existing workspace remains unchanged if import fails.
+
+If implementing robust import/export would consume disproportionate effort, prioritise reliable export and safe import rather than building an elaborate file-management interface.
+
+## 8.4 Reset functionality
+
+Preserve the existing Restore Demo Workspace confirmation flow.
+
+Ensure users cannot accidentally wipe their workspace with one click.
+
+---
+
+# 9. FINAL UX AND VISUAL POLISH
+
+The existing visual identity must remain consistent.
+
+## 9.1 Visual identity
+
+Preserve:
+
+- Cream: `#F5EEDC`
+- Tomato red: `#C83E32`
+- Charcoal: `#292827`
+- DM Serif Display.
+- Inter.
+- JetBrains Mono.
+
+Maintain the editorial, tactile kitchen-inspired design.
+
+Do not turn the product into a generic SaaS dashboard.
+
+## 9.2 Consistency
+
+Review:
+
+- Button styles.
+- Typography.
+- Spacing.
+- Borders.
+- Shadows.
+- Status indicators.
+- Priority badges.
+- Modal styling.
+- Empty states.
+- Toast notifications.
+- Loading states.
+
+The new Intelligence and Decoder pages must look like natural extensions of the existing product.
+
+## 9.3 Motion
+
+Use the existing Motion library.
+
+Motion should communicate interaction and state changes.
+
+Avoid unnecessary animations.
+
+Respect `prefers-reduced-motion`.
+
+## 9.4 Responsive behaviour
+
+Test:
+
+- Desktop.
+- Tablet.
+- Mobile.
+
+Ensure:
+
+- No horizontal overflow.
+- Navigation remains usable.
+- Forms fit the viewport.
+- Modals remain accessible.
+- Charts resize correctly.
+- Weather panels remain readable.
+- Message Decoder is usable on touch devices.
+
+## 9.5 Accessibility
+
+Ensure:
+
+- Keyboard navigation.
+- Visible focus states.
+- Accessible labels.
+- Appropriate semantic headings.
+- Sufficient contrast.
+- Screen-reader-friendly status updates.
+- Accessible chart summaries or accompanying text.
+- Reduced-motion support.
+
+---
+
+# 10. PERFORMANCE AND CODE QUALITY
+
+Do not sacrifice maintainability for feature count.
+
+Requirements:
+
+- Reuse existing store selectors and utility functions.
+- Avoid unnecessary rerenders.
+- Avoid duplicate derived calculations.
+- Keep API requests isolated from UI components.
+- Handle asynchronous cancellation where appropriate.
+- Avoid repeated network calls.
+- Avoid unnecessary dependencies.
+- Keep TypeScript types meaningful.
+- Avoid `any` unless genuinely unavoidable and documented.
+- Remove unused imports and dead code.
+- Avoid excessive abstraction for simple features.
+
+Review the production bundle after implementation.
+
+If the bundle has grown significantly, identify the main contributors and consider lazy-loading appropriate routes or charting components.
+
+Do not spend excessive time optimising minor bundle details.
+
+---
+
+# 11. TESTING
+
+Add meaningful tests for Phase 3.
+
+## 11.1 Kitchen Intelligence
+
+Test:
+
+- Readiness score calculation.
+- Score boundaries.
+- No orders.
+- No deadline.
+- Overdue orders.
+- Urgent unfinished orders.
+- Crew imbalance.
+- Insight generation.
+- Insufficient data handling.
+
+## 11.2 Weather
+
+Test:
+
+- Successful API response parsing.
+- Weather code interpretation.
+- Missing forecast data.
+- Invalid location.
+- Unsupported forecast dates.
+- API failure.
+- Retry behaviour where practical.
+
+Mock network responses in tests.
+
+Do not depend on a live external API for the test suite.
+
+## 11.3 Message Decoder
+
+Test:
+
+- Explicit task extraction.
+- Assignee extraction.
+- Deadline extraction.
+- Priority extraction.
+- Ambiguous statements.
+- No tasks detected.
+- Empty input.
+- Missing assignee.
+- Multiple suggestions.
+- Editing and approval flow.
+- No duplicate creation.
+
+## 11.4 Analytics
+
+Test:
+
+- Status distribution.
+- Priority distribution.
+- Project completion.
+- Workload distribution.
+- Empty data.
+
+## 11.5 Import/export
+
+Test:
+
+- Valid export.
+- Valid import.
+- Invalid JSON.
+- Broken references.
+- Incompatible versions.
+- Failed import preserving existing data.
+
+## 11.6 Final verification
+
+Run:
+
+```bash
+npm test
+npm run build
+```
+
+Fix all failures introduced by Phase 3.
+
+Do not claim tests passed unless they actually ran successfully.
+
+---
+
+# 12. DOCUMENTATION AND SUBMISSION READINESS
+
+Update the existing `PROJECT_CONTEXT.md`.
+
+It must accurately describe:
+
+- Current architecture.
+- Existing routes.
+- Store structure.
+- Persistence implementation.
+- Kitchen Intelligence.
+- Weather integration.
+- Message Decoder.
+- Analytics.
+- Import/export.
+- Dependencies.
+- Test commands.
+- Known limitations.
+
+Create or update `README.md` with:
+
+1. Project name and description.
+2. Problem being solved.
+3. Main features.
+4. Technology stack.
+5. Setup instructions.
+6. Development commands.
+7. Screenshots section.
+8. Live demo link, if deployed.
+9. External API explanation — specifically how Open-Meteo helps outdoor-event planning.
+10. Known limitations.
+
+Only include screenshots that actually exist.
+
+Do not invent a deployed URL.
+
+Create or update `AI_USE.md` honestly.
+
+Describe how AI-assisted tools were used during development, including Antigravity and ChatGPT where applicable.
+
+Distinguish AI-assisted implementation from manual testing, review, debugging and decisions actually performed by the developer.
+
+Do not claim that all code was independently written if that is not true.
+
+---
+
+# 13. IMPLEMENTATION ORDER
+
+Implement in this order to reduce rework:
+
+1. Inspect existing architecture and `PROJECT_CONTEXT.md`.
+2. Review existing store and data models.
+3. Implement Kitchen Intelligence calculations and tests.
+4. Complete `/app/intelligence`.
+5. Implement Open-Meteo service, caching and tests.
+6. Integrate weather into project intelligence.
+7. Implement Message Decoder parser and tests.
+8. Complete `/app/decoder` review and approval flow.
+9. Implement analytics using real store data.
+10. Improve smart assignment if necessary.
+11. Implement settings import/export.
+12. Perform final responsive and accessibility improvements.
+13. Update documentation.
+14. Run all tests and production build.
+15. Update `PROJECT_CONTEXT.md`.
+
+Do not stop after generating an implementation plan.
+
+---
+
+# 14. FINAL ACCEPTANCE CHECKLIST
+
+Phase 3 is complete when:
+
+- [ ] Kitchen Intelligence uses real workspace data.
+- [ ] Readiness score is calculated transparently.
+- [ ] Actionable insights are generated from actual problems.
+- [ ] Multiple projects can be analysed.
+- [ ] Open-Meteo integration works for eligible outdoor projects.
+- [ ] Weather failures do not break the application.
+- [ ] Message Decoder accepts pasted conversations.
+- [ ] Parsed suggestions can be reviewed and edited.
+- [ ] Orders are only created after explicit approval.
+- [ ] Parser does not invent assignments or deadlines.
+- [ ] Analytics reflect actual workspace data.
+- [ ] Smart assignment remains explainable.
+- [ ] Workspace export works.
+- [ ] Import is validated and safe.
+- [ ] Existing Phase 1 and Phase 2 functionality remains intact.
+- [ ] Desktop and mobile layouts are usable.
+- [ ] Reduced-motion preferences are respected.
+- [ ] Tests pass.
+- [ ] Production build succeeds.
+- [ ] README is updated.
+- [ ] AI_USE.md is honest and complete.
+- [ ] PROJECT_CONTEXT.md reflects the actual implementation.
+
+---
+
+# 15. FINAL REPORT
+
+At completion, provide a concise but specific report containing:
+
+1. Features implemented.
+2. Important files created or modified.
+3. Dependencies added and why.
+4. How Kitchen Intelligence works.
+5. How Open-Meteo integration works.
+6. How Message Decoder works and its limitations.
+7. Analytics implemented.
+8. Import/export behaviour.
+9. Tests executed and actual results.
+10. Production build result.
+11. Visual inspection performed, if available.
+12. Remaining bugs or limitations.
+13. Anything deliberately deferred.
+
+Do not claim completion of a feature that is only partially implemented.
+
+**Final instruction:** ORDER UP should feel like a cohesive, usable product built for real student clubs. Prioritise correctness, reliability, visual consistency and a working end-to-end experience over adding features simply for the sake of complexity.

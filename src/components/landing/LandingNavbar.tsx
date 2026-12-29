@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion, useScroll } from 'motion/react';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { BrandMark } from '@/components/shared/BrandMark';
 import { Button } from '@/components/shared/Button';
@@ -10,8 +11,43 @@ const NAV_LINKS = [
   { label: 'Features', href: '#features' },
 ];
 
+const LANDING_SECTIONS = [
+  { id: 'product', num: '01', label: 'Chaos' },
+  { id: 'how-it-works', num: '02', label: 'Kitchen' },
+  { id: 'features', num: '03', label: 'Crew' },
+  { id: 'kitchen-rush', num: '04', label: 'Rush' },
+  { id: 'message-decoder', num: '05', label: 'Decoder' },
+];
+
 export function LandingNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('01');
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
+
+    const elements = LANDING_SECTIONS.map((s) => document.getElementById(s.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const match = LANDING_SECTIONS.find((s) => s.id === entry.target.id);
+            if (match) setActiveSection(match.num);
+          }
+        }
+      },
+      { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 },
+    );
+
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#292827]/15 bg-[#F5EEDC]/92 backdrop-blur-md">
@@ -33,7 +69,31 @@ export function LandingNavbar() {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-4">
+          {/* Desktop 01-05 active section indicator */}
+          <div
+            className="hidden lg:flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#76726C]"
+            aria-label="Current story section"
+          >
+            {LANDING_SECTIONS.map((sec) => {
+              const isActive = activeSection === sec.num;
+              return (
+                <a
+                  key={sec.id}
+                  href={`#${sec.id}`}
+                  title={sec.label}
+                  className={`px-1.5 py-0.5 rounded-[3px] transition-colors ${
+                    isActive
+                      ? 'bg-[#292827] text-[#F5EEDC] font-semibold'
+                      : 'hover:text-[#292827]'
+                  }`}
+                >
+                  {sec.num}
+                </a>
+              );
+            })}
+          </div>
+
           <Link to="/app">
             <Button variant="primary" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
               Open Kitchen
@@ -51,6 +111,14 @@ export function LandingNavbar() {
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
+      </div>
+
+      {/* 2px Terracotta Scroll-Progress Rail */}
+      <div className="h-[2px] w-full bg-[#292827]/10 overflow-hidden" aria-hidden="true">
+        <motion.div
+          className="h-full bg-[#C83E32] origin-left"
+          style={{ scaleX: shouldReduceMotion ? 0 : scrollYProgress }}
+        />
       </div>
 
       {/* Mobile drawer */}

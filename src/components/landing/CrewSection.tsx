@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { Avatar } from '@/components/shared/Avatar';
 import { Badge } from '@/components/shared/Badge';
 import { Card } from '@/components/shared/Card';
+import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { CREW_SAMPLE_ROSTER } from '@/data/landingDemoData';
 
 export function CrewSection() {
@@ -18,11 +19,11 @@ export function CrewSection() {
             <Badge variant="outline" mono className="mb-4">
               03 / The Crew
             </Badge>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#292827] leading-[1.08]">
+            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#292827] leading-[1.06]">
               Everyone has a role. Everyone has an order.
             </h2>
           </div>
-          <p className="text-sm sm:text-base text-[#54514C] max-w-md">
+          <p className="text-sm sm:text-base text-[#54514C] max-w-md leading-[1.6]">
             See who is carrying too much before burnout hits. Workload stays visible across every
             project and event.
           </p>
@@ -30,7 +31,6 @@ export function CrewSection() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {CREW_SAMPLE_ROSTER.map((member, index) => {
-            const pct = Math.round((member.activeOrders / member.capacity) * 100);
             const isBusy = member.activeOrders >= 4;
 
             return (
@@ -59,25 +59,17 @@ export function CrewSection() {
                     <p className="text-xs font-medium text-[#76726C]">{member.role}</p>
 
                     <p className="mt-3 text-xs text-[#54514C] leading-relaxed">
-                      On the line: <span className="text-[#292827] font-medium">{member.currentTask}</span>
+                      On the line:{' '}
+                      <span className="text-[#292827] font-medium">{member.currentTask}</span>
                     </p>
                   </div>
 
                   <div className="mt-5 pt-3 border-t border-dashed border-[#292827]/20">
-                    <div className="flex items-center justify-between font-mono text-[11px] mb-1.5">
-                      <span className="text-[#76726C]">ACTIVE ORDERS</span>
-                      <span className="font-semibold text-[#292827]">
-                        {member.activeOrders}/{member.capacity}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          isBusy ? 'bg-[#C83E32]' : 'bg-[#292827]'
-                        }`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+                    <CrewWorkloadBar
+                      activeCount={member.activeOrders}
+                      capacity={member.capacity}
+                      compact
+                    />
                   </div>
                 </Card>
               </motion.div>

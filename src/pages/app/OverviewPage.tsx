@@ -1,135 +1,479 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight, ChefHat, Users, Flame, MessageSquareText } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarClock,
+  ChefHat,
+  FileText,
+  FolderPlus,
+  History,
+  Plus,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import type { Project, ProjectSummary } from '@/types';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Card } from '@/components/shared/Card';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
-import { useWorkspaceStore } from '@/store/useWorkspaceStore';
-
-const STATION_CARDS = [
-  {
-    title: 'Kitchen Board',
-    path: '/app/kitchen',
-    phase: 'Phase 2',
-    icon: ChefHat,
-    summary: 'Every order, every deadline, every chef. Structured task columns and priorities.',
-  },
-  {
-    title: 'Crew & Workload',
-    path: '/app/crew',
-    phase: 'Phase 2',
-    icon: Users,
-    summary: 'Transparent member assignments and smart workload distribution.',
-  },
-  {
-    title: 'Kitchen Intelligence',
-    path: '/app/intelligence',
-    phase: 'Phase 3',
-    icon: Flame,
-    summary: 'Kitchen Rush readiness scores, deadline risk alerts, and real workspace analytics.',
-  },
-  {
-    title: 'Message Decoder',
-    path: '/app/decoder',
-    phase: 'Phase 3',
-    icon: MessageSquareText,
-    summary: 'Turn chaotic club group chats into reviewable, structured orders.',
-  },
-];
+import { Card } from '@/components/shared/Card';
+import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
+import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { ProjectCard } from '@/components/projects/ProjectCard';
+import { ProjectFormModal } from '@/components/projects/ProjectFormModal';
+import { SpecialsModal } from '@/components/projects/SpecialsModal';
+import { ZReportModal } from '@/components/reports/ZReportModal';
+import { useKitchenStore } from '@/store/useKitchenStore';
+import {
+  calculateChefWorkload,
+  calculateOverviewMetrics,
+  calculateProjectSummary,
+} from '@/utils/calculations';
+import {
+  formatRelativeTimestamp,
+  formatShortDate,
+  getDeadlineBucket,
+} from '@/utils/dateUtils';
 
 export function OverviewPage() {
-  const workspace = useWorkspaceStore((state) => state.workspace);
+  const navigate = useNavigate();
+  const workspace = useKitchenStore((state) => state.workspace);
+  const projects = useKitchenStore((state) => state.projects);
+  const orders = useKitchenStore((state) => state.orders);
+  const crew = useKitchenStore((state) => state.crew);
+  const activity = useKitchenStore((state) => state.activity);
+  const setSelectedProjectId = useKitchenStore((state) => state.setSelectedProjectId);
+  const deleteProject = useKitchenStore((state) => state.deleteProject);
+
+  const [projectModalOpen, setProjectModalOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [deletingSummary, setDeletingSummary] = useState<ProjectSummary | null>(null);
+  const [specialsOpen, setSpecialsOpen] = useState(false);
+  const [zReportProjectId, setZReportProjectId] = useState<string | null | undefined>(undefined);
+
+  const metrics = useMemo(
+    () => calculateOverviewMetrics(orders, projects),
+    [orders, projects],
+  );
+
+  const projectSummaries = useMemo(
+    () => projects.map((project) => calculateProjectSummary(project, orders)),
+    [projects, orders],
+  );
+
+  const crewWorkloads = useMemo(
+    () =>
+      crew.map((member) => ({
+        member,
+        workload: calculateChefWorkload(member.id, orders),
+      })),
+    [crew, orders],
+  );
+
+  const upcomingDeadlines = useMemo(() => {
+    const projectMap = new Map(projects.map((p) => [p.id, p]));
+    return orders
+      .filter((o) => o.status !== 'served' && o.dueDate !== null)
+      .sort((a, b) => (a.dueDate ?? '').localeCompare(b.dueDate ?? ''))
+      .slice(0, 5)
+      .map((order) => ({
+        order,
+        project: projectMap.get(order.projectId),
+        bucket: getDeadlineBucket(order),
+      }));
+  }, [orders, projects]);
+
+  const handleOpenProjectInKitchen = (projectId: string) => {
+    setSelectedProjectId(projectId);
+    navigate('/app/kitchen');
+  };
 
   return (
-    <div>
+    <div className="space-y-8">
       <PageHeader
-        eyebrow="Workspace Overview"
+        eyebrow="Kitchen Pulse"
         title={workspace.name}
-        description={workspace.tagline}
+        description={workspace.description}
         actions={
-          <Link to="/app/kitchen">
-            <Button variant="primary" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
-              Inspect Kitchen
+          <>
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<BookOpen className="h-4 w-4" />}
+              onClick={() => setSpecialsOpen(true)}
+            >
+              Chef&apos;s Specials
             </Button>
-          </Link>
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<FileText className="h-4 w-4" />}
+              onClick={() => setZReportProjectId(null)}
+            >
+              Z-Report
+            </Button>
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<FolderPlus className="h-4 w-4" />}
+              onClick={() => {
+                setEditingProject(null);
+                setProjectModalOpen(true);
+              }}
+            >
+              New Project
+            </Button>
+            <Link to="/app/kitchen">
+              <Button variant="primary" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Open Kitchen
+              </Button>
+            </Link>
+          </>
         }
       />
 
-      <div className="grid gap-5 md:grid-cols-3 mb-8">
+      {/* Main summary strip */}
+      <section aria-label="Workspace summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card variant="editorial" className="p-5">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#76726C]">
-            Workspace Identity
+            Total Orders
           </p>
-          <p className="mt-2 font-editorial text-2xl text-[#292827]">{workspace.name}</p>
+          <p className="mt-2 font-editorial text-4xl text-[#292827] tabular-nums">
+            {metrics.totalOrders}
+          </p>
           <p className="mt-1 text-xs text-[#54514C]">
-            Sample student technical society configured for Phase 1.
+            {metrics.activeProjects} active project{metrics.activeProjects === 1 ? '' : 's'}
           </p>
         </Card>
 
         <Card variant="editorial" className="p-5">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#76726C]">
-            Application Phase
+            In The Kitchen
           </p>
-          <div className="mt-2 flex items-center gap-2">
-            <span className="font-editorial text-2xl text-[#292827]">Phase 01</span>
-            <Badge variant="tomato" mono>
-              Foundation
-            </Badge>
-          </div>
+          <p className="mt-2 font-editorial text-4xl text-[#292827] tabular-nums">
+            {metrics.pendingOrders + metrics.inProgressOrders}
+          </p>
           <p className="mt-1 text-xs text-[#54514C]">
-            Visual identity, shell routing, and reusable component system.
+            {metrics.pendingOrders} To Do • {metrics.inProgressOrders} In Progress
           </p>
+        </Card>
+
+        <Card variant="editorial" className="p-5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#76726C]">
+            Completion
+          </p>
+          <div className="mt-2 flex items-baseline gap-2">
+            <span className="font-editorial text-4xl text-[#292827] tabular-nums">
+              {metrics.completionPercentage}%
+            </span>
+            <span className="font-mono text-xs text-[#22543A]">
+              ({metrics.servedOrders} served)
+            </span>
+          </div>
+          <div className="mt-2 h-2 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
+            <div
+              className="h-full rounded-full bg-[#2F6F4E] transition-all duration-300"
+              style={{ width: `${metrics.completionPercentage}%` }}
+            />
+          </div>
         </Card>
 
         <Card variant="dark" className="p-5">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5EEDC]/65">
-            Next Milestone
+            Attention Needed
           </p>
-          <p className="mt-2 font-editorial text-2xl text-[#F5EEDC]">Core Product</p>
+          <p className="mt-2 font-editorial text-4xl text-[#F5EEDC] tabular-nums">
+            {metrics.overdueOrders}
+          </p>
           <p className="mt-1 text-xs text-[#F5EEDC]/75">
-            Projects, orders, Kitchen board, Crew & local persistence in Phase 2.
+            {metrics.overdueOrders === 0
+              ? 'No overdue orders right now.'
+              : `Overdue order${metrics.overdueOrders === 1 ? '' : 's'} past deadline`}
           </p>
         </Card>
+      </section>
+
+      {/* Kitchen status distribution bar */}
+      <Card variant="surface" className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2">
+            <ChefHat className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
+            <h2 className="font-editorial text-xl text-[#292827]">Kitchen Line Status</h2>
+          </div>
+          <Link
+            to="/app/kitchen"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C83E32] hover:underline"
+          >
+            <span>Go to Kitchen Board</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3">
+          <div className="rounded-[6px] border border-[#292827]/15 bg-[#EAE0C8]/65 p-3.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#54514C]">
+              To Do
+            </span>
+            <p className="mt-1 font-editorial text-2xl text-[#292827] tabular-nums">
+              {metrics.pendingOrders}
+            </p>
+          </div>
+          <div className="rounded-[6px] border border-[#C48A1E]/30 bg-[#F9EED6]/75 p-3.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#875C0C]">
+              In Progress
+            </span>
+            <p className="mt-1 font-editorial text-2xl text-[#292827] tabular-nums">
+              {metrics.inProgressOrders}
+            </p>
+          </div>
+          <div className="rounded-[6px] border border-[#2F6F4E]/30 bg-[#DFEDE4]/75 p-3.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[#22543A]">
+              Served
+            </span>
+            <p className="mt-1 font-editorial text-2xl text-[#292827] tabular-nums">
+              {metrics.servedOrders}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      {/* Projects Overview */}
+      <section aria-labelledby="projects-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 id="projects-heading" className="font-editorial text-2xl text-[#292827]">
+            Projects ({projects.length})
+          </h2>
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
+            onClick={() => {
+              setEditingProject(null);
+              setProjectModalOpen(true);
+            }}
+          >
+            Add Project
+          </Button>
+        </div>
+
+        {projectSummaries.length === 0 ? (
+          <EmptyState
+            icon={<FolderPlus className="h-5 w-5" />}
+            title="No projects yet"
+            description="Create a project for your club's next event, workshop, or recruitment drive."
+            action={
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setEditingProject(null);
+                  setProjectModalOpen(true);
+                }}
+              >
+                Create First Project
+              </Button>
+            }
+          />
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {projectSummaries.map((summary) => (
+              <ProjectCard
+                key={summary.project.id}
+                summary={summary}
+                onOpenInKitchen={handleOpenProjectInKitchen}
+                onEdit={(s) => {
+                  setEditingProject(s.project);
+                  setProjectModalOpen(true);
+                }}
+                onDelete={(s) => setDeletingSummary(s)}
+                onOpenZReport={(projId) => setZReportProjectId(projId)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Bottom split: Crew Workload + Upcoming Deadlines + Recent Activity */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Crew Workload */}
+        <section aria-labelledby="crew-overview-heading" className="lg:col-span-5">
+          <div className="flex items-center justify-between mb-3">
+            <h2 id="crew-overview-heading" className="font-editorial text-2xl text-[#292827]">
+              Crew Workload
+            </h2>
+            <Link
+              to="/app/crew"
+              className="text-xs font-semibold text-[#C83E32] hover:underline"
+            >
+              Manage Crew
+            </Link>
+          </div>
+
+          <Card variant="editorial" className="p-4 space-y-4">
+            {crewWorkloads.length === 0 ? (
+              <p className="text-xs text-[#76726C] py-4 text-center">
+                No crew members added yet.
+              </p>
+            ) : (
+              crewWorkloads.map(({ member, workload }) => (
+                <div
+                  key={member.id}
+                  className="pb-3 border-b border-dashed border-[#292827]/15 last:border-b-0 last:pb-0"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div>
+                      <p className="text-sm font-semibold text-[#292827]">{member.name}</p>
+                      <p className="text-[11px] text-[#76726C]">{member.role}</p>
+                    </div>
+                    <div className="text-right font-mono text-[11px] tabular-nums">
+                      <span className="text-[#22543A]">{workload.servedCount} served</span>
+                      {workload.overdueCount > 0 && (
+                        <span className="ml-2 text-[#C83E32] font-semibold">
+                          {workload.overdueCount} overdue
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <CrewWorkloadBar
+                    activeCount={workload.activeCount}
+                    status={workload.status}
+                    compact
+                  />
+                </div>
+              ))
+            )}
+          </Card>
+        </section>
+
+        {/* Upcoming Deadlines + Recent Activity */}
+        <div className="lg:col-span-7 space-y-6">
+          <section aria-labelledby="deadlines-heading">
+            <div className="flex items-center gap-2 mb-3">
+              <CalendarClock className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
+              <h2 id="deadlines-heading" className="font-editorial text-2xl text-[#292827]">
+                Upcoming Deadlines
+              </h2>
+            </div>
+
+            <Card variant="editorial" className="p-4">
+              {upcomingDeadlines.length === 0 ? (
+                <p className="text-xs text-[#76726C] py-4 text-center">
+                  All scheduled orders are served or have no deadline set.
+                </p>
+              ) : (
+                <ul className="divide-y divide-dashed divide-[#292827]/15">
+                  {upcomingDeadlines.map(({ order, project, bucket }) => (
+                    <li key={order.id} className="py-2.5 first:pt-0 last:pb-0">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenProjectInKitchen(order.projectId)}
+                        className="w-full text-left flex items-center justify-between gap-3 hover:bg-[#EAE0C8]/50 rounded-[4px] px-2 py-1 -mx-2 transition-colors cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[11px] font-semibold text-[#54514C]">
+                              {order.ticketNumber}
+                            </span>
+                            <span className="text-sm font-medium text-[#292827] truncate">
+                              {order.title}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#76726C] truncate">
+                            {project?.name ?? 'Unknown Project'}
+                          </p>
+                        </div>
+
+                        <Badge
+                          variant={
+                            bucket === 'overdue'
+                              ? 'tomato'
+                              : bucket === 'today'
+                                ? 'mustard'
+                                : 'neutral'
+                          }
+                          mono
+                        >
+                          {bucket === 'overdue'
+                            ? `Overdue (${formatShortDate(order.dueDate)})`
+                            : bucket === 'today'
+                              ? 'Due Today'
+                              : formatShortDate(order.dueDate)}
+                        </Badge>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </section>
+
+          <section aria-labelledby="activity-heading">
+            <div className="flex items-center gap-2 mb-3">
+              <History className="h-4 w-4 text-[#54514C]" aria-hidden="true" />
+              <h2 id="activity-heading" className="font-editorial text-2xl text-[#292827]">
+                Recent Activity
+              </h2>
+            </div>
+
+            <Card variant="editorial" className="p-4">
+              {activity.length === 0 ? (
+                <p className="text-xs text-[#76726C] py-4 text-center">
+                  No activity recorded yet. Create, move, or assign an order to see live history.
+                </p>
+              ) : (
+                <ul className="space-y-2.5">
+                  {activity.slice(0, 6).map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="flex items-start justify-between gap-3 text-xs border-b border-dashed border-[#292827]/12 pb-2 last:border-b-0 last:pb-0"
+                    >
+                      <span className="text-[#292827]">{entry.description}</span>
+                      <span className="font-mono text-[11px] text-[#76726C] shrink-0">
+                        {formatRelativeTimestamp(entry.timestamp)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          </section>
+        </div>
       </div>
 
-      <section aria-labelledby="stations-heading">
-        <div className="flex items-center justify-between mb-4">
-          <h2 id="stations-heading" className="font-editorial text-2xl text-[#292827]">
-            Kitchen Stations
-          </h2>
-          <span className="font-mono text-xs text-[#76726C]">All routes active</span>
-        </div>
+      <ProjectFormModal
+        open={projectModalOpen}
+        onClose={() => setProjectModalOpen(false)}
+        project={editingProject}
+      />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          {STATION_CARDS.map((station) => {
-            const Icon = station.icon;
-            return (
-              <Link
-                key={station.path}
-                to={station.path}
-                className="group block rounded-[8px] border border-[#292827]/20 bg-[#FAF6EC] p-5 transition-all duration-150 hover:border-[#292827] hover:shadow-[3px_3px_0px_#292827]"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-[5px] border border-[#292827]/20 bg-[#F5EEDC] text-[#292827] group-hover:bg-[#C83E32] group-hover:text-[#F5EEDC] group-hover:border-[#292827] transition-colors">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <Badge variant={station.phase === 'Phase 2' ? 'tomato' : 'neutral'} mono>
-                    {station.phase}
-                  </Badge>
-                </div>
-                <h3 className="mt-4 text-base font-semibold text-[#292827] flex items-center justify-between">
-                  <span>{station.title}</span>
-                  <ArrowRight
-                    className="h-4 w-4 text-[#76726C] group-hover:text-[#C83E32] group-hover:translate-x-0.5 transition-all"
-                    aria-hidden="true"
-                  />
-                </h3>
-                <p className="mt-1.5 text-sm text-[#54514C] leading-relaxed">{station.summary}</p>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      <SpecialsModal open={specialsOpen} onClose={() => setSpecialsOpen(false)} />
+
+      <ZReportModal
+        open={zReportProjectId !== undefined}
+        onClose={() => setZReportProjectId(undefined)}
+        project={
+          zReportProjectId
+            ? projects.find((p) => p.id === zReportProjectId) ?? null
+            : null
+        }
+      />
+
+      <ConfirmationDialog
+        open={Boolean(deletingSummary)}
+        onClose={() => setDeletingSummary(null)}
+        onConfirm={() => {
+          if (!deletingSummary) return;
+          deleteProject(deletingSummary.project.id);
+          toast.success(`Deleted project "${deletingSummary.project.name}".`);
+        }}
+        title="Delete Project?"
+        description={
+          deletingSummary
+            ? `Deleting "${deletingSummary.project.name}" will also permanently remove its ${deletingSummary.totalOrders} associated order(s). This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Project"
+      />
     </div>
   );
 }

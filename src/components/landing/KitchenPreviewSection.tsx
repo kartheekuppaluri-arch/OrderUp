@@ -1,19 +1,20 @@
 import { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { RotateCcw } from 'lucide-react';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { OrderTicketCard } from '@/components/shared/OrderTicketCard';
 import { INITIAL_PREVIEW_ORDERS } from '@/data/landingDemoData';
-import type { DemoOrder, OrderStatus } from '@/types';
+import type { DemoOrder, DemoOrderStatus } from '@/types';
 import { cn } from '@/utils/cn';
 
-const COLUMNS: Array<{ status: OrderStatus; title: string; accent: string }> = [
+const COLUMNS: Array<{ status: DemoOrderStatus; title: string; accent: string }> = [
   { status: 'todo', title: 'To Do', accent: 'bg-[#EAE0C8] text-[#292827]' },
   { status: 'in_progress', title: 'In Progress', accent: 'bg-[#F9EED6] text-[#875C0C]' },
   { status: 'served', title: 'Served', accent: 'bg-[#DFEDE4] text-[#22543A]' },
 ];
 
-const NEXT_STATUS: Record<OrderStatus, OrderStatus> = {
+const NEXT_STATUS: Record<DemoOrderStatus, DemoOrderStatus> = {
   todo: 'in_progress',
   in_progress: 'served',
   served: 'todo',
@@ -22,6 +23,7 @@ const NEXT_STATUS: Record<OrderStatus, OrderStatus> = {
 const PROJECTS = ['All Projects', "TechFest '26", 'HackNight 4.0', 'Design Sprint'];
 
 export function KitchenPreviewSection() {
+  const shouldReduceMotion = useReducedMotion();
   const [orders, setOrders] = useState<DemoOrder[]>(INITIAL_PREVIEW_ORDERS);
   const [selectedProject, setSelectedProject] = useState<string>('All Projects');
 
@@ -50,10 +52,10 @@ export function KitchenPreviewSection() {
           <Badge variant="tomato" mono className="mb-4">
             02 / Interactive Kitchen Preview
           </Badge>
-          <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#292827] leading-[1.08]">
+          <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#292827] leading-[1.06]">
             Bring every order into one kitchen.
           </h2>
-          <p className="mt-4 text-base text-[#54514C] leading-relaxed">
+          <p className="mt-4 text-base text-[#54514C] leading-[1.6]">
             Every task is an order with a clear owner, priority, and deadline. Filter by club
             project or click an action on any ticket below to move it across the line.
           </p>
@@ -63,7 +65,11 @@ export function KitchenPreviewSection() {
         <div className="mt-10 rounded-[10px] border-2 border-[#292827] bg-[#FAF6EC] shadow-[6px_6px_0px_#292827] overflow-hidden">
           {/* Preview toolbar */}
           <div className="border-b border-[#292827]/15 bg-[#EAE0C8]/65 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter preview orders by project">
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="tablist"
+              aria-label="Filter preview orders by project"
+            >
               {PROJECTS.map((project) => {
                 const isSelected = selectedProject === project;
                 return (
@@ -74,13 +80,25 @@ export function KitchenPreviewSection() {
                     aria-selected={isSelected}
                     onClick={() => setSelectedProject(project)}
                     className={cn(
-                      'rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                      'relative rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                       isSelected
-                        ? 'bg-[#292827] text-[#F5EEDC]'
+                        ? 'text-[#F5EEDC]'
                         : 'bg-[#FAF6EC] text-[#292827] border border-[#292827]/20 hover:bg-[#F5EEDC]',
                     )}
                   >
-                    {project}
+                    {isSelected && (
+                      <motion.span
+                        layoutId="landing-preview-tab"
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 420, damping: 32 }
+                        }
+                        className="absolute inset-0 rounded-[5px] bg-[#292827]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{project}</span>
                   </button>
                 );
               })}
@@ -114,7 +132,7 @@ export function KitchenPreviewSection() {
                     >
                       {col.title}
                     </span>
-                    <span className="font-mono text-xs font-semibold text-[#54514C]">
+                    <span className="font-mono text-xs font-semibold tabular-nums text-[#54514C]">
                       {columnOrders.length}
                     </span>
                   </div>
@@ -122,13 +140,18 @@ export function KitchenPreviewSection() {
                   <div className="space-y-3 flex-1">
                     {columnOrders.length > 0 ? (
                       columnOrders.map((order) => (
-                        <OrderTicketCard
+                        <motion.div
                           key={order.id}
-                          order={order}
-                          compact
-                          interactive
-                          onAdvanceStatus={handleAdvanceStatus}
-                        />
+                          layout={!shouldReduceMotion}
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        >
+                          <OrderTicketCard
+                            order={order}
+                            compact
+                            interactive
+                            onAdvanceStatus={handleAdvanceStatus}
+                          />
+                        </motion.div>
                       ))
                     ) : (
                       <div className="rounded-[4px] border border-dashed border-[#292827]/20 py-8 text-center text-xs text-[#76726C]">

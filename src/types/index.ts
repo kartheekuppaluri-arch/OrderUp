@@ -1,14 +1,14 @@
-export type OrderStatus = 'todo' | 'in_progress' | 'served';
-
-export type OrderPriority = 'urgent' | 'high' | 'normal';
+// Landing page preview types (kept distinct from core app models)
+export type DemoOrderStatus = 'todo' | 'in_progress' | 'served';
+export type DemoOrderPriority = 'urgent' | 'high' | 'normal';
 
 export interface DemoOrder {
   id: string;
   ticketCode: string;
   title: string;
   project: string;
-  status: OrderStatus;
-  priority: OrderPriority;
+  status: DemoOrderStatus;
+  priority: DemoOrderPriority;
   assignee: {
     name: string;
     initials: string;
@@ -25,9 +25,182 @@ export interface WorkspaceInfo {
   activeProjectsCount: number;
 }
 
-export interface NavItem {
+// ==========================================
+// Phase 2 Core Product Domain Models
+// ==========================================
+
+export type ProjectStatus = 'planning' | 'active' | 'completed' | 'archived';
+
+export type OrderStatus = 'todo' | 'in-progress' | 'served';
+
+export type OrderPriority = 'low' | 'medium' | 'high' | 'urgent';
+
+export type BlockedReason =
+  | 'Waiting for approval'
+  | 'Missing resources'
+  | 'Venue not confirmed'
+  | 'Dependent task unfinished'
+  | 'Waiting for external response'
+  | 'Other';
+
+export type WorkloadStatus = 'IDLE' | 'AVAILABLE' | 'BALANCED' | 'HEAVY' | 'OVERLOADED';
+
+export type OrderSortOption =
+  | 'deadline-asc'
+  | 'priority-desc'
+  | 'created-desc'
+  | 'updated-desc';
+
+export interface Workspace {
   id: string;
-  label: string;
-  path: string;
+  name: string;
   description: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  status: ProjectStatus;
+  startDate: string;
+  deadline: string;
+  location?: string;
+  latitude?: number;
+  longitude?: number;
+  isOutdoorEvent: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Order {
+  id: string;
+  ticketNumber: string;
+  title: string;
+  description: string;
+  projectId: string;
+  assigneeId: string | null;
+  status: OrderStatus;
+  priority: OrderPriority;
+  dueDate: string | null;
+  isBlocked?: boolean;
+  blockedReason?: BlockedReason;
+  blockedNote?: string;
+  blockedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CrewMember {
+  id: string;
+  name: string;
+  role: string;
+  specialty: string;
+  skills: string[];
+  description: string;
+  avatar?: string;
+  isAvailable?: boolean;
+  unavailabilityReason?: string;
+  createdAt: string;
+}
+
+export interface TemplateOrderDef {
+  id: string;
+  title: string;
+  description: string;
+  priority: OrderPriority;
+  relativeDueDays: number;
+  suggestedRole?: string;
+}
+
+export interface ProjectTemplate {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  isStarter: boolean;
+  orders: TemplateOrderDef[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ActivityActionType =
+  | 'order_created'
+  | 'order_edited'
+  | 'order_deleted'
+  | 'order_moved'
+  | 'order_blocked'
+  | 'order_unblocked'
+  | 'order_assigned'
+  | 'order_unassigned'
+  | 'priority_changed'
+  | 'deadline_changed'
+  | 'project_created'
+  | 'project_updated'
+  | 'project_deleted'
+  | 'crew_added'
+  | 'crew_updated'
+  | 'crew_removed'
+  | 'crew_availability_changed'
+  | 'template_applied'
+  | 'workspace_updated';
+
+export type ActivityEntityType = 'order' | 'project' | 'crew' | 'workspace';
+
+export interface ActivityEntry {
+  id: string;
+  actionType: ActivityActionType;
+  entityType: ActivityEntityType;
+  entityId: string;
+  description: string;
+  timestamp: string;
+}
+
+export interface OrderFiltersState {
+  search: string;
+  projectId: string; // 'all' or project id
+  assigneeId: string; // 'all', 'unassigned', or crew id
+  priority: OrderPriority | 'all';
+  status: OrderStatus | 'all';
+  overdueOnly: boolean;
+  sortBy: OrderSortOption;
+}
+
+export interface ChefWorkload {
+  memberId: string;
+  todoCount: number;
+  inProgressCount: number;
+  servedCount: number;
+  overdueCount: number;
+  activeCount: number;
+  urgentHighCount: number;
+  visualSegments: number; // capped at 5
+  status: WorkloadStatus;
+}
+
+export interface ChefRecommendation {
+  member: CrewMember;
+  workload: ChefWorkload;
+  score: number;
+  reasons: string[];
+}
+
+export interface OverviewMetrics {
+  totalOrders: number;
+  pendingOrders: number;
+  inProgressOrders: number;
+  servedOrders: number;
+  overdueOrders: number;
+  activeProjects: number;
+  completionPercentage: number;
+}
+
+export interface ProjectSummary {
+  project: Project;
+  totalOrders: number;
+  servedOrders: number;
+  overdueOrders: number;
+  completionPercentage: number;
 }

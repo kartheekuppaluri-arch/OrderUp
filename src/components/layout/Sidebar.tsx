@@ -1,12 +1,12 @@
 import { Link, NavLink } from 'react-router-dom';
 import { ArrowLeft, ChevronsUpDown } from 'lucide-react';
 import { BrandMark } from '@/components/shared/BrandMark';
-import { useWorkspaceStore } from '@/store/useWorkspaceStore';
+import { useKitchenStore } from '@/store/useKitchenStore';
 import { cn } from '@/utils/cn';
 import { APP_NAV_ITEMS } from './navigationConfig';
 
 export function Sidebar() {
-  const workspace = useWorkspaceStore((state) => state.workspace);
+  const workspace = useKitchenStore((state) => state.workspace);
 
   const primaryItems = APP_NAV_ITEMS.filter((item) => item.id !== 'settings');
   const settingsItem = APP_NAV_ITEMS.find((item) => item.id === 'settings');
@@ -115,12 +115,12 @@ export function Sidebar() {
         <div className="rounded-[6px] border border-dashed border-[#292827]/20 bg-[#F5EEDC]/70 px-3 py-2.5">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#C83E32] font-semibold">
-              Phase 01
+              Kitchen OS
             </span>
-            <span className="font-mono text-[10px] text-[#76726C]">Shell v0.1</span>
+            <span className="font-mono text-[10px] text-[#76726C]">v0.3</span>
           </div>
           <p className="mt-1 text-xs text-[#54514C] leading-snug">
-            Foundation & navigation active. Core workflows arrive in Phase 2.
+            Kitchen, Crew, Intelligence &amp; Message Decoder active.
           </p>
           <Link
             to="/"

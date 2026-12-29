@@ -1,26 +1,267 @@
-import { ChefHat } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ChefHat, FileText, Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import type { Order, OrderFiltersState, OrderStatus } from '@/types';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { PhasePlaceholder } from '@/components/shared/PhasePlaceholder';
+import { Button } from '@/components/shared/Button';
+import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
+import { EmptyState } from '@/components/shared/EmptyState';
+import { OrderBoard } from '@/components/kitchen/OrderBoard';
+import { EightySixedBoard } from '@/components/kitchen/EightySixedBoard';
+import { BlockOrderModal } from '@/components/kitchen/BlockOrderModal';
+import { OrderFilters } from '@/components/orders/OrderFilters';
+import { OrderFormModal } from '@/components/orders/OrderFormModal';
+import { OrderDetailModal } from '@/components/orders/OrderDetailModal';
+import { ZReportModal } from '@/components/reports/ZReportModal';
+import { useKitchenStore } from '@/store/useKitchenStore';
+import { filterAndSortOrders } from '@/utils/calculations';
+
+const DEFAULT_FILTERS: Omit<OrderFiltersState, 'projectId'> = {
+  search: '',
+  assigneeId: 'all',
+  priority: 'all',
+  status: 'all',
+  overdueOnly: false,
+  sortBy: 'deadline-asc',
+};
 
 export function KitchenPage() {
+  const projects = useKitchenStore((state) => state.projects);
+  const orders = useKitchenStore((state) => state.orders);
+  const crew = useKitchenStore((state) => state.crew);
+  const selectedProjectId = useKitchenStore((state) => state.selectedProjectId);
+  const setSelectedProjectId = useKitchenStore((state) => state.setSelectedProjectId);
+  const moveOrder = useKitchenStore((state) => state.moveOrder);
+  const unblockOrder = useKitchenStore((state) => state.unblockOrder);
+  const deleteOrder = useKitchenStore((state) => state.deleteOrder);
+
+  const [localFilters, setLocalFilters] = useState(DEFAULT_FILTERS);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingOrder, setEditingOrder] = useState<Order | null>(null);
+  const [inspectingOrderId, setInspectingOrderId] = useState<string | null>(null);
+  const [blockingOrder, setBlockingOrder] = useState<Order | null>(null);
+  const [deletingOrder, setDeletingOrder] = useState<Order | null>(null);
+  const [zReportOpen, setZReportOpen] = useState(false);
+
+  const filters: OrderFiltersState = useMemo(
+    () => ({
+      ...localFilters,
+      projectId: selectedProjectId,
+    }),
+    [localFilters, selectedProjectId],
+  );
+
+  const filteredOrders = useMemo(
+    () => filterAndSortOrders(orders, filters, projects, crew),
+    [orders, filters, projects, crew],
+  );
+
+  const blockedOrders = useMemo(() => {
+    return orders.filter(
+      (o) =>
+        o.status !== 'served' &&
+        Boolean(o.isBlocked) &&
+        (selectedProjectId === 'all' || o.projectId === selectedProjectId),
+    );
+  }, [orders, selectedProjectId]);
+
+  const selectedProject = useMemo(
+    () =>
+      selectedProjectId === 'all'
+        ? null
+        : projects.find((p) => p.id === selectedProjectId) ?? null,
+    [projects, selectedProjectId],
+  );
+
+  const inspectingOrder = useMemo(
+    () => (inspectingOrderId ? orders.find((o) => o.id === inspectingOrderId) ?? null : null),
+    [inspectingOrderId, orders],
+  );
+
+  const handleFiltersChange = (next: OrderFiltersState) => {
+    if (next.projectId !== selectedProjectId) {
+      setSelectedProjectId(next.projectId);
+    }
+    setLocalFilters({
+      search: next.search,
+      assigneeId: next.assigneeId,
+      priority: next.priority,
+      status: next.status,
+      overdueOnly: next.overdueOnly,
+      sortBy: next.sortBy,
+    });
+  };
+
+  const handleResetFilters = () => {
+    setSelectedProjectId('all');
+    setLocalFilters(DEFAULT_FILTERS);
+  };
+
+  const handleMoveOrder = (orderId: string, status: OrderStatus) => {
+    const target = orders.find((o) => o.id === orderId);
+    if (!target || target.status === status) return;
+    moveOrder(orderId, status);
+    const label = status === 'todo' ? 'To Do' : status === 'in-progress' ? 'In Progress' : 'Served';
+    toast.success(`Moved ${target.ticketNumber} to ${label}.`);
+  };
+
   return (
     <div>
       <PageHeader
         eyebrow="Station 02"
         title="Kitchen"
-        description="Every order, every deadline, every chef. Your entire workflow in one place."
+        description="Every order, every deadline, every chef. Drag tickets across the line or update statuses directly."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="md"
+              leftIcon={<FileText className="h-4 w-4" />}
+              onClick={() => setZReportOpen(true)}
+            >
+              Z-Report
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Plus className="h-4 w-4" />}
+              disabled={projects.length === 0}
+              onClick={() => {
+                setEditingOrder(null);
+                setFormOpen(true);
+              }}
+            >
+              New Order
+            </Button>
+          </>
+        }
       />
-      <PhasePlaceholder
-        phase="Phase 2"
-        title="Interactive Kitchen Board & Order Management"
-        description="The full Kitchen task board will live here—organizing club deliverables across To Do, In Progress, and Served columns with drag-and-drop, project filtering, and order creation."
-        icon={<ChefHat className="h-5 w-5" aria-hidden="true" />}
-        plannedItems={[
-          'Multi-project order filtering and sorting',
-          'Drag-and-drop To Do / In Progress / Served board',
-          'Order ticket creation, priority tags & deadlines',
-          'Activity history & local state persistence',
-        ]}
+
+      {projects.length === 0 ? (
+        <EmptyState
+          icon={<ChefHat className="h-5 w-5" />}
+          title="No projects in the Kitchen yet"
+          description="Every order belongs to a project. Create a project on the Overview page before adding orders."
+        />
+      ) : (
+        <>
+          <OrderFilters
+            filters={filters}
+            projects={projects}
+            crew={crew}
+            onChange={handleFiltersChange}
+            onReset={handleResetFilters}
+          />
+
+          {filteredOrders.length === 0 ? (
+            <EmptyState
+              icon={<ChefHat className="h-5 w-5" />}
+              title="No matching orders"
+              description="Try clearing a filter or create a new order for this project."
+              action={
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                    Clear all filters
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      setEditingOrder(null);
+                      setFormOpen(true);
+                    }}
+                  >
+                    New Order
+                  </Button>
+                </div>
+              }
+            />
+          ) : (
+            <OrderBoard
+              orders={filteredOrders}
+              projects={projects}
+              crew={crew}
+              onMoveOrder={handleMoveOrder}
+              onInspectOrder={(order) => setInspectingOrderId(order.id)}
+            />
+          )}
+
+          <EightySixedBoard
+            blockedOrders={blockedOrders}
+            projects={projects}
+            crew={crew}
+            onUnblock={(orderId) => {
+              unblockOrder(orderId);
+              toast.success('Order unblocked and restored to the active line.');
+            }}
+            onInspectOrder={(order) => setInspectingOrderId(order.id)}
+          />
+        </>
+      )}
+
+      <OrderFormModal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        order={editingOrder}
+        defaultProjectId={selectedProjectId}
+      />
+
+      <OrderDetailModal
+        order={inspectingOrder}
+        project={
+          inspectingOrder
+            ? projects.find((p) => p.id === inspectingOrder.projectId)
+            : undefined
+        }
+        assignee={
+          inspectingOrder?.assigneeId
+            ? crew.find((c) => c.id === inspectingOrder.assigneeId)
+            : undefined
+        }
+        onClose={() => setInspectingOrderId(null)}
+        onEdit={(order) => {
+          setInspectingOrderId(null);
+          setEditingOrder(order);
+          setFormOpen(true);
+        }}
+        onDelete={(order) => {
+          setInspectingOrderId(null);
+          setDeletingOrder(order);
+        }}
+        onMoveStatus={handleMoveOrder}
+        onBlock={(order) => {
+          setInspectingOrderId(null);
+          setBlockingOrder(order);
+        }}
+        onUnblock={(orderId) => {
+          unblockOrder(orderId);
+          toast.success('Order unblocked and restored to the active line.');
+        }}
+      />
+
+      <BlockOrderModal order={blockingOrder} onClose={() => setBlockingOrder(null)} />
+
+      <ZReportModal
+        open={zReportOpen}
+        onClose={() => setZReportOpen(false)}
+        project={selectedProject}
+      />
+
+      <ConfirmationDialog
+        open={Boolean(deletingOrder)}
+        onClose={() => setDeletingOrder(null)}
+        onConfirm={() => {
+          if (!deletingOrder) return;
+          deleteOrder(deletingOrder.id);
+          toast.success(`Deleted ${deletingOrder.ticketNumber}.`);
+        }}
+        title="Delete Order?"
+        description={
+          deletingOrder
+            ? `Are you sure you want to delete ${deletingOrder.ticketNumber} ("${deletingOrder.title}")? This cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Order"
       />
     </div>
   );

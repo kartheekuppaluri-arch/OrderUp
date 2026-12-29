@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
+import { Toaster } from 'sonner';
 import { AppShell } from '@/components/layout/AppShell';
+import { ScrollManager } from '@/components/layout/ScrollManager';
 import { LandingPage } from '@/pages/LandingPage';
 import { OverviewPage } from '@/pages/app/OverviewPage';
 import { KitchenPage } from '@/pages/app/KitchenPage';
@@ -30,7 +32,19 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
+        <ScrollManager />
         <AppRoutes />
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: '#292827',
+              color: '#F5EEDC',
+              border: '1px solid #C83E32',
+              fontFamily: 'Inter, sans-serif',
+            },
+          }}
+        />
       </BrowserRouter>
     </MotionConfig>
   );

@@ -3,11 +3,13 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, ArrowLeft } from 'lucide-react';
 import { BrandMark } from '@/components/shared/BrandMark';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
+import { useKitchenStore } from '@/store/useKitchenStore';
 import { cn } from '@/utils/cn';
 import { APP_NAV_ITEMS } from './navigationConfig';
 
 export function MobileNavigation() {
-  const { workspace, mobileNavOpen, setMobileNavOpen, toggleMobileNav } = useWorkspaceStore();
+  const { mobileNavOpen, setMobileNavOpen, toggleMobileNav } = useWorkspaceStore();
+  const workspace = useKitchenStore((state) => state.workspace);
   const location = useLocation();
 
   useEffect(() => {

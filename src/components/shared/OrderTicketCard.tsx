@@ -1,5 +1,5 @@
 import { Calendar, ArrowRight } from 'lucide-react';
-import type { DemoOrder, OrderPriority, OrderStatus } from '@/types';
+import type { DemoOrder, DemoOrderPriority, DemoOrderStatus } from '@/types';
 import { Avatar } from './Avatar';
 import { Badge, type BadgeVariant } from './Badge';
 import { cn } from '@/utils/cn';
@@ -12,13 +12,13 @@ interface OrderTicketCardProps {
   className?: string;
 }
 
-const PRIORITY_MAP: Record<OrderPriority, { label: string; variant: BadgeVariant }> = {
+const PRIORITY_MAP: Record<DemoOrderPriority, { label: string; variant: BadgeVariant }> = {
   urgent: { label: 'Rush', variant: 'tomato' },
   high: { label: 'High', variant: 'mustard' },
   normal: { label: 'Normal', variant: 'neutral' },
 };
 
-const NEXT_STATUS_LABEL: Record<OrderStatus, string> = {
+const NEXT_STATUS_LABEL: Record<DemoOrderStatus, string> = {
   todo: 'Start cooking',
   in_progress: 'Mark served',
   served: 'Reopen order',

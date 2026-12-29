@@ -1,54 +1,258 @@
-import { Settings } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Download, RotateCcw, Save, Settings, Upload } from 'lucide-react';
+import { toast } from 'sonner';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/shared/Card';
-import { Badge } from '@/components/shared/Badge';
-import { useWorkspaceStore } from '@/store/useWorkspaceStore';
+import { Button } from '@/components/shared/Button';
+import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
+import { useKitchenStore } from '@/store/useKitchenStore';
+import { buildWorkspaceExportJson, parseAndValidateImportJson } from '@/utils/exportImport';
+import { STORAGE_VERSION, workspaceFormSchema, type PersistedKitchenData } from '@/utils/validation';
 
 export function SettingsPage() {
-  const workspace = useWorkspaceStore((state) => state.workspace);
+  const workspace = useKitchenStore((state) => state.workspace);
+  const projects = useKitchenStore((state) => state.projects);
+  const orders = useKitchenStore((state) => state.orders);
+  const crew = useKitchenStore((state) => state.crew);
+  const activity = useKitchenStore((state) => state.activity);
+  const nextTicketNumber = useKitchenStore((state) => state.nextTicketNumber);
+  const selectedProjectId = useKitchenStore((state) => state.selectedProjectId);
+  const updateWorkspace = useKitchenStore((state) => state.updateWorkspace);
+  const resetDemoData = useKitchenStore((state) => state.resetDemoData);
+  const importKitchenData = useKitchenStore((state) => state.importKitchenData);
+
+  const [name, setName] = useState(workspace.name);
+  const [description, setDescription] = useState(workspace.description);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+  const [pendingImport, setPendingImport] = useState<PersistedKitchenData | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setName(workspace.name);
+    setDescription(workspace.description);
+  }, [workspace.name, workspace.description]);
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const parsed = workspaceFormSchema.safeParse({ name, description });
+    if (!parsed.success) {
+      const nextErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? 'form');
+        if (!nextErrors[key]) nextErrors[key] = issue.message;
+      }
+      setErrors(nextErrors);
+      return;
+    }
+
+    setErrors({});
+    updateWorkspace(parsed.data);
+    toast.success('Workspace settings saved.');
+  };
+
+  const handleExport = () => {
+    const json = buildWorkspaceExportJson({
+      version: STORAGE_VERSION,
+      workspace,
+      projects,
+      orders,
+      crew,
+      activity,
+      nextTicketNumber,
+      selectedProjectId,
+    });
+
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `order-up-${workspace.id || 'workspace'}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success('Exported workspace JSON.');
+  };
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setImportError(null);
+    try {
+      const text = await file.text();
+      const result = parseAndValidateImportJson(text);
+      if (!result.ok) {
+        setImportError(result.error);
+        toast.error(result.error);
+        return;
+      }
+      setPendingImport(result.data);
+    } catch {
+      const msg = 'Unable to read the selected file.';
+      setImportError(msg);
+      toast.error(msg);
+    }
+  };
 
   return (
     <div>
       <PageHeader
         eyebrow="Configuration"
         title="Settings"
-        description="Workspace identity and configuration for your club kitchen."
+        description="Manage your club kitchen identity, export/import backups, and local workspace data."
       />
 
-      <div className="grid gap-5 max-w-3xl">
+      <div className="grid gap-6 max-w-3xl">
         <Card variant="editorial" className="p-6">
-          <div className="flex items-center justify-between gap-3 pb-4 border-b border-dashed border-[#292827]/20">
-            <div className="flex items-center gap-2.5">
-              <Settings className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
-              <h2 className="font-editorial text-xl text-[#292827]">Workspace Details</h2>
-            </div>
-            <Badge variant="neutral" mono>
-              Read-only in Phase 1
-            </Badge>
+          <div className="flex items-center gap-2.5 pb-4 border-b border-dashed border-[#292827]/20">
+            <Settings className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
+            <h2 className="font-editorial text-xl text-[#292827]">Workspace Identity</h2>
           </div>
 
-          <dl className="mt-4 grid sm:grid-cols-2 gap-4 text-sm">
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-[#76726C]">
-                Organisation Name
-              </dt>
-              <dd className="mt-1 font-medium text-[#292827]">{workspace.name}</dd>
+              <label
+                htmlFor="ws-name"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1"
+              >
+                Organisation Name <span className="text-[#C83E32]">*</span>
+              </label>
+              <input
+                id="ws-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              />
+              {errors.name && <p className="mt-1 text-xs text-[#C83E32]">{errors.name}</p>}
             </div>
+
             <div>
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-[#76726C]">
-                Workspace ID
-              </dt>
-              <dd className="mt-1 font-mono text-xs text-[#54514C]">{workspace.id}</dd>
+              <label
+                htmlFor="ws-description"
+                className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1"
+              >
+                Description <span className="text-[#C83E32]">*</span>
+              </label>
+              <textarea
+                id="ws-description"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              />
+              {errors.description && (
+                <p className="mt-1 text-xs text-[#C83E32]">{errors.description}</p>
+              )}
             </div>
-            <div className="sm:col-span-2">
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-[#76726C]">
-                Tagline
-              </dt>
-              <dd className="mt-1 text-[#54514C]">{workspace.tagline}</dd>
+
+            <div className="pt-2 flex justify-end">
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                leftIcon={<Save className="h-3.5 w-3.5" />}
+              >
+                Save Workspace
+              </Button>
             </div>
-          </dl>
+          </form>
+        </Card>
+
+        <Card variant="editorial" className="p-6">
+          <h2 className="font-editorial text-xl text-[#292827]">Export &amp; Import Workspace</h2>
+          <p className="mt-1.5 text-sm text-[#54514C] leading-relaxed">
+            Download a versioned JSON backup of your workspace, projects, orders, crew, and
+            activity history—or import a previously exported file.
+          </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<Download className="h-3.5 w-3.5" />}
+              onClick={handleExport}
+            >
+              Export Workspace JSON
+            </Button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleFileChange}
+              aria-label="Import workspace JSON file"
+              className="hidden"
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Upload className="h-3.5 w-3.5" />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              Import Workspace JSON
+            </Button>
+          </div>
+
+          {importError && (
+            <p className="mt-3 text-xs font-medium text-[#C83E32]" role="alert">
+              {importError}
+            </p>
+          )}
+        </Card>
+
+        <Card variant="surface" className="p-6">
+          <h2 className="font-editorial text-xl text-[#292827]">Demo Workspace Data</h2>
+          <p className="mt-1.5 text-sm text-[#54514C] leading-relaxed">
+            All projects, orders, crew members, and activity history are saved locally in your
+            browser. You can restore the original VIT Tech Collective demo workspace at any time.
+          </p>
+          <div className="mt-4">
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+              onClick={() => setConfirmResetOpen(true)}
+            >
+              Restore Demo Workspace
+            </Button>
+          </div>
         </Card>
       </div>
+
+      <ConfirmationDialog
+        open={Boolean(pendingImport)}
+        onClose={() => setPendingImport(null)}
+        onConfirm={() => {
+          if (!pendingImport) return;
+          importKitchenData(pendingImport);
+          toast.success(`Imported workspace "${pendingImport.workspace.name}".`);
+        }}
+        title="Replace Current Workspace?"
+        description={
+          pendingImport
+            ? `Importing "${pendingImport.workspace.name}" (${pendingImport.projects.length} project(s), ${pendingImport.orders.length} order(s), ${pendingImport.crew.length} chef(s)) will replace your current local workspace.`
+            : ''
+        }
+        confirmLabel="Import & Replace"
+        destructive={false}
+      />
+
+      <ConfirmationDialog
+        open={confirmResetOpen}
+        onClose={() => setConfirmResetOpen(false)}
+        onConfirm={() => {
+          resetDemoData();
+          toast.success('Restored the original VIT Tech Collective demo workspace.');
+        }}
+        title="Restore Demo Workspace?"
+        description="This will replace your current projects, orders, crew members, and activity history with the original demo dataset."
+        confirmLabel="Restore Demo Data"
+      />
     </div>
   );
 }

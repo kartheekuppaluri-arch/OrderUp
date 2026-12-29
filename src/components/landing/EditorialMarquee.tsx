@@ -1,3 +1,5 @@
+import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
+
 const MARQUEE_ITEMS = [
   'PLAN IT.',
   'ASSIGN IT.',
@@ -8,6 +10,12 @@ const MARQUEE_ITEMS = [
 ];
 
 export function EditorialMarquee() {
+  const shouldReduceMotion = useReducedMotion();
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 300 });
+  const velocityShift = useTransform(smoothVelocity, [-1500, 1500], [-24, 24]);
+
   const track = (
     <div className="flex items-center gap-6 pr-6">
       {MARQUEE_ITEMS.map((item, idx) => (
@@ -26,12 +34,14 @@ export function EditorialMarquee() {
       className="bg-[#292827] border-y border-[#292827] py-3.5 overflow-hidden select-none"
       aria-label="Product workflow motto"
     >
-      <div className="animate-marquee">
-        {track}
-        <div aria-hidden="true" className="flex">
+      <motion.div style={{ x: shouldReduceMotion ? 0 : velocityShift }}>
+        <div className="animate-marquee">
           {track}
+          <div aria-hidden="true" className="flex">
+            {track}
+          </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
