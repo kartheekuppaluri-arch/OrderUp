@@ -1,9 +1,11 @@
-import type { CrewMember, Order, Project, Workspace } from '@/types';
+import type { ActivityEntry, CrewMember, Order, Project, Workspace } from '@/types';
 import { addDaysToIsoDate } from '@/utils/dateUtils';
 import { STORAGE_VERSION, type PersistedKitchenData } from '@/utils/validation';
 
 export function createDemoKitchenData(referenceDate: Date = new Date()): PersistedKitchenData {
   const nowIso = referenceDate.toISOString();
+  const hoursAgo = (hours: number) =>
+    new Date(referenceDate.getTime() - hours * 3_600_000).toISOString();
 
   const workspace: Workspace = {
     id: 'vit-tech-collective',
@@ -235,9 +237,58 @@ export function createDemoKitchenData(referenceDate: Date = new Date()): Persist
       status: 'todo',
       priority: 'medium',
       dueDate: addDaysToIsoDate(12, referenceDate),
+      isBlocked: true,
+      blockedReason: 'Waiting for approval',
+      blockedNote: 'Student Affairs has to sign off on weekend access before the rooms can be held.',
+      blockedAt: hoursAgo(3),
       createdAt: nowIso,
       updatedAt: nowIso,
     },
+  ];
+
+  // Orders and the activity feed tell the same story, so a first visit shows a kitchen mid-shift
+  const createdAt = hoursAgo(72);
+  const lastTouched: Record<string, number> = {
+    'ord-103': 1,
+    'ord-110': 3,
+    'ord-107': 6,
+    'ord-105': 22,
+    'ord-104': 27,
+    'ord-108': 46,
+  };
+  for (const order of orders) {
+    order.createdAt = createdAt;
+    order.updatedAt = order.id in lastTouched ? hoursAgo(lastTouched[order.id]) : createdAt;
+  }
+
+  const logged = (
+    actionType: ActivityEntry['actionType'],
+    orderId: string,
+    description: string,
+  ): ActivityEntry => ({
+    id: `act-demo-${orderId}`,
+    actionType,
+    entityType: 'order',
+    entityId: orderId,
+    description,
+    timestamp: hoursAgo(lastTouched[orderId]),
+  });
+
+  const activity: ActivityEntry[] = [
+    logged('order_moved', 'ord-103', 'Moved Publish registration form to In Progress.'),
+    logged(
+      'order_blocked',
+      'ord-110',
+      "86'd ORD-110 (Book interview rooms in Student Activity Centre): Waiting for approval.",
+    ),
+    logged('order_moved', 'ord-107', 'Moved Design social media reel for speaker reveal to Served.'),
+    logged('order_moved', 'ord-105', 'Moved Prepare workshop slides & starter repo to In Progress.'),
+    logged('order_moved', 'ord-104', 'Moved Review sponsorship proposal to Served.'),
+    logged(
+      'order_assigned',
+      'ord-108',
+      'Arjun Nair was assigned Coordinate volunteer shift schedule.',
+    ),
   ];
 
   return {
@@ -246,7 +297,7 @@ export function createDemoKitchenData(referenceDate: Date = new Date()): Persist
     projects,
     orders,
     crew,
-    activity: [],
+    activity,
     nextTicketNumber: 111,
     selectedProjectId: 'all',
   };

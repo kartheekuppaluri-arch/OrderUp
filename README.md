@@ -76,6 +76,8 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 ### Landing Page (`/`)
 - Editorial storytelling experience with Cream (`#F5EEDC`), Tomato Red (`#C83E32`), and Charcoal (`#292827`) visual identity.
 - Interactive 3-column Kitchen preview with project filter tabs, ticket status advancement, and reduced-motion support.
+- **The Story of an Order:** Scroll one sample message from the group chat to `SERVED` in five steps. On large screens the scene pins while the ticket travels; on phones, in short windows and with reduced motion the same story reads in normal page flow. It runs the app's real Decoder and can hand the message over to the Decoder page.
+- **Simulate a Rush:** Three orders print onto the sample board, one gets 86'd and a sample readiness score reacts. It never touches the workspace.
 - A kitchen "pass" in the hero that feeds out a ticket, and an inked `ORDER UP!` stamp on the closing call to action.
 
 ### Overview Dashboard (`/app`)
@@ -106,7 +108,8 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 - **Workspace Analytics:** Live distributions for orders by status, orders by priority, project completion comparison, and crew workload.
 
 ### Message Decoder (`/app/decoder`)
-- Paste raw WhatsApp/Discord conversations and run the deterministic local parser to extract draft orders with `high` / `medium` / `low` confidence indicators.
+- Paste raw WhatsApp/Discord conversations and run the rule-based local parser to extract draft orders with `high` / `medium` / `low` confidence indicators.
+- **Shows its evidence:** The words each chef, deadline, project and priority were read from are highlighted and labelled in the original message.
 - Never invents missing assignees, deadlines, or projects. The sender of a message is not assumed to own the task, and a draft that matches no project needs one selected; every draft is editable and requires explicit approval (`Create selected orders`) before entering the Kitchen.
 
 ### Settings (`/app/settings`)
@@ -151,9 +154,9 @@ src/
 │   ├── orders/        # OrderCard, OrderFilters, OrderFormModal, OrderDetailModal
 │   ├── projects/      # ProjectCard, ProjectFormModal, SpecialsModal
 │   ├── reports/       # ZReportModal
-│   └── shared/        # BrandMark, Button, Badge, Card, Avatar, Modal, ConfirmationDialog, CrewWorkloadBar, EmptyState, InkStamp, ProgressBar, CountUp
+│   └── shared/        # BrandMark, Button, Badge, Card, Avatar, Modal, ConfirmationDialog, CrewWorkloadBar, EmptyState, InkStamp, MarkedMessage, ProgressBar, CountUp
 ├── data/              # demoWorkspaceData.ts, starterTemplates.ts, landingDemoData.ts
-├── hooks/             # useMediaQuery.ts, useRetained.ts
+├── hooks/             # useMediaQuery.ts, useRetained.ts, useSceneProgress.ts
 ├── pages/             # LandingPage.tsx + app/* (Overview, Kitchen, Crew, Intelligence, Decoder, Settings)
 ├── services/          # weatherService.ts (Open-Meteo)
 ├── store/             # useKitchenStore.ts, useWorkspaceStore.ts, orderMoments.ts (one-off animation cues, never saved)
@@ -168,6 +171,6 @@ src/
 - **Client-side persistence only:** Data is stored in browser `localStorage` (use **Settings → Export Workspace JSON** for backups or sharing across browsers).
 - **Rule-based Message Decoder:** Uses deterministic pattern matching rather than an external LLM API, so unconventional phrasing may need quick manual edits during review.
 - **Weather forecast horizon:** Open-Meteo daily forecasts cover up to 15 days ahead from today; events further out display an informational horizon notice.
-- **Test environment:** Automated tests (`104/104` passing) run in `jsdom`. Phone layouts were checked with Edge's device emulation, not on physical phones or in other browsers.
+- **Test environment:** Automated tests (`115/115` passing) run in `jsdom`. Phone layouts were checked with Edge's device emulation, not on physical phones or in other browsers.
 
 For transparency on AI-assisted tooling used during development, see [AI_USE.md](./AI_USE.md). For architectural continuity across all phases, see [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md).

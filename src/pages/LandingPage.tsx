@@ -5,7 +5,7 @@ import { ChaosSection } from '@/components/landing/ChaosSection';
 import { KitchenPreviewSection } from '@/components/landing/KitchenPreviewSection';
 import { CrewSection } from '@/components/landing/CrewSection';
 import { KitchenRushSection } from '@/components/landing/KitchenRushSection';
-import { MessageDecoderSection } from '@/components/landing/MessageDecoderSection';
+import { OrderStorySection } from '@/components/landing/OrderStorySection';
 import { FinalCtaSection } from '@/components/landing/FinalCtaSection';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 
@@ -17,10 +17,10 @@ export function LandingPage() {
         <HeroSection />
         <EditorialMarquee />
         <ChaosSection />
+        <OrderStorySection />
         <KitchenPreviewSection />
         <CrewSection />
         <KitchenRushSection />
-        <MessageDecoderSection />
         <FinalCtaSection />
       </main>
       <LandingFooter />

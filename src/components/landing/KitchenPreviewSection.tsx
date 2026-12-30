@@ -1,12 +1,16 @@
-import { useMemo, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { BellRing, RotateCcw } from 'lucide-react';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
+import { CountUp } from '@/components/shared/CountUp';
+import { ProgressBar } from '@/components/shared/ProgressBar';
 import { OrderTicketCard } from '@/components/shared/OrderTicketCard';
-import { INITIAL_PREVIEW_ORDERS } from '@/data/landingDemoData';
+import { INITIAL_PREVIEW_ORDERS, RUSH_BLOCKED, RUSH_ORDERS } from '@/data/landingDemoData';
 import type { DemoOrder, DemoOrderStatus } from '@/types';
 import { cn } from '@/utils/cn';
+import { DURATION, EASE_PAPER, printDelay, useCalmMotion } from '@/utils/motion';
+import { TryItLink } from './TryItLink';
 
 const COLUMNS: Array<{ status: DemoOrderStatus; title: string; accent: string }> = [
   { status: 'todo', title: 'To Do', accent: 'bg-[#EAE0C8] text-[#292827]' },
@@ -22,8 +26,29 @@ const NEXT_STATUS: Record<DemoOrderStatus, DemoOrderStatus> = {
 
 const PROJECTS = ['All Projects', "TechFest '26", 'HackNight 4.0', 'Design Sprint'];
 
+const READINESS_COST: Record<DemoOrderStatus, number> = { todo: 7, in_progress: 4, served: 0 };
+
+/** A simplified score for this sample board; the app weighs real deadlines and workloads. */
+function sampleReadiness(orders: DemoOrder[]) {
+  const lost = orders.reduce(
+    (sum, order) =>
+      sum +
+      READINESS_COST[order.status] +
+      (order.priority === 'urgent' && order.status !== 'served' ? 4 : 0) +
+      (order.blockedReason ? 10 : 0),
+    0,
+  );
+  const score = Math.max(0, 100 - lost);
+  if (score >= 80) return { score, label: 'Ready', bar: 'bg-[#2F6F4E]' };
+  if (score >= 50) return { score, label: 'Needs attention', bar: 'bg-[#C48A1E]' };
+  return { score, label: 'At risk', bar: 'bg-[#C83E32]' };
+}
+
+/** After the last rush ticket has printed, a beat before one of them gets 86'd. */
+const RUSH_BLOCK_MS = (printDelay(RUSH_ORDERS.length - 1) + DURATION.print + 0.6) * 1000;
+
 export function KitchenPreviewSection() {
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = useCalmMotion();
   const [orders, setOrders] = useState<DemoOrder[]>(INITIAL_PREVIEW_ORDERS);
   const [selectedProject, setSelectedProject] = useState<string>('All Projects');
 
@@ -33,9 +58,43 @@ export function KitchenPreviewSection() {
   }, [orders, selectedProject]);
 
   const [servedId, setServedId] = useState<string | null>(null);
+  const [rushNote, setRushNote] = useState('');
+  const rushTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(rushTimer.current), []);
+
+  const inRush = orders.some((order) => order.id === RUSH_ORDERS[0].id);
+  const readiness = sampleReadiness(orders);
+
+  const handleRush = () => {
+    setSelectedProject('All Projects');
+    setServedId(null);
+    setOrders((prev) => [...RUSH_ORDERS, ...prev]);
+    setRushNote(`${RUSH_ORDERS.length} new orders, all at once.`);
+    rushTimer.current = window.setTimeout(
+      () => {
+        setOrders((prev) =>
+          prev.map((order) =>
+            order.id === RUSH_BLOCKED.id && order.status !== 'served'
+              ? { ...order, blockedReason: RUSH_BLOCKED.reason }
+              : order,
+          ),
+        );
+        setRushNote("One order is 86'd. Clear the blocker and serve a few to recover.");
+      },
+      shouldReduceMotion ? 0 : RUSH_BLOCK_MS,
+    );
+  };
 
   const handleAdvanceStatus = (orderId: string) => {
-    const isServing = orders.find((o) => o.id === orderId)?.status === 'in_progress';
+    const target = orders.find((o) => o.id === orderId);
+    if (target?.blockedReason) {
+      setOrders((prev) =>
+        prev.map((order) => (order.id === orderId ? { ...order, blockedReason: undefined } : order)),
+      );
+      setRushNote('Blocker cleared. That order can move again.');
+      return;
+    }
+    const isServing = target?.status === 'in_progress';
     setServedId(isServing ? orderId : null);
     setOrders((prev) =>
       prev.map((order) =>
@@ -45,25 +104,28 @@ export function KitchenPreviewSection() {
   };
 
   const handleReset = () => {
+    window.clearTimeout(rushTimer.current);
+    setRushNote('');
     setServedId(null);
     setOrders(INITIAL_PREVIEW_ORDERS);
     setSelectedProject('All Projects');
   };
 
   return (
-    <section id="how-it-works" className="py-16 sm:py-24 border-b border-[#292827]/15">
+    <section id="kitchen-preview" className="py-16 sm:py-24 border-b border-[#292827]/15">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <Badge variant="tomato" mono className="mb-4">
-            02 / Interactive Kitchen Preview
+            03 / The Kitchen
           </Badge>
           <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#292827] leading-[1.06]">
             Bring every order into one kitchen.
           </h2>
           <p className="mt-4 text-base text-[#54514C] leading-[1.6]">
             Every task is an order with a clear owner, priority, and deadline. Filter by club
-            project or click an action on any ticket below to move it across the line.
+            project, move tickets across the line, or simulate a rush and see if you can keep up.
           </p>
+          <TryItLink to="/app/kitchen">Open the real Kitchen</TryItLink>
         </div>
 
         {/* Interactive product preview container */}
@@ -109,14 +171,40 @@ export function KitchenPreviewSection() {
               })}
             </div>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleReset}
-              leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
-            >
-              Reset demo
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleRush}
+                disabled={inRush}
+                leftIcon={<BellRing className="h-3.5 w-3.5" />}
+              >
+                Simulate a rush
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleReset}
+                leftIcon={<RotateCcw className="h-3.5 w-3.5" />}
+              >
+                Reset demo
+              </Button>
+            </div>
+          </div>
+
+          {/* Sample readiness: reacts to every move on the board */}
+          <div className="flex flex-col gap-2 border-b border-[#292827]/15 px-4 py-3 sm:px-6 md:flex-row md:items-center md:gap-5">
+            <p className="flex items-baseline gap-2 text-sm text-[#292827]">
+              <span>Sample readiness</span>
+              <span className="w-9 text-right font-editorial text-2xl leading-none tabular-nums">
+                <CountUp value={readiness.score} />
+              </span>
+              <span className="font-semibold">{readiness.label}</span>
+            </p>
+            <ProgressBar value={readiness.score} barClassName={readiness.bar} className="md:max-w-52" />
+            <p className="min-h-5 text-sm text-[#54514C] md:ml-auto" aria-live="polite">
+              {rushNote}
+            </p>
           </div>
 
           {/* 3-column Kitchen board */}
@@ -144,12 +232,28 @@ export function KitchenPreviewSection() {
 
                   <div className="space-y-3 flex-1">
                     {columnOrders.length > 0 ? (
-                      columnOrders.map((order) => (
+                      columnOrders.map((order) => {
+                        const rushIndex = RUSH_ORDERS.findIndex((rush) => rush.id === order.id);
+                        const prints = rushIndex >= 0 && order.status === 'todo';
+                        return (
                         <motion.div
                           key={order.id}
+                          initial={
+                            prints && !shouldReduceMotion
+                              ? { clipPath: 'inset(0% -4% 100% 0%)' }
+                              : false
+                          }
+                          animate={{ clipPath: 'inset(-5% -4% -10% -4%)' }}
                           layout={shouldReduceMotion ? false : 'position'}
                           layoutId={shouldReduceMotion ? undefined : `preview-${order.id}`}
-                          transition={{ type: 'spring', stiffness: 190, damping: 26 }}
+                          transition={{
+                            layout: { type: 'spring', stiffness: 190, damping: 26 },
+                            clipPath: {
+                              duration: DURATION.print,
+                              ease: EASE_PAPER,
+                              delay: prints ? printDelay(rushIndex) : 0,
+                            },
+                          }}
                         >
                           <OrderTicketCard
                             order={order}
@@ -159,7 +263,8 @@ export function KitchenPreviewSection() {
                             justServed={order.id === servedId}
                           />
                         </motion.div>
-                      ))
+                        );
+                      })
                     ) : (
                       <div className="rounded-[4px] border border-dashed border-[#292827]/20 py-8 text-center text-xs text-[#66625C]">
                         No orders in {col.title}

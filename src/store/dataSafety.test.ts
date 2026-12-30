@@ -122,7 +122,7 @@ describe('Damaged LocalStorage recovery', () => {
 
     const { data, recovery } = hydrateKitchenData();
     expect(description).not.toBe('');
-    expect(activity).toEqual([]);
+    expect(activity).not.toHaveLength(0);
     expect(recovery).toBeNull();
     expect(data.orders).toHaveLength(10);
     expect(data.orders[0].description).toBe('');

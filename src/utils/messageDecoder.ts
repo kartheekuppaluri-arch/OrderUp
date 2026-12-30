@@ -1,8 +1,22 @@
 import type { CrewMember, OrderPriority, Project } from '@/types';
-import { addDaysToIsoDate, getTodayIsoDate } from './dateUtils';
+import { addDaysToIsoDate } from './dateUtils';
 import { containsPhrase, tokenizeWords } from './textMatch';
 
 export type DecoderConfidence = 'high' | 'medium' | 'low';
+
+export type EvidenceField = 'chef' | 'deadline' | 'project' | 'priority';
+
+/** The words in `sourceText` a field was read from: `sourceText.slice(start, end)`. */
+export interface DecoderEvidence {
+  field: EvidenceField;
+  start: number;
+  end: number;
+}
+
+interface TextSpan {
+  start: number;
+  end: number;
+}
 
 export interface DecodedOrderSuggestion {
   id: string;
@@ -16,6 +30,7 @@ export interface DecodedOrderSuggestion {
   dueDate: string | null;
   confidence: DecoderConfidence;
   confidenceReason: string;
+  evidence: DecoderEvidence[];
 }
 
 const ACTION_VERBS = [
@@ -66,51 +81,94 @@ const NON_TASK_PATTERNS = [
   /^(hi|hey|hello|thanks|thank you|ok|okay|cool|sounds good|got it|nice|great)[!.\s]*$/i,
 ];
 
-function extractDeadline(clause: string, referenceDate: Date): string | null {
-  const lower = clause.toLowerCase();
+function findSpan(text: string, pattern: RegExp): TextSpan | null {
+  const match = pattern.exec(text);
+  if (!match) return null;
+  const leading = match[0].length - match[0].trimStart().length;
+  return { start: match.index + leading, end: match.index + match[0].length };
+}
 
-  const isoMatch = lower.match(/\b(\d{4}-\d{2}-\d{2})\b/);
-  if (isoMatch) return isoMatch[1];
+function extractDeadline(
+  clause: string,
+  referenceDate: Date,
+): { dueDate: string | null; span: TextSpan | null } {
+  const iso = findSpan(clause, /\b\d{4}-\d{2}-\d{2}\b/);
+  if (iso) return { dueDate: clause.slice(iso.start, iso.end), span: iso };
 
-  if (/\btoday\b|\btonight\b|\beod\b/.test(lower)) {
-    return getTodayIsoDate(referenceDate);
-  }
-  if (/\btomorrow\b/.test(lower)) {
-    return addDaysToIsoDate(1, referenceDate);
-  }
-  if (/\bnext week\b/.test(lower)) {
-    return addDaysToIsoDate(7, referenceDate);
+  const relative: Array<[RegExp, number]> = [
+    [/\b(?:today|tonight|eod)\b/i, 0],
+    [/\b(?:by )?tomorrow\b/i, 1],
+    [/\bnext week\b/i, 7],
+  ];
+  for (const [pattern, days] of relative) {
+    const span = findSpan(clause, pattern);
+    if (span) return { dueDate: addDaysToIsoDate(days, referenceDate), span };
   }
 
   for (let dayIdx = 0; dayIdx < WEEKDAYS.length; dayIdx += 1) {
     const dayName = WEEKDAYS[dayIdx];
-    const regex = new RegExp(`\\b(by|on|before|this|next)?\\s*${dayName}\\b`, 'i');
-    if (regex.test(lower)) {
+    const span = findSpan(clause, new RegExp(`\\b(by|on|before|this|next)?\\s*${dayName}\\b`, 'i'));
+    if (span) {
       const currentDay = referenceDate.getDay();
       let delta = (dayIdx - currentDay + 7) % 7;
       if (delta === 0) delta = 7;
-      if (lower.includes(`next ${dayName}`) && delta < 7) {
+      if (clause.toLowerCase().includes(`next ${dayName}`) && delta < 7) {
         delta += 7;
       }
-      return addDaysToIsoDate(delta, referenceDate);
+      return { dueDate: addDaysToIsoDate(delta, referenceDate), span };
     }
   }
 
+  return { dueDate: null, span: null };
+}
+
+const PRIORITY_CUES: Array<[OrderPriority, RegExp]> = [
+  ['urgent', /\b(urgent|asap|immediately|critical|right away)\b/i],
+  ['high', /\b(high priority|important|priority|soon)\b/i],
+  ['low', /\b(low priority|whenever|no rush)\b/i],
+];
+
+function extractPriority(clause: string): {
+  priority: OrderPriority;
+  explicit: boolean;
+  span: TextSpan | null;
+} {
+  for (const [priority, pattern] of PRIORITY_CUES) {
+    const span = findSpan(clause, pattern);
+    if (span) return { priority, explicit: true, span };
+  }
+  return { priority: 'medium', explicit: false, span: null };
+}
+
+/** Where a chef or project is named: the full name if it is there, otherwise its first word. */
+function findName(text: string, name: string): TextSpan | null {
+  for (const candidate of [name, name.split(/\s+/)[0]]) {
+    if (candidate.length < 3) continue;
+    const span = findSpan(
+      text,
+      new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(candidate)}(?![\\p{L}\\p{N}])`, 'iu'),
+    );
+    if (span) return span;
+  }
   return null;
 }
 
-function extractPriority(clause: string): { priority: OrderPriority; explicit: boolean } {
-  const lower = clause.toLowerCase();
-  if (/\b(urgent|asap|immediately|critical|right away)\b/.test(lower)) {
-    return { priority: 'urgent', explicit: true };
-  }
-  if (/\b(high priority|important|priority|soon)\b/.test(lower)) {
-    return { priority: 'high', explicit: true };
-  }
-  if (/\b(low priority|whenever|no rush)\b/.test(lower)) {
-    return { priority: 'low', explicit: true };
-  }
-  return { priority: 'medium', explicit: false };
+/** Orders the spans, moves them to positions in the full line, and drops any that overlap. */
+function collectEvidence(
+  spans: Record<EvidenceField, TextSpan | null>,
+  offset: number,
+): DecoderEvidence[] {
+  let lastEnd = -1;
+  return (Object.entries(spans) as Array<[EvidenceField, TextSpan | null]>)
+    .flatMap(([field, span]) =>
+      span ? [{ field, start: span.start + offset, end: span.end + offset }] : [],
+    )
+    .sort((x, y) => x.start - y.start)
+    .filter((item) => {
+      if (item.start < lastEnd) return false;
+      lastEnd = item.end;
+      return true;
+    });
 }
 
 /**
@@ -299,8 +357,8 @@ export function parseConversationToOrders(
     }
 
     const { assignee, ambiguous } = extractAssignee(message, crew);
-    const dueDate = extractDeadline(message, referenceDate);
-    const { priority, explicit: explicitPriority } = extractPriority(message);
+    const { dueDate, span: deadlineSpan } = extractDeadline(message, referenceDate);
+    const { priority, explicit: explicitPriority, span: prioritySpan } = extractPriority(message);
     const project = extractProject(message, trimmed, projects);
     const title = buildCleanTitle(message, assignee);
 
@@ -335,6 +393,15 @@ export function parseConversationToOrders(
       dueDate,
       confidence,
       confidenceReason,
+      evidence: collectEvidence(
+        {
+          chef: assignee && findName(message, assignee.name),
+          deadline: deadlineSpan,
+          project: project && findName(message, project.name),
+          priority: prioritySpan,
+        },
+        clause.length - message.length,
+      ),
     });
   }
 

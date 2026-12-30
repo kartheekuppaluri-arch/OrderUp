@@ -1,9 +1,12 @@
 import { useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'motion/react';
+import { motion, useInView, useReducedMotion, useTransform } from 'motion/react';
 import { AlertTriangle, CalendarClock, CheckCircle2, Flame } from 'lucide-react';
+import { ScrollWords } from './ScrollWords';
+import { TryItLink } from './TryItLink';
 import { Badge } from '@/components/shared/Badge';
 import { CountUp } from '@/components/shared/CountUp';
 import { ProgressBar } from '@/components/shared/ProgressBar';
+import { useSceneProgress } from '@/hooks/useSceneProgress';
 
 const TARGET_READINESS = 78;
 
@@ -12,8 +15,19 @@ export function KitchenRushSection() {
   const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(cardRef, { once: true, amount: 0.4 });
 
+  // The kitchen doors open: the dark room widens to the full page as it is reached
+  const doorRef = useRef<HTMLElement>(null);
+  const { progress, reach } = useSceneProgress(doorRef, ['start end', 'start 0.3']);
+  const clipPath = useTransform(
+    progress,
+    [0, 1],
+    [`inset(0% ${7 * reach}% 0% ${7 * reach}%)`, 'inset(0% 0% 0% 0%)'],
+  );
+
   return (
-    <section
+    <motion.section
+      ref={doorRef}
+      style={reach ? { clipPath } : undefined}
       id="kitchen-rush"
       className="py-16 sm:py-24 bg-[#292827] text-[#F5EEDC] border-b border-[#292827]"
     >
@@ -25,12 +39,12 @@ export function KitchenRushSection() {
                 IN THE KITCHEN
               </span>
               <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#F5EEDC]/65">
-                04 / Kitchen Rush
+                05 / Kitchen Rush
               </span>
             </div>
 
             <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#F5EEDC] leading-[1.06]">
-              Before the big day, know where you stand.
+              <ScrollWords>Before the big day, know where you stand.</ScrollWords>
             </h2>
 
             <p className="mt-4 text-base text-[#F5EEDC]/80 leading-[1.6] max-w-xl">
@@ -52,17 +66,15 @@ export function KitchenRushSection() {
                 </p>
               </div>
             </div>
+            <div className="mt-4">
+              <TryItLink to="/app/intelligence" onDark>
+                See how the demo event scores
+              </TryItLink>
+            </div>
           </div>
 
           {/* Readiness visual card aligned to kicker baseline */}
-          <motion.div
-            ref={cardRef}
-            initial={shouldReduceMotion ? false : { y: 16 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-6"
-          >
+          <div ref={cardRef} className="lg:col-span-6">
             <div className="rounded-[8px] border border-[#F5EEDC]/25 bg-[#FAF6EC] text-[#292827] p-4 sm:p-7 shadow-[6px_6px_0px_#C83E32]">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-dashed border-[#292827]/25">
                 <div className="flex items-center gap-2">
@@ -123,9 +135,9 @@ export function KitchenRushSection() {
                 </span>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

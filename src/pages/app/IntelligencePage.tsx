@@ -60,7 +60,7 @@ export function IntelligencePage() {
       <PageHeader
         eyebrow="Station 04"
         title="Kitchen Intelligence"
-        description="Deterministic readiness scoring, actionable event blockers, Open-Meteo outdoor weather, and live workspace analytics."
+        description="See how ready each event is, what is holding it up, the weather for the day, and how the work is spread."
         actions={
           <div className="flex w-full min-w-0 items-center gap-2">
             <label htmlFor="intel-project" className="font-mono text-xs uppercase text-[#54514C]">

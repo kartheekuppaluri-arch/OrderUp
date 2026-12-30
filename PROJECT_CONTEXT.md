@@ -169,7 +169,7 @@ No features, dependencies, storage key or `STORAGE_VERSION` changed.
 
 No dependency, route, storage key or `STORAGE_VERSION` changed.
 
-- **Motion language (`src/utils/motion.ts`):** Paper slides, ink lands, nothing floats or loops (the landing marquee is the one exception). Shared durations and easings; transform, opacity and clip-path only. `useCalmMotion()` gives the final state at once under `prefers-reduced-motion`.
+- **Motion language (`src/utils/motion.ts`):** Paper slides, ink lands, nothing floats or loops (since section 11 this includes the landing rail). Shared durations and easings; transform, opacity and clip-path only. `useCalmMotion()` gives the final state at once under `prefers-reduced-motion`.
 - **One-off cues (`src/store/orderMoments.ts`):** The Kitchen store records "just created", "just served" and "just dropped" outside the persisted state. A cue plays once, so loading, navigating, restoring or importing never replays it.
   - **Printer:** `createOrder` and `applyTemplate` queue tickets. They print at the top of `To Do`, staggered (capped at 8 steps), then slide to their sorted place.
   - **Stamps (`InkStamp.tsx`):** `SERVED`, `86'D` (shakes, then peels off on unblock) and the landing `ORDER UP!`.
@@ -184,3 +184,29 @@ No dependency, route, storage key or `STORAGE_VERSION` changed.
   - Headless Edge, emulated phones: every route at 320, 360, 375, 390 and 430px without sideways scrolling or undersized targets; dialogs, touch drag and the Decoder flow at each of those widths.
   - Not checked: a physical phone or real on-screen keyboard, Safari, Firefox, a paper printer, or a live Vercel deployment.
 - **Known limitations:** The app ships as one ~816 kB JS file (239 kB gzipped). On touch tablets at 1024px and wider, which use the desktop layout, a few secondary controls are smaller than 44px.
+
+---
+
+## 10. Order Story, Evidence & Livelier Demo (30 December 2026)
+
+No dependency, route, storage key or `STORAGE_VERSION` changed.
+
+- **Demo workspace:** Opens mid-shift, with `ORD-110` 86'd and six activity entries whose text and times match their orders. Existing saved workspaces keep their data; Settings > Restore Demo Workspace loads the new demo.
+- **Decoder evidence (`messageDecoder.ts`):** Each suggestion carries `evidence`, the positions in `sourceText` that each field was read from. `MarkedMessage.tsx` highlights and labels them. Parsing results are unchanged.
+- **Landing:** `OrderStorySection.tsx` (section 02) replaces `MessageDecoderSection.tsx` and keeps its three samples, slightly reworded so the real Decoder reads them fully. It passes the message to `/app/decoder` through router state. `TryItLink.tsx` links each section to its page in the app.
+- **Simulate a rush:** Lives on the landing sample board, not in the app, so it cannot add fake orders to a real workspace. Its readiness number is a simplified sample score, not `calculateKitchenRush`.
+- **Copy:** "Deterministic" wording in the interface was replaced with plain language.
+- **Verification:** `npm test`: **10 test files, 112/112 tests passed** (`src/story.test.tsx` adds 8). `npm run build` passed. Checked in headless Edge at 1280px and with emulated phones at 320 and 375px; not on a physical phone.
+
+---
+
+## 11. Scroll-Driven Landing Story (30 December 2026)
+
+Landing page only. No dependency, route, storage, business logic or order workflow changed. Design rules live in `.claude/skills/orderup-scroll-storytelling/SKILL.md`; read it before changing landing motion.
+
+- **Order story (`components/landing/story/`):** `OrderStorySection.tsx` picks one of two layouts. `StoryScene.tsx` (at least 1024x640, motion allowed) is the page's only pinned scene: CSS `position: sticky` in a 370vh track, one ticket from chat to stamp. `StoryStack.tsx` (everything else, including reduced motion) is five beats in normal flow under a sticky step bar. This replaces the click-through "Next" version described in section 10.
+- **Timeline:** `storyData.ts` holds the step, rest and stamp positions as scroll progress. All state is derived from progress, so the scene runs backwards too. React state changes only when the step changes.
+- **Five-step process (`StoryProcess.tsx`):** Serif numerals on a line filled by scroll. Upcoming is outlined, active is tomato, completed has a check. Steps are buttons that scroll to that step.
+- **`useSceneProgress.ts`:** Section progress plus `reach`, how far things may travel: 1 on large screens, 0.35 on compact, 0 for reduced motion.
+- **One motion idea per section:** chaos slips gather (01), the ticket travels (02), the Kitchen board stays still (03), the crew falls into line (04), the dark room widens and its headline lights up (05), the stamp lands (CTA). The rail between hero and 01 moves only with scrolling; its endless loop was removed.
+- **Verification:** `npm test`: **10 test files, 115/115 tests passed**. `npm run build` passed. Checked in headless Edge: desktop pinning, release, reverse scrolling, step buttons and keyboard; emulated phones at 320, 360, 375, 390 and 430px; reduced motion; and with `IntersectionObserver` disabled. Not checked on a physical phone or in other browsers.

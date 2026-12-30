@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react';
 import { Calendar, ArrowRight } from 'lucide-react';
 import type { DemoOrder, DemoOrderPriority, DemoOrderStatus } from '@/types';
 import { Avatar } from './Avatar';
@@ -68,6 +69,13 @@ export function OrderTicketCard({
 
       <div className="mt-1 flex items-center justify-between gap-2">
         <p className="min-w-0 truncate text-xs font-medium text-[#66625C]">{order.project}</p>
+        <AnimatePresence initial={false}>
+          {order.blockedReason && (
+            <InkStamp key="blocked" size="sm" tone="charcoal" rotate={-5} land shake className="shrink-0">
+              86&apos;d
+            </InkStamp>
+          )}
+        </AnimatePresence>
         {isServed && (
           <span className="-my-2 shrink-0 translate-y-1" aria-hidden="true">
             <InkStamp land={justServed} rotate={-7}>
@@ -76,6 +84,12 @@ export function OrderTicketCard({
           </span>
         )}
       </div>
+
+      {order.blockedReason && (
+        <p className="mt-2 rounded-[3px] border border-dashed border-[#292827]/40 bg-[#EAE0C8]/60 px-2 py-1 text-xs text-[#292827]">
+          Blocked: {order.blockedReason}
+        </p>
+      )}
 
       <div className="perforation mt-3" aria-hidden="true" />
       <div className="pt-2.5 flex items-center justify-between gap-2">
@@ -101,7 +115,7 @@ export function OrderTicketCard({
           onClick={() => onAdvanceStatus(order.id)}
           className="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer"
         >
-          <span>{NEXT_STATUS_LABEL[order.status]}</span>
+          <span>{order.blockedReason ? 'Clear the blocker' : NEXT_STATUS_LABEL[order.status]}</span>
           <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </button>
       )}

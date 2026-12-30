@@ -268,7 +268,7 @@ export function OrderFormModal({
                 Smart Chef Recommendations
               </span>
               <span className="font-mono text-[10px] text-[#66625C]">
-                Deterministic • You approve
+                Suggestions • You decide
               </span>
             </div>
 

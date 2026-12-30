@@ -166,6 +166,9 @@ describe('ORDER UP Phase 1 & Phase 2 Integration', () => {
     renderAt('/app/kitchen');
 
     expect(screen.getByText("The 86'd Board")).toBeInTheDocument();
+    // The demo opens with one blocked order; clearing it empties the board
+    expect(screen.getByText('1 Blocked')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Unblock/i }));
     expect(screen.getByText(/Kitchen is clear/i)).toBeInTheDocument();
     // Overdue demo orders show the LATE grease-pencil stamp
     expect(screen.getAllByLabelText('Overdue order').length).toBeGreaterThan(0);

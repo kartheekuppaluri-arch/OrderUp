@@ -15,6 +15,8 @@ export interface DemoOrder {
     role: string;
   };
   deadline: string;
+  /** Why it is 86'd, while it is. */
+  blockedReason?: string;
 }
 
 export interface WorkspaceInfo {

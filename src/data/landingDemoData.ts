@@ -70,6 +70,61 @@ export const INITIAL_PREVIEW_ORDERS: DemoOrder[] = [
   },
 ];
 
+/** Lands on the sample board when a visitor simulates a rush. */
+export const RUSH_ORDERS: DemoOrder[] = [
+  {
+    id: 'rush-1',
+    ticketCode: '#ORD-107',
+    title: 'Find a backup projector',
+    project: "TechFest '26",
+    status: 'todo',
+    priority: 'urgent',
+    assignee: { name: 'Rahul S.', initials: 'RS', role: 'Logistics Lead' },
+    deadline: 'Today',
+  },
+  {
+    id: 'rush-2',
+    ticketCode: '#ORD-108',
+    title: 'Move check-in to the east gate',
+    project: 'HackNight 4.0',
+    status: 'todo',
+    priority: 'high',
+    assignee: { name: 'Kabir M.', initials: 'KM', role: 'Operations' },
+    deadline: 'Today',
+  },
+  {
+    id: 'rush-3',
+    ticketCode: '#ORD-109',
+    title: 'Reprint 40 name badges',
+    project: 'HackNight 4.0',
+    status: 'todo',
+    priority: 'normal',
+    assignee: { name: 'Ananya K.', initials: 'AK', role: 'Web Team' },
+    deadline: 'Tomorrow',
+  },
+];
+
+export const RUSH_BLOCKED = { id: 'rush-2', reason: 'Venue not confirmed' };
+
+/** Written so the app's own Decoder reads them; the landing story runs it for real. */
+export const STORY_MESSAGES = [
+  {
+    channel: '#events-core',
+    sender: 'Club Lead • 10:14 AM',
+    text: 'Rahul, please confirm the TechFest venue by Friday.',
+  },
+  {
+    channel: '#design-line',
+    sender: 'Event Head • 4:32 PM',
+    text: 'Meera, please design the TechFest poster by Thursday.',
+  },
+  {
+    channel: '#sponsors',
+    sender: 'President • 9:05 PM',
+    text: 'Ananya, please share the TechFest sponsor deck before Monday, it is urgent.',
+  },
+];
+
 export const CREW_SAMPLE_ROSTER = [
   {
     name: 'Rahul Sharma',

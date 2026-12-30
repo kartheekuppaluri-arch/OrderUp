@@ -13,10 +13,10 @@ const NAV_LINKS = [
 
 const LANDING_SECTIONS = [
   { id: 'product', num: '01', label: 'Chaos' },
-  { id: 'how-it-works', num: '02', label: 'Kitchen' },
-  { id: 'features', num: '03', label: 'Crew' },
-  { id: 'kitchen-rush', num: '04', label: 'Rush' },
-  { id: 'message-decoder', num: '05', label: 'Decoder' },
+  { id: 'how-it-works', num: '02', label: 'Story' },
+  { id: 'kitchen-preview', num: '03', label: 'Kitchen' },
+  { id: 'features', num: '04', label: 'Crew' },
+  { id: 'kitchen-rush', num: '05', label: 'Rush' },
 ];
 
 export function LandingNavbar() {

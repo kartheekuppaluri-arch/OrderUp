@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ import { Badge, type BadgeVariant } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { Card } from '@/components/shared/Card';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { MarkedMessage } from '@/components/shared/MarkedMessage';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import {
   parseConversationToOrders,
@@ -45,7 +46,9 @@ export function DecoderPage() {
   const crew = useKitchenStore((state) => state.crew);
   const createOrder = useKitchenStore((state) => state.createOrder);
 
-  const [rawText, setRawText] = useState('');
+  // The landing page can hand over a sample message to try
+  const handedOver = (useLocation().state as { message?: unknown } | null)?.message;
+  const [rawText, setRawText] = useState(typeof handedOver === 'string' ? handedOver : '');
   const [hasAnalysed, setHasAnalysed] = useState(false);
   const [suggestions, setSuggestions] = useState<DecodedOrderSuggestion[]>([]);
   const [createdCount, setCreatedCount] = useState<number | null>(null);
@@ -231,8 +234,8 @@ export function DecoderPage() {
               className="w-full rounded-[6px] border border-[#292827]/30 bg-[#F5EEDC] p-3 text-sm text-[#292827] placeholder:text-[#66625C] focus:border-[#C83E32] leading-relaxed"
             />
             <p className="mt-1.5 text-[11px] text-[#66625C]">
-              Deterministic local parser: never invents assignees or deadlines. Every draft requires
-              your approval.
+              Reads your messages in this browser and never guesses a chef or deadline. Nothing
+              reaches the Kitchen until you approve it.
             </p>
           </div>
 
@@ -364,9 +367,14 @@ export function DecoderPage() {
                         </button>
                       </div>
 
-                      <p className="text-[11px] text-[#54514C] italic">
-                        Source: &ldquo;{item.sourceText}&rdquo; — {item.confidenceReason}
-                      </p>
+                      <div className="space-y-1.5">
+                        <p className="text-[13px] leading-[1.75] text-[#292827]">
+                          &ldquo;
+                          <MarkedMessage text={item.sourceText} evidence={item.evidence} />
+                          &rdquo;
+                        </p>
+                        <p className="text-[11px] text-[#54514C]">{item.confidenceReason}</p>
+                      </div>
 
                       <div>
                         <label
