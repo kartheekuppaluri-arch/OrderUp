@@ -76,6 +76,7 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 ### Landing Page (`/`)
 - Editorial storytelling experience with Cream (`#F5EEDC`), Tomato Red (`#C83E32`), and Charcoal (`#292827`) visual identity.
 - Interactive 3-column Kitchen preview with project filter tabs, ticket status advancement, and reduced-motion support.
+- A kitchen "pass" in the hero that feeds out a ticket, and an inked `ORDER UP!` stamp on the closing call to action.
 
 ### Overview Dashboard (`/app`)
 - Live derived metrics: total orders, pending/in-progress counts, completion percentage, and overdue count.
@@ -84,12 +85,14 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 - **Crew Workload, Upcoming Deadlines & Recent Activity:** Live snapshot derived from actual store state.
 
 ### The Kitchen (`/app/kitchen`)
-- **3-Column Order Board:** `To Do`, `In Progress`, and `Served` with `@dnd-kit` desktop/touch drag-and-drop, keyboard sensors, and an accessible per-card status `<select>` fallback.
+- **3-Column Order Board:** `To Do`, `In Progress`, and `Served` with `@dnd-kit` drag-and-drop from anywhere on a ticket (press and hold on touch), arrow-key moves between columns from the grip, and an accessible per-card status `<select>` fallback.
+- **Ticket Printer & Served Stamp:** New orders print out at the top of `To Do`, and an order gets an inked `SERVED` stamp when it is completed. Both play once for a real change, never on load or navigation.
+- **Phones & Tablets:** One column at a time with `To Do` / `In Progress` / `Served` selectors and counts, a one-tap next step on every ticket, foldable filters, and press-and-hold dragging onto a selector.
 - **Search, Filters & Sorting:** Search by title, description, ticket number, project, or chef; combine filters for project, chef, priority, status, and overdue-only; sort by deadline, priority, created, or updated.
 - **Grease-Pencil Overdue Treatment:** Overdue tickets receive a restrained tomato-red `LATE` stamp and hand-drawn SVG underline (never applied to `Served` orders, and respects `prefers-reduced-motion`).
 - **The 86'd Board:** Mark any active order as blocked with a predefined reason and optional note. Blocked orders appear in a dedicated 86'd Board section with one-click unblocking and an intentional `"Kitchen is clear"` empty state when none are blocked.
 - **Smart Chef Assignment:** Inside the New/Edit Order modal, deterministic scoring recommends available chefs based on active workload, urgent/high load, overdue pressure, and skill/specialty match—always requiring explicit user approval.
-- **End-of-Shift Z-Report:** Generate a printable (`window.print()`) or chat-ready (`Copy for Chat`) summary scoped to the selected project or all projects.
+- **End-of-Shift Z-Report:** Generate a printable (`window.print()`) chat-ready (`Copy for Chat`) or downloadable (`.txt`) summary scoped to the selected project or all projects.
 
 ### Crew (`/app/crew`)
 - **Summary Strip & Controls:** Live `CREW · ACTIVE ORDERS · OVERDUE` strip, search by name/role/skill, quick filters (`ALL`, `OVERDUE`, `AVAILABLE`), and workload sorting.
@@ -104,11 +107,12 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 
 ### Message Decoder (`/app/decoder`)
 - Paste raw WhatsApp/Discord conversations and run the deterministic local parser to extract draft orders with `high` / `medium` / `low` confidence indicators.
-- Never invents missing assignees or deadlines; every draft is editable and requires explicit approval (`Create selected orders`) before entering the Kitchen.
+- Never invents missing assignees, deadlines, or projects. The sender of a message is not assumed to own the task, and a draft that matches no project needs one selected; every draft is editable and requires explicit approval (`Create selected orders`) before entering the Kitchen.
 
 ### Settings (`/app/settings`)
 - Edit workspace name and description.
-- **Export & Import JSON:** Download a versioned backup (`order-up-<workspace>.json`) or import a JSON file validated with Zod and referential integrity checks before replacing current data.
+- **Export & Import JSON:** Download a versioned backup (`order-up-<workspace>.json`), including custom templates, or import a JSON file validated with Zod and referential integrity checks before replacing current data.
+- **Damaged Save Recovery:** If saved data cannot be fully read, ORDER UP loads every readable record, lists what was affected, and keeps the original for download until you discard it.
 - **Restore Demo Workspace:** Reset back to the original `VIT Tech Collective` dataset with confirmation.
 
 ---
@@ -141,19 +145,20 @@ src/
 ├── components/
 │   ├── crew/          # CrewCard, CrewFormModal, CrewDetailModal
 │   ├── intelligence/  # WeatherPanel, AnalyticsSection
-│   ├── kitchen/       # OrderBoard, OrderColumn, BlockOrderModal, EightySixedBoard
+│   ├── kitchen/       # OrderBoard, OrderColumn, BoardTab, BlockOrderModal, EightySixedBoard
 │   ├── landing/       # Editorial landing sections & interactive preview
-│   ├── layout/        # AppShell, Sidebar, MobileNavigation, PageHeader, ScrollManager
+│   ├── layout/        # AppShell, Sidebar, BottomNavigation, PageHeader, RecoveryNotice, ScrollManager
 │   ├── orders/        # OrderCard, OrderFilters, OrderFormModal, OrderDetailModal
 │   ├── projects/      # ProjectCard, ProjectFormModal, SpecialsModal
 │   ├── reports/       # ZReportModal
-│   └── shared/        # BrandMark, Button, Badge, Card, Avatar, Modal, ConfirmationDialog, CrewWorkloadBar, EmptyState
+│   └── shared/        # BrandMark, Button, Badge, Card, Avatar, Modal, ConfirmationDialog, CrewWorkloadBar, EmptyState, InkStamp, ProgressBar, CountUp
 ├── data/              # demoWorkspaceData.ts, starterTemplates.ts, landingDemoData.ts
+├── hooks/             # useMediaQuery.ts, useRetained.ts
 ├── pages/             # LandingPage.tsx + app/* (Overview, Kitchen, Crew, Intelligence, Decoder, Settings)
 ├── services/          # weatherService.ts (Open-Meteo)
-├── store/             # useKitchenStore.ts, useWorkspaceStore.ts
+├── store/             # useKitchenStore.ts, useWorkspaceStore.ts, orderMoments.ts (one-off animation cues, never saved)
 ├── types/             # Domain & UI TypeScript interfaces
-└── utils/             # calculations.ts, dateUtils.ts, validation.ts, smartAssignment.ts, intelligence.ts, analytics.ts, messageDecoder.ts, exportImport.ts, zReport.ts
+└── utils/             # calculations.ts, dateUtils.ts, validation.ts, smartAssignment.ts, intelligence.ts, analytics.ts, messageDecoder.ts, exportImport.ts, recovery.ts, download.ts, textMatch.ts, zReport.ts, motion.ts
 ```
 
 ---
@@ -163,6 +168,6 @@ src/
 - **Client-side persistence only:** Data is stored in browser `localStorage` (use **Settings → Export Workspace JSON** for backups or sharing across browsers).
 - **Rule-based Message Decoder:** Uses deterministic pattern matching rather than an external LLM API, so unconventional phrasing may need quick manual edits during review.
 - **Weather forecast horizon:** Open-Meteo daily forecasts cover up to 15 days ahead from today; events further out display an informational horizon notice.
-- **Test environment:** Automated tests (`38/38` passing) run in `jsdom`; manual visual checks in desktop and mobile browsers are recommended for print layout and drag-and-drop feel.
+- **Test environment:** Automated tests (`104/104` passing) run in `jsdom`. Phone layouts were checked with Edge's device emulation, not on physical phones or in other browsers.
 
 For transparency on AI-assisted tooling used during development, see [AI_USE.md](./AI_USE.md). For architectural continuity across all phases, see [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md).

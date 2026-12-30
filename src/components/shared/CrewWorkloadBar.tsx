@@ -12,7 +12,7 @@ interface CrewWorkloadBarProps {
 }
 
 const STATUS_STYLE: Record<WorkloadStatus, string> = {
-  IDLE: 'text-[#76726C]',
+  IDLE: 'text-[#66625C]',
   AVAILABLE: 'text-[#22543A]',
   BALANCED: 'text-[#292827]',
   HEAVY: 'text-[#875C0C]',
@@ -41,7 +41,7 @@ export function CrewWorkloadBar({
   return (
     <div className={cn('w-full', className)}>
       <div className="flex items-center justify-between gap-2 mb-1.5 font-mono text-[11px] tabular-nums">
-        <span className="uppercase tracking-wider text-[#76726C]">
+        <span className="uppercase tracking-wider text-[#66625C]">
           Active {activeCount} / {capacity}
           {activeCount > capacity ? '+' : ''}
         </span>
@@ -63,11 +63,12 @@ export function CrewWorkloadBar({
             <span
               key={idx}
               className={cn(
-                'rounded-[2px] border transition-colors',
+                'rounded-[2px] border transition-colors duration-300',
                 filled
-                  ? SEGMENT_FILL[resolvedStatus]
+                  ? cn('fill-in', SEGMENT_FILL[resolvedStatus])
                   : 'bg-[#EAE0C8]/75 border-[#292827]/20',
               )}
+              style={filled ? { animationDelay: `${idx * 45}ms` } : undefined}
             />
           );
         })}

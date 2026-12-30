@@ -6,6 +6,7 @@ import { Card } from '@/components/shared/Card';
 import { Button } from '@/components/shared/Button';
 import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { downloadTextFile } from '@/utils/download';
 import { buildWorkspaceExportJson, parseAndValidateImportJson } from '@/utils/exportImport';
 import { STORAGE_VERSION, workspaceFormSchema, type PersistedKitchenData } from '@/utils/validation';
 
@@ -15,6 +16,7 @@ export function SettingsPage() {
   const orders = useKitchenStore((state) => state.orders);
   const crew = useKitchenStore((state) => state.crew);
   const activity = useKitchenStore((state) => state.activity);
+  const templates = useKitchenStore((state) => state.templates);
   const nextTicketNumber = useKitchenStore((state) => state.nextTicketNumber);
   const selectedProjectId = useKitchenStore((state) => state.selectedProjectId);
   const updateWorkspace = useKitchenStore((state) => state.updateWorkspace);
@@ -60,19 +62,12 @@ export function SettingsPage() {
       orders,
       crew,
       activity,
+      templates,
       nextTicketNumber,
       selectedProjectId,
     });
 
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `order-up-${workspace.id || 'workspace'}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadTextFile(`order-up-${workspace.id || 'workspace'}.json`, json);
     toast.success('Exported workspace JSON.');
   };
 
@@ -107,7 +102,7 @@ export function SettingsPage() {
       />
 
       <div className="grid gap-6 max-w-3xl">
-        <Card variant="editorial" className="p-6">
+        <Card variant="editorial" className="p-4 sm:p-6">
           <div className="flex items-center gap-2.5 pb-4 border-b border-dashed border-[#292827]/20">
             <Settings className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
             <h2 className="font-editorial text-xl text-[#292827]">Workspace Identity</h2>
@@ -126,9 +121,9 @@ export function SettingsPage() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+                className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
               />
-              {errors.name && <p className="mt-1 text-xs text-[#C83E32]">{errors.name}</p>}
+              {errors.name && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.name}</p>}
             </div>
 
             <div>
@@ -143,10 +138,10 @@ export function SettingsPage() {
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+                className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
               />
               {errors.description && (
-                <p className="mt-1 text-xs text-[#C83E32]">{errors.description}</p>
+                <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.description}</p>
               )}
             </div>
 
@@ -163,14 +158,14 @@ export function SettingsPage() {
           </form>
         </Card>
 
-        <Card variant="editorial" className="p-6">
+        <Card variant="editorial" className="p-4 sm:p-6">
           <h2 className="font-editorial text-xl text-[#292827]">Export &amp; Import Workspace</h2>
           <p className="mt-1.5 text-sm text-[#54514C] leading-relaxed">
-            Download a versioned JSON backup of your workspace, projects, orders, crew, and
-            activity history—or import a previously exported file.
+            Download a versioned JSON backup of your workspace, projects, orders, crew,
+            custom templates, and activity history—or import a previously exported file.
           </p>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3 max-sm:[&>button]:w-full">
             <Button
               variant="secondary"
               size="sm"
@@ -205,7 +200,7 @@ export function SettingsPage() {
           )}
         </Card>
 
-        <Card variant="surface" className="p-6">
+        <Card variant="surface" className="p-4 sm:p-6">
           <h2 className="font-editorial text-xl text-[#292827]">Demo Workspace Data</h2>
           <p className="mt-1.5 text-sm text-[#54514C] leading-relaxed">
             All projects, orders, crew members, and activity history are saved locally in your
@@ -235,7 +230,11 @@ export function SettingsPage() {
         title="Replace Current Workspace?"
         description={
           pendingImport
-            ? `Importing "${pendingImport.workspace.name}" (${pendingImport.projects.length} project(s), ${pendingImport.orders.length} order(s), ${pendingImport.crew.length} chef(s)) will replace your current local workspace.`
+            ? `Importing "${pendingImport.workspace.name}" (${pendingImport.projects.length} project(s), ${pendingImport.orders.length} order(s), ${pendingImport.crew.length} chef(s)) will replace your current local workspace. ${
+                pendingImport.templates
+                  ? 'Your custom templates will be replaced by the ones in this backup.'
+                  : 'This backup has no templates, so your current ones will be kept.'
+              }`
             : ''
         }
         confirmLabel="Import & Replace"

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { BookOpen, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { OrderPriority, ProjectTemplate } from '@/types';
-import { Modal } from '@/components/shared/Modal';
+import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
@@ -205,14 +205,14 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                       <Badge variant={tpl.isStarter ? 'neutral' : 'mustard'} mono>
                         {tpl.isStarter ? 'Starter' : 'Custom'}
                       </Badge>
-                      <span className="font-mono text-[11px] text-[#76726C]">
+                      <span className="font-mono text-[11px] text-[#66625C]">
                         {tpl.orders.length} orders
                       </span>
                     </div>
                     <p className="mt-1 text-xs text-[#54514C]">{tpl.description}</p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0 max-sm:justify-end">
                     {!tpl.isStarter && (
                       <>
                         <button
@@ -224,7 +224,7 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                             setMode('edit');
                           }}
                           aria-label={`Edit template ${tpl.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-[#54514C] hover:bg-[#EAE0C8] cursor-pointer"
+                          className="tap press inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-[#54514C] hover:bg-[#EAE0C8] cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -232,7 +232,7 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                           type="button"
                           onClick={() => setDeletingTemplate(tpl)}
                           aria-label={`Delete template ${tpl.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-[#54514C] hover:bg-[#F7E1DE] hover:text-[#C83E32] cursor-pointer"
+                          className="tap press inline-flex h-8 w-8 items-center justify-center rounded-[4px] text-[#54514C] hover:bg-[#F7E1DE] hover:text-[#C83E32] cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -318,14 +318,14 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
             </div>
 
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-[#76726C] mb-2">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-[#66625C] mb-2">
                 Review &amp; Edit Generated Orders ({orderDrafts.length})
               </p>
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div className="space-y-2 sm:max-h-56 sm:overflow-y-auto sm:pr-1">
                 {orderDrafts.map((draft, idx) => (
                   <div
                     key={draft.id}
-                    className="rounded-[5px] border border-[#292827]/20 bg-[#F5EEDC] p-2.5 grid sm:grid-cols-12 gap-2 items-center"
+                    className="rounded-[5px] border border-[#292827]/20 bg-[#F5EEDC] p-2.5 grid grid-cols-2 sm:grid-cols-12 gap-2 items-center"
                   >
                     <input
                       type="text"
@@ -336,7 +336,7 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                           prev.map((d) => (d.id === draft.id ? { ...d, title: e.target.value } : d)),
                         )
                       }
-                      className="sm:col-span-6 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-2 py-1 text-xs font-medium text-[#292827]"
+                      className="col-span-2 sm:col-span-6 min-w-0 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-2 py-1 text-xs font-medium text-[#292827]"
                     />
                     <select
                       aria-label={`Order ${idx + 1} priority`}
@@ -350,7 +350,7 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                           ),
                         )
                       }
-                      className="sm:col-span-3 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-2 py-1 text-xs text-[#292827]"
+                      className="sm:col-span-3 min-w-0 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-2 py-1 text-xs text-[#292827]"
                     >
                       <option value="low">Low</option>
                       <option value="medium">Medium</option>
@@ -366,21 +366,21 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                           prev.map((d) => (d.id === draft.id ? { ...d, dueDate: e.target.value } : d)),
                         )
                       }
-                      className="sm:col-span-3 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-2 py-1 text-xs font-mono text-[#292827]"
+                      className="sm:col-span-3 min-w-0 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-2 py-1 text-xs font-mono text-[#292827]"
                     />
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-between gap-2">
+            <DialogActions className="justify-between">
               <Button variant="ghost" size="sm" onClick={() => setMode('browse')}>
                 Back
               </Button>
               <Button type="submit" variant="primary" size="sm">
                 Create Project &amp; Orders
               </Button>
-            </div>
+            </DialogActions>
           </form>
         )}
 
@@ -441,14 +441,14 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
               />
             </div>
 
-            <div className="pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-between gap-2">
+            <DialogActions className="justify-between">
               <Button variant="ghost" size="sm" onClick={() => setMode('browse')}>
                 Back
               </Button>
               <Button type="submit" variant="primary" size="sm">
                 Save Template
               </Button>
-            </div>
+            </DialogActions>
           </form>
         )}
 
@@ -484,14 +484,14 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                 className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827]"
               />
             </div>
-            <div className="pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-between gap-2">
+            <DialogActions className="justify-between">
               <Button variant="ghost" size="sm" onClick={() => setMode('browse')}>
                 Back
               </Button>
               <Button type="submit" variant="primary" size="sm">
                 Save Changes
               </Button>
-            </div>
+            </DialogActions>
           </form>
         )}
       </Modal>

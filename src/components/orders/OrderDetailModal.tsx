@@ -1,8 +1,9 @@
 import { Ban, Calendar, FolderKanban, Pencil, Trash2, Unlock, User } from 'lucide-react';
 import type { CrewMember, Order, OrderStatus, Project } from '@/types';
-import { Modal } from '@/components/shared/Modal';
+import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
+import { useRetained } from '@/hooks/useRetained';
 import { formatShortDate, isOrderOverdue } from '@/utils/dateUtils';
 
 interface OrderDetailModalProps {
@@ -24,7 +25,7 @@ const STATUS_BUTTONS: Array<{ value: OrderStatus; label: string }> = [
 ];
 
 export function OrderDetailModal({
-  order,
+  order: current,
   project,
   assignee,
   onClose,
@@ -34,6 +35,7 @@ export function OrderDetailModal({
   onBlock,
   onUnblock,
 }: OrderDetailModalProps) {
+  const order = useRetained(current);
   if (!order) return null;
 
   const overdue = isOrderOverdue(order);
@@ -41,7 +43,7 @@ export function OrderDetailModal({
 
   return (
     <Modal
-      open={Boolean(order)}
+      open={Boolean(current)}
       onClose={onClose}
       title={order.title}
       subtitle={`${order.ticketNumber} • ${project?.name ?? 'Unknown Project'}`}
@@ -60,7 +62,7 @@ export function OrderDetailModal({
             </Badge>
           )}
           {overdue && (
-            <span className="-rotate-2 inline-flex items-center rounded-[2px] border border-[#C83E32] bg-[#F7E1DE] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#C83E32]">
+            <span className="-rotate-2 inline-flex items-center rounded-[2px] border border-[#C83E32] bg-[#F7E1DE] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#9E2A20]">
               LATE
             </span>
           )}
@@ -76,7 +78,7 @@ export function OrderDetailModal({
         )}
 
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#76726C] mb-1">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#66625C] mb-1">
             Order Notes
           </p>
           <p className="text-sm text-[#292827] leading-relaxed">
@@ -86,14 +88,14 @@ export function OrderDetailModal({
 
         <div className="grid sm:grid-cols-3 gap-3 rounded-[6px] border border-[#292827]/15 bg-[#F5EEDC] p-3.5 text-xs">
           <div>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#76726C]">
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#66625C]">
               <FolderKanban className="h-3 w-3" aria-hidden="true" />
               Project
             </span>
             <p className="mt-1 font-semibold text-[#292827]">{project?.name ?? '—'}</p>
           </div>
           <div>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#76726C]">
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#66625C]">
               <User className="h-3 w-3" aria-hidden="true" />
               Assigned Chef
             </span>
@@ -102,7 +104,7 @@ export function OrderDetailModal({
             </p>
           </div>
           <div>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#76726C]">
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#66625C]">
               <Calendar className="h-3 w-3" aria-hidden="true" />
               Deadline
             </span>
@@ -113,7 +115,7 @@ export function OrderDetailModal({
         </div>
 
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#76726C] mb-2">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#66625C] mb-2">
             Kitchen Station Status
           </p>
           <div className="grid grid-cols-3 gap-2">
@@ -123,8 +125,9 @@ export function OrderDetailModal({
                 <button
                   key={btn.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onMoveStatus(order.id, btn.value)}
-                  className={`rounded-[5px] border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`press min-h-11 rounded-[5px] border px-2 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#292827] text-[#F5EEDC] border-[#292827]'
                       : 'bg-[#F5EEDC] text-[#292827] border-[#292827]/25 hover:bg-[#EAE0C8]'
@@ -137,7 +140,7 @@ export function OrderDetailModal({
           </div>
         </div>
 
-        <div className="pt-4 border-t border-dashed border-[#292827]/20 flex flex-wrap items-center justify-between gap-2.5">
+        <DialogActions className="justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="destructive"
@@ -179,7 +182,7 @@ export function OrderDetailModal({
           >
             Edit Order
           </Button>
-        </div>
+        </DialogActions>
       </div>
     </Modal>
   );

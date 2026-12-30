@@ -10,6 +10,7 @@ import { CrewPage } from '@/pages/app/CrewPage';
 import { IntelligencePage } from '@/pages/app/IntelligencePage';
 import { DecoderPage } from '@/pages/app/DecoderPage';
 import { SettingsPage } from '@/pages/app/SettingsPage';
+import { useIsCompact } from '@/hooks/useMediaQuery';
 
 export function AppRoutes() {
   return (
@@ -29,13 +30,17 @@ export function AppRoutes() {
 }
 
 export default function App() {
+  const compact = useIsCompact();
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <ScrollManager />
         <AppRoutes />
         <Toaster
-          position="bottom-right"
+          // Phones: at the top, clear of the navigation and of every primary action
+          position={compact ? 'top-center' : 'bottom-right'}
+          duration={compact ? 2600 : 4000}
+          mobileOffset={{ top: 'max(0.5rem, env(safe-area-inset-top))' }}
           toastOptions={{
             style: {
               background: '#292827',

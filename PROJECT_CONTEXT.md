@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — ORDER UP
 
-> Continuity record across all three development phases. This document reflects what actually exists in the repository.
+> Continuity record across all development phases and the later reliability pass (section 8). This document reflects what actually exists in the repository.
 
 ---
 
@@ -58,6 +58,8 @@
   - `src/utils/validation.ts` — Zod schemas for forms and versioned LocalStorage persistence (`STORAGE_KEY = 'orderup-kitchen-storage'`, `STORAGE_VERSION = 1`).
   - `src/utils/calculations.ts` — Derived Overview metrics, Project summaries, Crew workloads, filtering, and sorting.
   - `src/utils/smartAssignment.ts` — Deterministic, explainable chef recommendation scorer (`recommendChefsForOrder`).
+  - `src/utils/textMatch.ts` — Whole-word phrase matching shared by Smart Assignment and the Message Decoder.
+  - `src/utils/recovery.ts` — Salvages readable records from damaged saves and keeps the raw original (`orderup-kitchen-storage-recovery`).
   - `src/utils/intelligence.ts` — Deterministic Kitchen Rush readiness score (0–100, weighted 35/25/15/15/10), status (`READY`, `NEEDS ATTENTION`, `AT RISK`, `LIMITED DATA`), and actionable insights.
   - `src/utils/analytics.ts` — Live workspace analytics (orders by status/priority, project completion comparison, crew workload distribution).
   - `src/services/weatherService.ts` — Public Open-Meteo Geocoding + 16-day Forecast API integration with in-memory caching, weather code interpretation, horizon checks, and graceful error states.
@@ -93,7 +95,7 @@
 - **Commands Used:**
   - `npm test` (`vitest run`)
   - `npm run build` (`tsc -b && vite build`)
-- **Phase 4 Test & Build Results:**
+- **Phase 4 Test & Build Results (historical; current results are in section 8):**
   - `npm test`: **5 test files passed, 38/38 tests passed** (`src/store/useKitchenStore.test.ts` 4, `src/utils/kitchenLogic.test.ts` 9, `src/utils/phase3.test.ts` 10, `src/utils/phase4.test.ts` 6, `src/App.test.tsx` 9).
   - `npm run build`: Passed cleanly in 14.79s (`dist/index.html` 1.10 kB, `dist/assets/index-nFiGd4GQ.css` 46.35 kB, `dist/assets/index-Dz9SvCvq.js` 794.13 kB).
 
@@ -116,7 +118,7 @@
   - Added live summary strip (`XX CREW · XX ACTIVE ORDERS · XX OVERDUE`).
   - Added search (name, role, skill), quick filters (`ALL`, `OVERDUE`, `AVAILABLE` where `activeCount <= 2`), and sorting (`default`, `workload-asc`, `workload-desc`).
   - Added dashed `+ ADD CHEF` ghost card at the end of the responsive grid.
-- **Sidebar Polish (`src/components/layout/Sidebar.tsx`):** Replaced outdated Phase 02 footer note with `Kitchen OS v0.3`.
+- **Sidebar Polish (`src/components/layout/Sidebar.tsx`):** Replaced outdated Phase 02 footer note with a `Kitchen OS` version label (now `v0.1`, matching `package.json`).
 
 ---
 
@@ -134,3 +136,51 @@
   - **UI (`src/components/reports/ZReportModal.tsx`):** Accessible from `/app` (header & per-`ProjectCard`) and `/app/kitchen`. Supports browser printing (`window.print()` with `@media print` rules in `src/index.css`) and plain-text clipboard copy for WhatsApp/Discord.
 - **4. Grease-Pencil Overdue Treatment:**
   - **Visual & Motion (`src/components/orders/OrderCard.tsx`, `src/components/orders/OrderDetailModal.tsx`):** Restrained tomato-red `"LATE"` stamp + hand-drawn SVG underline (`motion.path` drawing once on viewport entry, respecting `useReducedMotion()`). Distinct from `86'D` blocked indicators and never shown on `served` orders.
+
+---
+
+## 8. Reliability Pass (30 December 2026)
+
+No features, dependencies, storage key or `STORAGE_VERSION` changed.
+
+- **Damaged saves (`src/utils/recovery.ts`, `hydrateKitchenData` in `useKitchenStore.ts`):**
+  - When a save fails validation, its exact text is copied to `orderup-kitchen-storage-recovery` before anything else. Loading never writes to the live key.
+  - Valid records are kept. Safe fields (descriptions, optional details, an unreadable assignee or due date) are cleared; a record with any other invalid field is left out. Nothing is guessed, and every loss is listed.
+  - Orders whose project is missing are left out, and assignments to missing chefs are cleared; both are reported.
+  - Invalid JSON loads the demo workspace, with the original still kept. If the browser has no room for the copy, saving is paused until the user discards the original.
+  - `RecoveryNotice.tsx` (in `AppShell`) explains what happened and offers download or confirmed discard. Repeated damage adds copies and never replaces earlier ones.
+- **Backups:** Exports include `templates`. Importing a backup without that field keeps the current templates; an invalid one is rejected before anything changes. The three starters are always present, without duplicates (`withStarterTemplates`).
+- **Weather:** Changing a project's location clears its stored coordinates, so the new place is looked up.
+- **Message Decoder:** The sender prefix is removed before parsing. A chef is assigned only when addressed or given a duty; several possible owners give no assignee and low confidence. `Rahul: please ...` treats Rahul as the sender. Unmatched drafts have no project, and the user must pick one before creating the order.
+- **Smart Assignment:** Skills and roles match whole words (simple plurals allowed). Scoring weights are unchanged.
+- **Z-Report printing:** Print CSS outputs only the report, across as many pages as needed.
+- **Kitchen drag-and-drop:** The whole ticket is draggable (previously only the grip). Columns are the only drop targets, since order within a column is derived from sorting. Touch uses a 200 ms press and hold so swipes still scroll. Arrow keys move a picked-up ticket between columns. `@dnd-kit/sortable` and `@dnd-kit/utilities` are no longer imported.
+- **Repository:** Added `.gitignore`; `node_modules` and `dist` are no longer tracked. Removed the unused `PhasePlaceholder.tsx` and outdated phase wording.
+- **Verification:**
+  - `npm test`: **8 test files, 97/97 tests passed** (`dataSafety.test.ts` 14, `logicFixes.test.ts` 39, `OrderBoard.test.tsx` 3 and 3 new `App.test.tsx` tests added).
+  - `npm run build`: passed, both here and from a clean copy after `npm ci`. Vite still warns about the single ~802 kB JS bundle.
+  - Checked in headless Edge: recovery across reloads, live Open-Meteo lookups after a location change, a 3-page printed Z-Report, and ticket dragging by mouse, emulated touch and keyboard.
+  - Not checked: other browsers, a paper printer, a physical phone, or a live Vercel deployment.
+- **Known limitation:** A project whose location was changed before this fix may still hold the old coordinates. Changing the location to another place and back corrects it.
+
+---
+
+## 9. Phase 5: Motion, Materiality & Mobile (30 December 2026)
+
+No dependency, route, storage key or `STORAGE_VERSION` changed.
+
+- **Motion language (`src/utils/motion.ts`):** Paper slides, ink lands, nothing floats or loops (the landing marquee is the one exception). Shared durations and easings; transform, opacity and clip-path only. `useCalmMotion()` gives the final state at once under `prefers-reduced-motion`.
+- **One-off cues (`src/store/orderMoments.ts`):** The Kitchen store records "just created", "just served" and "just dropped" outside the persisted state. A cue plays once, so loading, navigating, restoring or importing never replays it.
+  - **Printer:** `createOrder` and `applyTemplate` queue tickets. They print at the top of `To Do`, staggered (capped at 8 steps), then slide to their sorted place.
+  - **Stamps (`InkStamp.tsx`):** `SERVED`, `86'D` (shakes, then peels off on unblock) and the landing `ORDER UP!`.
+  - **Z-Report:** Unrolls on opening. Print CSS removes clipping, masks, transforms and texture, so printing is safe even mid-animation. A `.txt` download was added.
+- **Materials (`src/index.css`):** Inline SVG grain and ink masks (no image files), `.paper-slip`, `.perforation`, `.thermal`, `.halftone`.
+- **Phones and tablets (below 1024px, `useIsCompact`):** `BottomNavigation.tsx` (replaces `MobileNavigation.tsx`) with a More sheet for Intelligence, Settings and Z-Report. The Kitchen shows one column, chosen with `BoardTab` selectors that are also drop targets. Dialogs are bottom sheets with sticky actions and keyboard-aware height. Toasts appear at the top.
+- **Dialogs (`Modal.tsx`):** Focus moves in, is trapped and returns; Escape closes only the top dialog.
+- **Accessibility:** Muted text darkened to `#66625C`, small tomato text to `#B03227`, visible focus restored everywhere, form errors use `role="alert"`, 44px targets on phones.
+- **Verification:**
+  - `npm test`: **9 test files, 104/104 tests passed** (`src/phase5.test.tsx` adds 7). `tsc --noEmit` and `npm run build` passed.
+  - Headless Edge, desktop 1280px: printer, batch printing, stamps and no replay, 86'D, mouse and keyboard drag, Z-Report and print output, reduced motion, export/import, live weather.
+  - Headless Edge, emulated phones: every route at 320, 360, 375, 390 and 430px without sideways scrolling or undersized targets; dialogs, touch drag and the Decoder flow at each of those widths.
+  - Not checked: a physical phone or real on-screen keyboard, Safari, Firefox, a paper printer, or a live Vercel deployment.
+- **Known limitations:** The app ships as one ~816 kB JS file (239 kB gzipped). On touch tablets at 1024px and wider, which use the desktop layout, a few secondary controls are smaller than 44px.

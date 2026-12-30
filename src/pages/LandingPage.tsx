@@ -11,7 +11,7 @@ import { LandingFooter } from '@/components/landing/LandingFooter';
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#F5EEDC] text-[#292827]">
+    <div className="paper-canvas min-h-dvh text-[#292827]">
       <LandingNavbar />
       <main>
         <HeroSection />

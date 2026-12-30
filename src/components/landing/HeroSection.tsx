@@ -4,6 +4,9 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, ArrowDown, CheckCircle2, Clock } from 'lucide-react';
 import { Button } from '@/components/shared/Button';
 import { Badge } from '@/components/shared/Badge';
+import { InkStamp } from '@/components/shared/InkStamp';
+import { useIsCompact } from '@/hooks/useMediaQuery';
+import { EASE_PAPER } from '@/utils/motion';
 import { HERO_ROTATING_PHRASES } from '@/data/landingDemoData';
 
 function RotatingChaosPhrase() {
@@ -12,8 +15,15 @@ function RotatingChaosPhrase() {
 
   useEffect(() => {
     if (shouldReduceMotion) return;
+    // Once through the list, then rest
     const interval = window.setInterval(() => {
-      setIndex((prev) => (prev + 1) % HERO_ROTATING_PHRASES.length);
+      setIndex((prev) => {
+        if (prev >= HERO_ROTATING_PHRASES.length - 1) {
+          window.clearInterval(interval);
+          return prev;
+        }
+        return prev + 1;
+      });
     }, 2600);
     return () => window.clearInterval(interval);
   }, [shouldReduceMotion]);
@@ -28,8 +38,7 @@ function RotatingChaosPhrase() {
 
   return (
     <div
-      className="inline-flex items-center gap-2.5 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-3 py-1.5 min-w-[235px]"
-      aria-live="polite"
+      className="inline-flex items-center gap-2.5 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-3 py-1.5 min-w-[235px] max-w-full"
     >
       <span className="h-2 w-2 rounded-full bg-[#C83E32] shrink-0" aria-hidden="true" />
       <span className="font-mono text-xs sm:text-sm font-medium text-[#292827] truncate">
@@ -42,21 +51,23 @@ function RotatingChaosPhrase() {
 export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
+  // Scroll-linked movement is for large screens only
+  const still = useIsCompact() || Boolean(shouldReduceMotion);
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
 
-  const visualY = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? [0, 0] : [0, 36]);
-  const ticketRotate = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? [-3, -3] : [-3, 2]);
+  const visualY = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [0, 28]);
+  const ticketRotate = useTransform(scrollYProgress, [0, 1], still ? [-2, -2] : [-2.5, 1.5]);
 
   const headlineLines = ['Your club.', 'One busy kitchen.', 'Zero missed orders.'];
 
   return (
     <section
       ref={heroRef}
-      className="relative overflow-hidden border-b border-[#292827]/15 pt-10 pb-16 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28"
+      className="relative overflow-hidden border-b border-[#292827]/15 pt-8 pb-14 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -65,7 +76,7 @@ export function HeroSection() {
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
+              transition={{ duration: 0.6 }}
               className="mb-5 flex flex-wrap items-center gap-3"
             >
               <RotatingChaosPhrase />
@@ -74,13 +85,13 @@ export function HeroSection() {
               </span>
             </motion.div>
 
-            <h1 className="font-editorial text-5xl sm:text-6xl lg:text-[4.25rem] leading-[1.03] tracking-tight text-[#292827]">
+            <h1 className="font-editorial text-[clamp(2.6rem,12.5vw,3.25rem)] sm:text-6xl lg:text-[4.25rem] leading-[1.03] tracking-tight text-[#292827]">
               {headlineLines.map((line, i) => (
                 <motion.span
                   key={line}
                   initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, delay: shouldReduceMotion ? 0 : 0.08 * (i + 1) }}
+                  transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.12 * (i + 1) }}
                   className={
                     i === 2 ? 'block text-[#C83E32]' : 'block'
                   }
@@ -93,7 +104,7 @@ export function HeroSection() {
             <motion.p
               initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: shouldReduceMotion ? 0 : 0.32 }}
+              transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.48 }}
               className="mt-6 text-base sm:text-lg text-[#54514C] max-w-xl leading-relaxed"
             >
               From chaotic group chats to perfectly organised events. Manage your club&apos;s
@@ -103,8 +114,8 @@ export function HeroSection() {
             <motion.div
               initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: shouldReduceMotion ? 0 : 0.42 }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
+              transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.6 }}
+              className="mt-7 flex flex-wrap items-center gap-3.5 max-sm:[&>a]:w-full max-sm:[&_button]:w-full"
             >
               <Link to="/app">
                 <Button
@@ -126,7 +137,7 @@ export function HeroSection() {
               </a>
             </motion.div>
 
-            <p className="mt-6 font-mono text-xs text-[#76726C]">
+            <p className="mt-6 font-mono text-xs text-[#66625C]">
               Built for college tech societies, cultural clubs &amp; event crews of 5–50+.
             </p>
           </div>
@@ -137,25 +148,40 @@ export function HeroSection() {
             className="lg:col-span-5 relative"
             aria-label="Visual illustration of ORDER UP kitchen order tickets"
           >
-            <div className="relative mx-auto max-w-md">
-              {/* Kitchen rail bar */}
-              <div className="h-3 w-full rounded-[2px] bg-[#292827] border border-[#292827] mb-3 flex items-center justify-around px-4">
-                <span className="h-1.5 w-8 rounded-full bg-[#F5EEDC]/40" />
-                <span className="h-1.5 w-8 rounded-full bg-[#F5EEDC]/40" />
-                <span className="h-1.5 w-8 rounded-full bg-[#F5EEDC]/40" />
+            {/* The pass: the window between kitchen and floor, where finished orders wait */}
+            <div className="relative mx-auto max-w-md overflow-hidden rounded-[6px] border-2 border-[#292827] bg-[#E4D7B8] shadow-[6px_6px_0px_#292827]">
+              <div className="flex items-center justify-between bg-[#292827] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F5EEDC]">
+                <span className="font-semibold">The pass</span>
+                <span className="flex gap-3" aria-hidden="true">
+                  <span className="h-1.5 w-7 rounded-full bg-[#E3A93B]" />
+                  <span className="h-1.5 w-7 rounded-full bg-[#E3A93B]" />
+                  <span className="h-1.5 w-7 rounded-full bg-[#E3A93B]" />
+                </span>
               </div>
+              <div
+                className="halftone absolute right-0 bottom-10 h-28 w-32 text-[#292827]/15"
+                aria-hidden="true"
+              />
 
-              {/* Main tilted order ticket */}
+              {/* Ticket feeds down from the rail */}
+              <div className="px-5 pt-1 pb-5 sm:px-7">
+              <div className="mx-2 mb-4 h-1.5 rounded-b-[2px] bg-[#292827]/70" aria-hidden="true" />
               <motion.div
                 style={{ rotate: ticketRotate }}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="relative z-10 rounded-[3px] border-2 border-[#292827] bg-[#FAF6EC] p-5 shadow-[6px_6px_0px_#292827]"
+                initial={
+                  shouldReduceMotion ? false : { clipPath: 'inset(0% -10px 100% -10px)', y: -26 }
+                }
+                animate={{
+                  clipPath: 'inset(-4% -10px -10px -10px)',
+                  y: 0,
+                  transitionEnd: { clipPath: 'none' },
+                }}
+                transition={{ duration: 1.1, delay: 0.3, ease: EASE_PAPER }}
+                className="paper-slip relative z-10 rounded-[3px] border border-[#292827] p-4 sm:p-5 shadow-[4px_4px_0px_#292827]"
               >
                 <div className="flex items-center justify-between border-b border-dashed border-[#292827]/30 pb-3">
                   <div>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#76726C]">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#66625C]">
                       Ticket #ORD-104
                     </span>
                     <h2 className="font-editorial text-xl text-[#292827] mt-0.5">
@@ -171,23 +197,25 @@ export function HeroSection() {
                   <li className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 text-[#292827]">
                       <CheckCircle2 className="h-4 w-4 text-[#2F6F4E] shrink-0" />
-                      <span className="line-through text-[#76726C]">Confirm auditorium AV</span>
+                      <span className="line-through text-[#66625C]">Confirm auditorium AV</span>
                     </span>
-                    <span className="font-mono text-[11px] text-[#2F6F4E]">SERVED</span>
+                    <InkStamp size="sm" rotate={-5} land whenVisible>
+                      Served
+                    </InkStamp>
                   </li>
                   <li className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 text-[#292827] font-medium">
                       <Clock className="h-4 w-4 text-[#C83E32] shrink-0" />
                       <span>Publish registration portal</span>
                     </span>
-                    <span className="font-mono text-[11px] text-[#C83E32]">IN PROGRESS</span>
+                    <span className="shrink-0 font-mono text-[11px] text-[#B03227]">IN PROGRESS</span>
                   </li>
                   <li className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-2 text-[#292827]">
                       <span className="h-4 w-4 rounded-full border border-[#292827]/40 shrink-0" />
                       <span>Print 120 crew badges</span>
                     </span>
-                    <span className="font-mono text-[11px] text-[#76726C]">FRI 4 PM</span>
+                    <span className="font-mono text-[11px] text-[#66625C]">FRI 4 PM</span>
                   </li>
                 </ul>
 
@@ -197,13 +225,15 @@ export function HeroSection() {
                 </div>
               </motion.div>
 
-              {/* Secondary offset slip behind */}
-              <div className="mt-4 ml-6 sm:ml-10 rounded-[3px] border border-[#292827] bg-[#EAE0C8] px-4 py-3 shadow-[3px_3px_0px_#292827] rotate-1">
+              </div>
+
+              {/* The counter ledge */}
+              <div className="relative border-t-2 border-[#292827] bg-[#FAF6EC] px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] font-semibold text-[#292827]">
                     IN THE KITCHEN
                   </span>
-                  <span className="font-mono text-[11px] text-[#C83E32] font-semibold">
+                  <span className="font-mono text-[11px] text-[#B03227] font-semibold">
                     VIT TECH COLLECTIVE
                   </span>
                 </div>

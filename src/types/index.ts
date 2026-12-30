@@ -26,7 +26,7 @@ export interface WorkspaceInfo {
 }
 
 // ==========================================
-// Phase 2 Core Product Domain Models
+// Core Product Domain Models
 // ==========================================
 
 export type ProjectStatus = 'planning' | 'active' | 'completed' | 'archived';

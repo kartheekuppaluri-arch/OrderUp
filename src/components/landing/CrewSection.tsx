@@ -36,10 +36,10 @@ export function CrewSection() {
             return (
               <motion.div
                 key={member.name}
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={shouldReduceMotion ? false : { y: 14 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.35, delay: shouldReduceMotion ? 0 : index * 0.06 }}
+                transition={{ duration: 0.55, delay: shouldReduceMotion ? 0 : index * 0.1 }}
               >
                 <Card variant="editorial" className="p-5 h-full flex flex-col justify-between">
                   <div>
@@ -56,7 +56,7 @@ export function CrewSection() {
                     </div>
 
                     <h3 className="mt-4 text-base font-semibold text-[#292827]">{member.name}</h3>
-                    <p className="text-xs font-medium text-[#76726C]">{member.role}</p>
+                    <p className="text-xs font-medium text-[#66625C]">{member.role}</p>
 
                     <p className="mt-3 text-xs text-[#54514C] leading-relaxed">
                       On the line:{' '}

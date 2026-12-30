@@ -15,6 +15,8 @@ interface CrewCardProps {
   onEdit: (member: CrewMember) => void;
   onDelete: (member: CrewMember) => void;
   onToggleAvailability: (member: CrewMember) => void;
+  /** Its details are open. */
+  selected?: boolean;
 }
 
 export function CrewCard({
@@ -24,9 +26,11 @@ export function CrewCard({
   onEdit,
   onDelete,
   onToggleAvailability,
+  selected = false,
 }: CrewCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -43,6 +47,7 @@ export function CrewCard({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
 
@@ -64,7 +69,8 @@ export function CrewCard({
     <Card
       variant="editorial"
       className={cn(
-        'relative p-5 flex flex-col justify-between transition-all duration-150 hover:border-[#292827] hover:shadow-[3px_3px_0px_#292827]',
+        'relative h-full p-4 sm:p-5 flex flex-col justify-between transition-[box-shadow,translate] duration-150 lg:hover:-translate-y-0.5 lg:hover:shadow-[3px_3px_0px_#292827]',
+        selected && 'shadow-[3px_3px_0px_#C83E32]',
         hasOverdue && 'border-[#C83E32]/75',
         isUnavailable && 'opacity-85',
       )}
@@ -108,7 +114,7 @@ export function CrewCard({
               <h3 className="text-base font-semibold text-[#292827] leading-snug break-words">
                 {member.name}
               </h3>
-              <p className="text-xs font-medium text-[#C83E32] leading-snug break-words">
+              <p className="text-xs font-medium text-[#B03227] leading-snug break-words">
                 {member.role}
               </p>
             </div>
@@ -116,12 +122,13 @@ export function CrewCard({
 
           <div ref={menuContainerRef} className="relative shrink-0">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-haspopup="menu"
               aria-expanded={menuOpen}
               aria-label={`Actions for ${member.name}`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] text-[#54514C] hover:bg-[#EAE0C8] hover:text-[#292827] cursor-pointer"
+              className="tap press max-lg:-mt-2 max-lg:-mr-2 inline-flex h-8 w-8 items-center justify-center rounded-[5px] text-[#54514C] hover:bg-[#EAE0C8] hover:text-[#292827] cursor-pointer"
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -130,7 +137,7 @@ export function CrewCard({
               <div
                 role="menu"
                 aria-label={`Manage ${member.name}`}
-                className="absolute right-0 mt-1 w-40 z-30 rounded-[6px] border border-[#292827] bg-[#FAF6EC] py-1 shadow-[3px_3px_0px_#292827]"
+                className="pop-in origin-top-right absolute right-0 mt-1 w-48 lg:w-40 z-30 rounded-[6px] border border-[#292827] bg-[#FAF6EC] py-1 shadow-[3px_3px_0px_#292827]"
               >
                 <button
                   type="button"
@@ -139,7 +146,7 @@ export function CrewCard({
                     setMenuOpen(false);
                     onEdit(member);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-[#292827] hover:bg-[#EAE0C8] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3 py-2 max-lg:min-h-11 text-left text-xs font-medium text-[#292827] hover:bg-[#EAE0C8] flex items-center gap-2 cursor-pointer"
                 >
                   <Pencil className="h-3.5 w-3.5 text-[#54514C]" aria-hidden="true" />
                   <span>Edit member</span>
@@ -151,7 +158,7 @@ export function CrewCard({
                     setMenuOpen(false);
                     onToggleAvailability(member);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-[#292827] hover:bg-[#EAE0C8] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3 py-2 max-lg:min-h-11 text-left text-xs font-medium text-[#292827] hover:bg-[#EAE0C8] flex items-center gap-2 cursor-pointer"
                 >
                   {isUnavailable ? (
                     <>
@@ -172,7 +179,7 @@ export function CrewCard({
                     setMenuOpen(false);
                     onDelete(member);
                   }}
-                  className="w-full px-3 py-2 text-left text-xs font-medium text-[#9E2A20] hover:bg-[#F7E1DE] flex items-center gap-2 cursor-pointer"
+                  className="w-full px-3 py-2 max-lg:min-h-11 text-left text-xs font-medium text-[#9E2A20] hover:bg-[#F7E1DE] flex items-center gap-2 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5 text-[#C83E32]" aria-hidden="true" />
                   <span>Delete member</span>
@@ -192,7 +199,7 @@ export function CrewCard({
         {/* Max 3 skill tags + compact +N overflow chip */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {visibleSkills.map((skill) => (
-            <Badge key={skill} variant="neutral" className="px-1.5 py-0.5 text-[10px]">
+            <Badge key={skill} variant="neutral" className="px-1.5 py-0.5 text-[11px]">
               {skill}
             </Badge>
           ))}
@@ -200,7 +207,7 @@ export function CrewCard({
             <Badge
               variant="outline"
               mono
-              className="px-1.5 py-0.5 text-[10px] text-[#54514C]"
+              className="px-1.5 py-0.5 text-[11px] text-[#54514C]"
             >
               +{extraSkillsCount}
             </Badge>
@@ -215,14 +222,14 @@ export function CrewCard({
           <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums">
             <span className="text-[#22543A] font-medium">{workload.servedCount} served</span>
             {workload.activeCount === 0 && (
-              <span className="text-[#76726C]">Ready for orders</span>
+              <span className="text-[#66625C]">Ready for orders</span>
             )}
           </div>
 
           <button
             type="button"
             onClick={() => onInspect(member)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#292827] hover:text-[#C83E32] cursor-pointer"
+            className="tap inline-flex items-center justify-end gap-1 text-xs font-semibold text-[#292827] hover:text-[#B03227] cursor-pointer"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Inspect</span>

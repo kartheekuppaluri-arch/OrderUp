@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -22,6 +23,11 @@ import {
   type DecoderConfidence,
 } from '@/utils/messageDecoder';
 import { orderFormSchema } from '@/utils/validation';
+import { paper, useCalmMotion } from '@/utils/motion';
+import { useIsCompact } from '@/hooks/useMediaQuery';
+
+/** Just long enough to read as work being done; the parsing itself is instant. */
+const PARSING_MS = 420;
 
 const EXAMPLE_CONVERSATION = `Guys, TechFest is next Friday.
 Rahul, please confirm the auditorium booking by tomorrow.
@@ -46,9 +52,21 @@ export function DecoderPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
 
-  const defaultProjectId = projects[0]?.id ?? '';
+  const [isParsing, setIsParsing] = useState(false);
+  const parsingTimer = useRef<number | undefined>(undefined);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const calm = useCalmMotion();
+  const compact = useIsCompact();
+
+  useEffect(() => () => window.clearTimeout(parsingTimer.current), []);
+
+  // Results sit below the message box on phones, so bring them into view
+  useEffect(() => {
+    if (compact && hasAnalysed) resultsRef.current?.scrollIntoView({ block: 'start' });
+  }, [compact, hasAnalysed]);
 
   const handleAnalyse = () => {
+    if (isParsing) return;
     setCreatedCount(null);
     setRowErrors({});
     if (rawText.trim().length < 4) {
@@ -56,10 +74,20 @@ export function DecoderPage() {
       return;
     }
 
-    const parsed = parseConversationToOrders(rawText, crew, projects).map((item) => ({
-      ...item,
-      projectId: item.projectId ?? (defaultProjectId || null),
-    }));
+    if (calm) {
+      showResults();
+      return;
+    }
+    setHasAnalysed(false);
+    setIsParsing(true);
+    parsingTimer.current = window.setTimeout(() => {
+      setIsParsing(false);
+      showResults();
+    }, PARSING_MS);
+  };
+
+  const showResults = () => {
+    const parsed = parseConversationToOrders(rawText, crew, projects);
 
     setSuggestions(parsed);
     setHasAnalysed(true);
@@ -71,6 +99,8 @@ export function DecoderPage() {
   };
 
   const handleReset = () => {
+    window.clearTimeout(parsingTimer.current);
+    setIsParsing(false);
     setRawText('');
     setSuggestions([]);
     setHasAnalysed(false);
@@ -167,7 +197,7 @@ export function DecoderPage() {
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
         {/* Input panel */}
-        <Card variant="editorial" className="lg:col-span-5 p-5 space-y-4">
+        <Card variant="editorial" className="lg:col-span-5 min-w-0 p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-[#292827]/20">
             <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#292827] font-semibold">
               <MessageSquareText className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
@@ -180,7 +210,8 @@ export function DecoderPage() {
                 setHasAnalysed(false);
                 setCreatedCount(null);
               }}
-              className="text-xs font-semibold text-[#C83E32] hover:underline cursor-pointer"
+              disabled={isParsing}
+              className="tap text-xs font-semibold text-[#B03227] hover:underline cursor-pointer"
             >
               Load example
             </button>
@@ -195,10 +226,11 @@ export function DecoderPage() {
               rows={8}
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
+              readOnly={isParsing}
               placeholder="Paste WhatsApp, Discord, or Slack messages here..."
-              className="w-full rounded-[6px] border border-[#292827]/30 bg-[#F5EEDC] p-3 text-sm text-[#292827] placeholder:text-[#76726C] focus:border-[#C83E32] focus:outline-none leading-relaxed"
+              className="w-full rounded-[6px] border border-[#292827]/30 bg-[#F5EEDC] p-3 text-sm text-[#292827] placeholder:text-[#66625C] focus:border-[#C83E32] leading-relaxed"
             />
-            <p className="mt-1.5 text-[11px] text-[#76726C]">
+            <p className="mt-1.5 text-[11px] text-[#66625C]">
               Deterministic local parser: never invents assignees or deadlines. Every draft requires
               your approval.
             </p>
@@ -217,6 +249,7 @@ export function DecoderPage() {
               variant="primary"
               size="md"
               onClick={handleAnalyse}
+              loading={isParsing}
               leftIcon={<Sparkles className="h-4 w-4" />}
             >
               Analyse Messages
@@ -225,9 +258,10 @@ export function DecoderPage() {
         </Card>
 
         {/* Review & Approval panel */}
-        <div className="lg:col-span-7 space-y-4">
+        <div ref={resultsRef} className="min-w-0 scroll-mt-4 lg:col-span-7 space-y-4">
           {createdCount !== null && (
-            <Card variant="surface" className="p-4 border-[#2F6F4E]/40 bg-[#DFEDE4]/60">
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={paper}>
+            <Card variant="surface" className="p-4 border-[#2F6F4E]/40">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-medium text-[#22543A]">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -246,13 +280,28 @@ export function DecoderPage() {
                 </Link>
               </div>
             </Card>
+            </motion.div>
           )}
 
-          {!hasAnalysed ? (
+          {isParsing ? (
+            <div
+              role="status"
+              className="paper-slip overflow-hidden rounded-[3px] border border-[#292827] px-5 py-8"
+            >
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#292827]">
+                Reading the chat…
+              </p>
+              <div className="mt-4 space-y-3" aria-hidden="true">
+                {['w-11/12', 'w-4/5', 'w-3/5'].map((width) => (
+                  <div key={width} className={`fill-in h-2.5 rounded-full bg-[#EAE0C8] ${width}`} />
+                ))}
+              </div>
+            </div>
+          ) : !hasAnalysed ? (
             <EmptyState
               icon={<Sparkles className="h-5 w-5" />}
               title="Ready to decode group chats"
-              description="Paste a conversation on the left (or click Load example) and click Analyse Messages to review structured order drafts."
+              description="Paste a conversation (or use Load example), then choose Analyse Messages to review structured order drafts."
             />
           ) : suggestions.length === 0 ? (
             <EmptyState
@@ -261,7 +310,7 @@ export function DecoderPage() {
               description="Either no clear tasks were detected in that message, or all extracted drafts have been processed."
             />
           ) : (
-            <Card variant="editorial" className="p-5 space-y-4">
+            <Card variant="editorial" className="p-3 sm:p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-dashed border-[#292827]/20">
                 <div>
                   <h2 className="font-editorial text-xl text-[#292827]">
@@ -271,33 +320,30 @@ export function DecoderPage() {
                     Edit any field before approving. Uncheck suggestions you want to skip.
                   </p>
                 </div>
-                <Button
-                  variant="primary"
-                  size="sm"
-                  disabled={selectedSuggestions.length === 0 || isSubmitting || projects.length === 0}
-                  onClick={handleApproveAndCreate}
-                >
-                  Create selected orders
-                </Button>
               </div>
 
               <div className="space-y-3.5">
-                {suggestions.map((item) => {
+                {suggestions.map((item, index) => {
                   const conf = CONFIDENCE_BADGE[item.confidence];
                   return (
-                    <div
+                    <motion.div
                       key={item.id}
-                      className={`rounded-[6px] border p-4 space-y-3 transition-colors ${
+                      layout={calm ? false : 'position'}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ ...paper, delay: Math.min(index, 6) * 0.1, layout: paper }}
+                      className={`rounded-[3px] border p-3 sm:p-4 space-y-3 transition-colors ${
                         item.selected
-                          ? 'border-[#292827] bg-[#F5EEDC]'
-                          : 'border-[#292827]/15 bg-[#F5EEDC]/45 opacity-75'
+                          ? 'paper-slip border-[#292827]'
+                          : 'border-dashed border-[#292827]/35 bg-[#F5EEDC]/45'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                        <label className="inline-flex items-center gap-2.5 cursor-pointer select-none max-lg:min-h-11">
                           <input
                             type="checkbox"
                             checked={item.selected}
+                            aria-label={`Include ${item.title}`}
                             onChange={(e) =>
                               updateSuggestion(item.id, { selected: e.target.checked })
                             }
@@ -312,7 +358,7 @@ export function DecoderPage() {
                           type="button"
                           onClick={() => removeSuggestion(item.id)}
                           aria-label={`Remove draft ${item.title}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#54514C] hover:bg-[#F7E1DE] hover:text-[#C83E32] cursor-pointer"
+                          className="tap press inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#54514C] hover:bg-[#F7E1DE] hover:text-[#C83E32] cursor-pointer"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -325,7 +371,7 @@ export function DecoderPage() {
                       <div>
                         <label
                           htmlFor={`title-${item.id}`}
-                          className="block font-mono text-[10px] uppercase text-[#76726C] mb-1"
+                          className="block font-mono text-[11px] uppercase text-[#66625C] mb-1"
                         >
                           Order Title
                         </label>
@@ -334,15 +380,15 @@ export function DecoderPage() {
                           type="text"
                           value={item.title}
                           onChange={(e) => updateSuggestion(item.id, { title: e.target.value })}
-                          className="w-full rounded-[4px] border border-[#292827]/25 bg-[#FAF6EC] px-2.5 py-1.5 text-sm font-medium text-[#292827] focus:border-[#C83E32] focus:outline-none"
+                          className="w-full rounded-[4px] border border-[#292827]/25 bg-[#FAF6EC] px-2.5 py-1.5 text-sm font-medium text-[#292827] focus:border-[#C83E32]"
                         />
                       </div>
 
-                      <div className="grid sm:grid-cols-4 gap-2.5">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 [&>div]:min-w-0">
                         <div>
                           <label
                             htmlFor={`proj-${item.id}`}
-                            className="block font-mono text-[10px] uppercase text-[#76726C] mb-1"
+                            className="block font-mono text-[11px] uppercase text-[#66625C] mb-1"
                           >
                             Project
                           </label>
@@ -366,7 +412,7 @@ export function DecoderPage() {
                         <div>
                           <label
                             htmlFor={`chef-${item.id}`}
-                            className="block font-mono text-[10px] uppercase text-[#76726C] mb-1"
+                            className="block font-mono text-[11px] uppercase text-[#66625C] mb-1"
                           >
                             Chef
                           </label>
@@ -390,7 +436,7 @@ export function DecoderPage() {
                         <div>
                           <label
                             htmlFor={`prio-${item.id}`}
-                            className="block font-mono text-[10px] uppercase text-[#76726C] mb-1"
+                            className="block font-mono text-[11px] uppercase text-[#66625C] mb-1"
                           >
                             Priority
                           </label>
@@ -414,7 +460,7 @@ export function DecoderPage() {
                         <div>
                           <label
                             htmlFor={`due-${item.id}`}
-                            className="block font-mono text-[10px] uppercase text-[#76726C] mb-1"
+                            className="block font-mono text-[11px] uppercase text-[#66625C] mb-1"
                           >
                             Deadline
                           </label>
@@ -431,11 +477,28 @@ export function DecoderPage() {
                       </div>
 
                       {rowErrors[item.id] && (
-                        <p className="text-xs font-medium text-[#C83E32]">{rowErrors[item.id]}</p>
+                        <p role="alert" className="text-xs font-medium text-[#B03227]">
+                          {rowErrors[item.id]}
+                        </p>
                       )}
-                    </div>
+                    </motion.div>
                   );
                 })}
+              </div>
+
+              {/* Stays in reach while reviewing a long list */}
+              <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-20 -mx-3 -mb-3 flex items-center justify-between gap-3 border-t border-[#292827]/25 bg-[#FAF6EC] p-3 sm:-mx-5 sm:-mb-5 sm:px-5 lg:bottom-0">
+                <span className="font-mono text-xs text-[#54514C]" aria-live="polite">
+                  {selectedSuggestions.length} selected
+                </span>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={selectedSuggestions.length === 0 || isSubmitting || projects.length === 0}
+                  onClick={handleApproveAndCreate}
+                >
+                  Create selected orders
+                </Button>
               </div>
             </Card>
           )}

@@ -1,15 +1,34 @@
-import { Outlet } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { paper } from '@/utils/motion';
 import { Sidebar } from './Sidebar';
-import { MobileNavigation } from './MobileNavigation';
+import { BottomNavigation } from './BottomNavigation';
+import { RecoveryNotice } from './RecoveryNotice';
 
 export function AppShell() {
+  const { pathname } = useLocation();
+  // Pages slide in when moving between stations, not on the first load
+  const hasNavigated = useRef(false);
+  useEffect(() => {
+    hasNavigated.current = true;
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#F5EEDC] text-[#292827] flex flex-col lg:flex-row">
+    <div className="paper-canvas min-h-dvh text-[#292827] flex flex-col lg:flex-row">
       <Sidebar />
-      <MobileNavigation />
+      <BottomNavigation />
       <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10 py-6 sm:py-8 lg:py-10">
-          <Outlet />
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 lg:pt-10 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10">
+          <RecoveryNotice />
+          <motion.div
+            key={pathname}
+            initial={hasNavigated.current ? { opacity: 0, y: 8 } : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={paper}
+          >
+            <Outlet />
+          </motion.div>
         </div>
       </main>
     </div>

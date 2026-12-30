@@ -81,7 +81,7 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
       <Card variant="surface" className="p-5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CloudSun className="h-4 w-4 text-[#76726C]" aria-hidden="true" />
+            <CloudSun className="h-4 w-4 text-[#66625C]" aria-hidden="true" />
             <h3 className="font-editorial text-lg text-[#292827]">Outdoor Weather Check</h3>
           </div>
           <Badge variant="neutral" mono>
@@ -180,14 +180,14 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
 
           <div className="grid grid-cols-3 gap-2.5 text-xs">
             <div className="rounded-[5px] border border-[#292827]/15 bg-[#F5EEDC] p-3">
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#76726C]">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#66625C]">
                 <CloudRain className="h-3 w-3" aria-hidden="true" />
                 Condition
               </span>
               <p className="mt-1 font-semibold text-[#292827]">{result.forecast.condition}</p>
             </div>
             <div className="rounded-[5px] border border-[#292827]/15 bg-[#F5EEDC] p-3">
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#76726C]">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#66625C]">
                 <Thermometer className="h-3 w-3" aria-hidden="true" />
                 Temp Range
               </span>
@@ -196,7 +196,7 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
               </p>
             </div>
             <div className="rounded-[5px] border border-[#292827]/15 bg-[#F5EEDC] p-3">
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#76726C]">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase text-[#66625C]">
                 <Droplets className="h-3 w-3" aria-hidden="true" />
                 Rain Chance
               </span>

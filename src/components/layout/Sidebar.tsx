@@ -1,9 +1,23 @@
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowLeft, ChevronsUpDown } from 'lucide-react';
+import { motion } from 'motion/react';
+import { ArrowLeft } from 'lucide-react';
 import { BrandMark } from '@/components/shared/BrandMark';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { cn } from '@/utils/cn';
+import { settle } from '@/utils/motion';
 import { APP_NAV_ITEMS } from './navigationConfig';
+
+/** Slides between menu items, so the eye can follow where you went. */
+function ActiveMarker() {
+  return (
+    <motion.span
+      layoutId="sidebar-active"
+      transition={settle}
+      aria-hidden="true"
+      className="absolute inset-0 rounded-[6px] bg-[#292827] shadow-[2px_2px_0px_#C83E32]"
+    />
+  );
+}
 
 export function Sidebar() {
   const workspace = useKitchenStore((state) => state.workspace);
@@ -12,7 +26,9 @@ export function Sidebar() {
   const settingsItem = APP_NAV_ITEMS.find((item) => item.id === 'settings');
 
   return (
-    <aside
+    // layoutRoot: the bar is pinned, so page scroll must not count as movement
+    <motion.aside
+      layoutRoot
       aria-label="Workspace navigation"
       className="hidden lg:flex lg:flex-col lg:w-68 lg:shrink-0 border-r border-[#292827]/15 bg-[#FAF6EC] min-h-screen sticky top-0 h-screen"
     >
@@ -26,24 +42,23 @@ export function Sidebar() {
           <BrandMark size="sm" showTagline />
         </Link>
 
-        {/* Workspace identity switcher placeholder */}
+        {/* Workspace identity */}
         <div
-          className="mt-4 flex items-center justify-between gap-2 rounded-[6px] border border-[#292827]/20 bg-[#F5EEDC] px-3 py-2"
-          title="Demo workspace for Phase 1"
+          className="mt-4 rounded-[6px] border border-[#292827]/20 bg-[#F5EEDC] px-3 py-2"
+          title={workspace.name}
         >
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#76726C]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#66625C]">
               Active Kitchen
             </p>
             <p className="truncate text-sm font-semibold text-[#292827]">{workspace.name}</p>
           </div>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 text-[#76726C]" aria-hidden="true" />
         </div>
       </div>
 
       {/* Main navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Main sections">
-        <p className="px-3 pb-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-[#76726C]">
+        <p className="px-3 pb-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-[#66625C]">
           Station Menu
         </p>
         {primaryItems.map((item) => {
@@ -55,24 +70,25 @@ export function Sidebar() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'group flex items-center gap-3 rounded-[6px] px-3 py-2.5 text-sm font-medium transition-all duration-150',
+                  'group relative flex min-h-11 items-center gap-3 rounded-[6px] px-3 py-2 text-sm font-medium transition-colors duration-150',
                   isActive
-                    ? 'bg-[#292827] text-[#F5EEDC] shadow-[2px_2px_0px_#C83E32]'
+                    ? 'text-[#F5EEDC]'
                     : 'text-[#292827]/80 hover:bg-[#EAE0C8] hover:text-[#292827]',
                 )
               }
             >
               {({ isActive }) => (
                 <>
+                  {isActive && <ActiveMarker />}
                   <Icon
                     className={cn(
-                      'h-4 w-4 shrink-0 transition-colors',
-                      isActive ? 'text-[#C83E32]' : 'text-[#54514C] group-hover:text-[#292827]',
+                      'relative h-4 w-4 shrink-0 transition-colors',
+                      isActive ? 'text-[#E8685C]' : 'text-[#54514C] group-hover:text-[#292827]',
                     )}
                     strokeWidth={2}
                     aria-hidden="true"
                   />
-                  <span className="truncate">{item.label}</span>
+                  <span className="relative truncate">{item.label}</span>
                 </>
               )}
             </NavLink>
@@ -87,9 +103,9 @@ export function Sidebar() {
             to={settingsItem.path}
             className={({ isActive }) =>
               cn(
-                'group flex items-center gap-3 rounded-[6px] px-3 py-2 text-sm font-medium transition-all duration-150',
+                'group relative flex min-h-11 items-center gap-3 rounded-[6px] px-3 py-2 text-sm font-medium transition-colors duration-150',
                 isActive
-                  ? 'bg-[#292827] text-[#F5EEDC] shadow-[2px_2px_0px_#C83E32]'
+                  ? 'text-[#F5EEDC]'
                   : 'text-[#292827]/80 hover:bg-[#EAE0C8] hover:text-[#292827]',
               )
             }
@@ -98,14 +114,15 @@ export function Sidebar() {
               const Icon = settingsItem.icon;
               return (
                 <>
+                  {isActive && <ActiveMarker />}
                   <Icon
                     className={cn(
-                      'h-4 w-4 shrink-0',
-                      isActive ? 'text-[#C83E32]' : 'text-[#54514C] group-hover:text-[#292827]',
+                      'relative h-4 w-4 shrink-0',
+                      isActive ? 'text-[#E8685C]' : 'text-[#54514C] group-hover:text-[#292827]',
                     )}
                     aria-hidden="true"
                   />
-                  <span>{settingsItem.label}</span>
+                  <span className="relative">{settingsItem.label}</span>
                 </>
               );
             }}
@@ -117,7 +134,7 @@ export function Sidebar() {
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#C83E32] font-semibold">
               Kitchen OS
             </span>
-            <span className="font-mono text-[10px] text-[#76726C]">v0.3</span>
+            <span className="font-mono text-[10px] text-[#66625C]">v0.1</span>
           </div>
           <p className="mt-1 text-xs text-[#54514C] leading-snug">
             Kitchen, Crew, Intelligence &amp; Message Decoder active.
@@ -131,6 +148,6 @@ export function Sidebar() {
           </Link>
         </div>
       </div>
-    </aside>
+    </motion.aside>
   );
 }

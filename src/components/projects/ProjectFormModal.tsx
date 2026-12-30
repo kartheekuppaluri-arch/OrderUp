@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import type { Project, ProjectStatus } from '@/types';
-import { Modal } from '@/components/shared/Modal';
+import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { addDaysToIsoDate, getTodayIsoDate } from '@/utils/dateUtils';
@@ -109,9 +109,9 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. TechFest '26"
-            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
           />
-          {errors.name && <p className="mt-1 text-xs text-[#C83E32]">{errors.name}</p>}
+          {errors.name && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.name}</p>}
         </div>
 
         <div className="grid sm:grid-cols-2 gap-3.5">
@@ -125,9 +125,9 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               placeholder="e.g. Hackathon, Workshop"
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             />
-            {errors.category && <p className="mt-1 text-xs text-[#C83E32]">{errors.category}</p>}
+            {errors.category && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.category}</p>}
           </div>
 
           <div>
@@ -138,7 +138,7 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
               id="project-status"
               value={status}
               onChange={(e) => setStatus(e.target.value as ProjectStatus)}
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             >
               {STATUS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -159,9 +159,9 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What is this project preparing?"
-            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
           />
-          {errors.description && <p className="mt-1 text-xs text-[#C83E32]">{errors.description}</p>}
+          {errors.description && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.description}</p>}
         </div>
 
         <div className="grid sm:grid-cols-2 gap-3.5">
@@ -174,9 +174,9 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32]"
             />
-            {errors.startDate && <p className="mt-1 text-xs text-[#C83E32]">{errors.startDate}</p>}
+            {errors.startDate && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.startDate}</p>}
           </div>
 
           <div>
@@ -188,9 +188,9 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32]"
             />
-            {errors.deadline && <p className="mt-1 text-xs text-[#C83E32]">{errors.deadline}</p>}
+            {errors.deadline && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.deadline}</p>}
           </div>
         </div>
 
@@ -205,7 +205,7 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g. Main Auditorium"
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             />
           </div>
 
@@ -220,14 +220,14 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
           </label>
         </div>
 
-        <div className="pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-end gap-2.5">
+        <DialogActions>
           <Button variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" size="sm">
             {project ? 'Save Changes' : 'Create Project'}
           </Button>
-        </div>
+        </DialogActions>
       </form>
     </Modal>
   );

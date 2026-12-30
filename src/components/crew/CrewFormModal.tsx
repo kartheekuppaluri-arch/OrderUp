@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import type { CrewMember } from '@/types';
-import { Modal } from '@/components/shared/Modal';
+import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { crewFormSchema } from '@/utils/validation';
@@ -98,9 +98,9 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Siddharth Verma"
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             />
-            {errors.name && <p className="mt-1 text-xs text-[#C83E32]">{errors.name}</p>}
+            {errors.name && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.name}</p>}
           </div>
 
           <div>
@@ -116,9 +116,9 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g. Events Coordinator"
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             />
-            {errors.role && <p className="mt-1 text-xs text-[#C83E32]">{errors.role}</p>}
+            {errors.role && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.role}</p>}
           </div>
         </div>
 
@@ -135,9 +135,9 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
             value={specialty}
             onChange={(e) => setSpecialty(e.target.value)}
             placeholder="e.g. Stage Production & AV"
-            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
           />
-          {errors.specialty && <p className="mt-1 text-xs text-[#C83E32]">{errors.specialty}</p>}
+          {errors.specialty && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.specialty}</p>}
         </div>
 
         <div>
@@ -153,9 +153,9 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
             value={skillsText}
             onChange={(e) => setSkillsText(e.target.value)}
             placeholder="e.g. Logistics, AV, Auditorium, Vendors"
-            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
           />
-          {errors.skills && <p className="mt-1 text-xs text-[#C83E32]">{errors.skills}</p>}
+          {errors.skills && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.skills}</p>}
         </div>
 
         <div>
@@ -171,18 +171,18 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="What does this chef usually handle?"
-            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
           />
         </div>
 
-        <div className="pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-end gap-2.5">
+        <DialogActions>
           <Button variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" size="sm">
             {member ? 'Save Changes' : 'Add Chef'}
           </Button>
-        </div>
+        </DialogActions>
       </form>
     </Modal>
   );

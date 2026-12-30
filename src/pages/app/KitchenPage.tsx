@@ -183,6 +183,7 @@ export function KitchenPage() {
               crew={crew}
               onMoveOrder={handleMoveOrder}
               onInspectOrder={(order) => setInspectingOrderId(order.id)}
+              focusStatus={filters.status}
             />
           )}
 

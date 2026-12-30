@@ -2,12 +2,15 @@ import { Calendar, ArrowRight } from 'lucide-react';
 import type { DemoOrder, DemoOrderPriority, DemoOrderStatus } from '@/types';
 import { Avatar } from './Avatar';
 import { Badge, type BadgeVariant } from './Badge';
+import { InkStamp } from './InkStamp';
 import { cn } from '@/utils/cn';
 
 interface OrderTicketCardProps {
   order: DemoOrder;
   compact?: boolean;
   interactive?: boolean;
+  /** Marked served a moment ago, so the stamp should land. */
+  justServed?: boolean;
   onAdvanceStatus?: (orderId: string) => void;
   className?: string;
 }
@@ -28,6 +31,7 @@ export function OrderTicketCard({
   order,
   compact = false,
   interactive = false,
+  justServed = false,
   onAdvanceStatus,
   className,
 }: OrderTicketCardProps) {
@@ -37,8 +41,8 @@ export function OrderTicketCard({
   return (
     <article
       className={cn(
-        'group relative bg-[#FAF6EC] border border-[#292827] rounded-[3px] transition-all duration-150',
-        isServed ? 'opacity-85 shadow-[2px_2px_0px_rgba(41,40,39,0.45)]' : 'shadow-[3px_3px_0px_#292827]',
+        'paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150',
+        isServed ? 'shadow-[2px_2px_0px_rgba(41,40,39,0.45)]' : 'shadow-[3px_3px_0px_#292827]',
         interactive && 'hover:-translate-y-0.5',
         compact ? 'p-3' : 'p-3.5',
         className,
@@ -62,9 +66,19 @@ export function OrderTicketCard({
         {order.title}
       </h4>
 
-      <p className="mt-1 text-[11px] font-medium text-[#76726C]">{order.project}</p>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-xs font-medium text-[#66625C]">{order.project}</p>
+        {isServed && (
+          <span className="-my-2 shrink-0 translate-y-1" aria-hidden="true">
+            <InkStamp land={justServed} rotate={-7}>
+              Served
+            </InkStamp>
+          </span>
+        )}
+      </div>
 
-      <div className="mt-3 pt-2.5 border-t border-dashed border-[#292827]/20 flex items-center justify-between gap-2">
+      <div className="perforation mt-3" aria-hidden="true" />
+      <div className="pt-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <Avatar
             initials={order.assignee.initials}
@@ -85,7 +99,7 @@ export function OrderTicketCard({
         <button
           type="button"
           onClick={() => onAdvanceStatus(order.id)}
-          className="mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-[11px] font-medium transition-colors duration-150 cursor-pointer"
+          className="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer"
         >
           <span>{NEXT_STATUS_LABEL[order.status]}</span>
           <ArrowRight className="h-3 w-3" aria-hidden="true" />

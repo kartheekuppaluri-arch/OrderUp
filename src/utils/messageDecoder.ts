@@ -1,5 +1,6 @@
 import type { CrewMember, OrderPriority, Project } from '@/types';
 import { addDaysToIsoDate, getTodayIsoDate } from './dateUtils';
+import { containsPhrase, tokenizeWords } from './textMatch';
 
 export type DecoderConfidence = 'high' | 'medium' | 'low';
 
@@ -112,41 +113,111 @@ function extractPriority(clause: string): { priority: OrderPriority; explicit: b
   return { priority: 'medium', explicit: false };
 }
 
-function extractAssignee(clause: string, crew: CrewMember[]): CrewMember | null {
-  const lower = clause.toLowerCase();
-  if (/\b(someone|anyone|somebody|anybody)\b/.test(lower)) {
-    // Check if an explicit crew name is ALSO mentioned (e.g. "Rahul, someone...")
-    // Otherwise never invent an assignee for "someone"
-  }
+/**
+ * Removes a chat timestamp and "Sender:" prefix, so the sender is never read as the assignee.
+ * Handles "Meera:", "[10:14] Meera:" and WhatsApp's "28/12/26, 10:14 PM - Meera Rao:".
+ */
+function stripSenderPrefix(clause: string, crew: CrewMember[]): string {
+  const body = clause
+    .replace(/^\[[^\]]+\]\s*/, '')
+    .replace(/^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[ap]m)?\s*-\s*/i, '')
+    .trim();
+  const prefix = body.match(/^@?([\p{L}][\p{L}.'’ ]{0,39}?)\s*:\s*/u);
+  if (!prefix) return body;
 
-  for (const member of crew) {
-    const fullLower = member.name.toLowerCase();
-    const firstLower = fullLower.split(/\s+/)[0];
-    if (
-      new RegExp(`\\b${escapeRegExp(fullLower)}\\b`, 'i').test(lower) ||
-      (firstLower.length >= 3 &&
-        new RegExp(`\\b${escapeRegExp(firstLower)}\\b`, 'i').test(lower))
-    ) {
-      return member;
+  const label = prefix[1].toLowerCase();
+  const isCrew = crew.some((member) => {
+    const name = member.name.toLowerCase();
+    return label === name || label === name.split(/\s+/)[0];
+  });
+  // "Please book these: ..." is the request itself, not a sender
+  const isRequest =
+    label.split(/\s+/).length > 3 ||
+    /\b(please|pls)\b/.test(label) ||
+    ACTION_VERBS.some((verb) => new RegExp(`\\b${verb}\\b`).test(label));
+  return isCrew || !isRequest ? body.slice(prefix[0].length) : body;
+}
+
+// Crew names are swapped for "<1>" style markers ("<1,2>" when several people are meant)
+const NAME = '@?\uE000([\\d,]+)\uE001';
+const LEAD_IN =
+  '(?:(?:hey|hi|hello|ok|okay|guys|so|also|then|please|pls|kindly|can|could|would|will)[,\\s]+)*';
+const DUTY =
+  "(?:(?:will|should|must|needs? to|has to|have to|is going to)(?!\\s+(?:be|not|have)\\b)|to|is (?:handling|responsible|in charge|on it|taking))\\b";
+
+const RESPONSIBILITY_PATTERNS = [
+  // "Rahul, ..." / "Hey Rahul: ..."
+  `^${LEAD_IN}${NAME}\\s*[,:]`,
+  // "Rahul please ..." / "Can Rahul book ..." / "Guys, Meera finish ..."
+  `(?:^|[,;–-]\\s*)${LEAD_IN}${NAME},?\\s+(?:please|pls|kindly|can you|could you|you|${ACTION_VERBS.join('|')})\\b`,
+  // "Rahul needs to ..." but not "check if Rahul will ..."
+  `(?<!\\b(?:if|whether|that|when|until|once|after|before|because|since)\\s+)${NAME}\\s+${DUTY}`,
+  // "assigned to Rahul" / "Owner: Rahul"
+  `\\bassign(?:ed)?(?:\\s+(?:this|it|that))?\\s+(?:to\\s+)?${NAME}`,
+  `\\bowner\\s*:?\\s*${NAME}`,
+  // "please confirm the venue, Rahul"
+  `,\\s*${NAME}[.!?\\s]*$`,
+];
+
+/** Finds who the message makes responsible. Merely mentioning a name is not enough. */
+function extractAssignee(
+  message: string,
+  crew: CrewMember[],
+): { assignee: CrewMember | null; ambiguous: boolean } {
+  const aliases = new Map<string, number[]>();
+  crew.forEach((member, index) => {
+    const full = member.name.trim().toLowerCase();
+    const first = full.split(/\s+/)[0];
+    for (const alias of new Set(first.length >= 3 ? [full, first] : [full])) {
+      aliases.set(alias, [...(aliases.get(alias) ?? []), index]);
+    }
+  });
+
+  let marked = message;
+  // Longest names first, so "Rahul Sharma" wins over "Rahul"
+  for (const alias of [...aliases.keys()].sort((a, b) => b.length - a.length)) {
+    if (!alias) continue;
+    marked = marked.replace(
+      new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(alias)}(?![\\p{L}\\p{N}])`, 'giu'),
+      `\uE000${aliases.get(alias)!.join(',')}\uE001`,
+    );
+  }
+  // "Rahul and Meera" / "Rahul, Meera" act as one group
+  marked = marked.replace(/\uE001(?:\s*(?:,|&|\/|\band\b|\bor\b)\s*)+@?\uE000/giu, ',');
+
+  const responsible = new Set<string>();
+  for (const pattern of RESPONSIBILITY_PATTERNS) {
+    for (const match of marked.matchAll(new RegExp(pattern, 'giu'))) {
+      match[1].split(',').forEach((index) => responsible.add(index));
     }
   }
-  return null;
+
+  return {
+    assignee: responsible.size === 1 ? crew[Number([...responsible][0])] : null,
+    ambiguous: responsible.size > 1,
+  };
 }
+
+/** First words too generic to identify a project on their own. */
+const GENERIC_PROJECT_WORDS = [
+  'annual', 'monthly', 'weekly', 'club', 'college', 'student', 'team', 'event', 'project',
+];
 
 function extractProject(clause: string, fullText: string, projects: Project[]): Project | null {
   const check = (text: string): Project | null => {
-    const lower = text.toLowerCase();
-    const matches: Project[] = [];
-    for (const proj of projects) {
-      const projLower = proj.name.toLowerCase();
-      const shortToken = projLower.split(/[\s']/)[0];
-      if (
-        lower.includes(projLower) ||
-        (shortToken.length >= 4 && lower.includes(shortToken))
-      ) {
-        matches.push(proj);
-      }
-    }
+    const words = tokenizeWords(text);
+    const named = projects.filter((project) => containsPhrase(words, project.name));
+    if (named.length > 0) return named.length === 1 ? named[0] : null;
+
+    const matches = projects.filter((project) => {
+      const shortName = tokenizeWords(project.name)[0] ?? '';
+      return (
+        shortName.length >= 4 &&
+        !GENERIC_PROJECT_WORDS.includes(shortName) &&
+        !ACTION_VERBS.includes(shortName) &&
+        containsPhrase(words, shortName)
+      );
+    });
     return matches.length === 1 ? matches[0] : null;
   };
 
@@ -157,12 +228,8 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function buildCleanTitle(clause: string, assignee: CrewMember | null): string {
-  let cleaned = clause.trim();
-
-  // Strip chat timestamp/sender prefix like "[10:14] Rahul:" or "Ananya:"
-  cleaned = cleaned.replace(/^\[[^\]]+\]\s*/g, '');
-  cleaned = cleaned.replace(/^[A-Za-z][A-Za-z\s]{1,24}:\s*/g, '');
+function buildCleanTitle(message: string, assignee: CrewMember | null): string {
+  let cleaned = message.trim();
 
   // Strip leading assignee callout ("Rahul, please ..." or "Meera ...")
   if (assignee) {
@@ -210,9 +277,10 @@ export function parseConversationToOrders(
 
   for (let i = 0; i < rawClauses.length; i += 1) {
     const clause = rawClauses[i];
-    if (NON_TASK_PATTERNS.some((p) => p.test(clause))) continue;
+    const message = stripSenderPrefix(clause, crew);
+    if (NON_TASK_PATTERNS.some((p) => p.test(message))) continue;
 
-    const lower = clause.toLowerCase();
+    const lower = message.toLowerCase();
     const hasActionVerb = ACTION_VERBS.some((verb) =>
       new RegExp(`\\b${escapeRegExp(verb)}\\b`, 'i').test(lower),
     );
@@ -230,23 +298,25 @@ export function parseConversationToOrders(
       continue;
     }
 
-    const assignee = extractAssignee(clause, crew);
-    const dueDate = extractDeadline(clause, referenceDate);
-    const { priority, explicit: explicitPriority } = extractPriority(clause);
-    const project = extractProject(clause, trimmed, projects);
-    const title = buildCleanTitle(clause, assignee);
+    const { assignee, ambiguous } = extractAssignee(message, crew);
+    const dueDate = extractDeadline(message, referenceDate);
+    const { priority, explicit: explicitPriority } = extractPriority(message);
+    const project = extractProject(message, trimmed, projects);
+    const title = buildCleanTitle(message, assignee);
 
     let confidence: DecoderConfidence = 'low';
     let confidenceReason = 'Inferred task cue, but owner and deadline are unspecified.';
 
-    if (hasActionVerb && (assignee || dueDate)) {
+    if (ambiguous) {
+      confidenceReason = 'More than one chef could be responsible; choose who should own this.';
+    } else if (hasActionVerb && (assignee || dueDate)) {
       confidence = assignee && dueDate ? 'high' : 'medium';
       if (assignee && dueDate) {
         confidenceReason = `Explicit action, chef (${assignee.name}), and deadline detected.`;
       } else if (assignee) {
         confidenceReason = `Explicit action and chef (${assignee.name}) detected; deadline unset.`;
       } else {
-        confidenceReason = 'Explicit action and deadline detected; no chef mentioned.';
+        confidenceReason = 'Explicit action and deadline detected; no chef clearly named as responsible.';
       }
     } else if (hasActionVerb || explicitPriority) {
       confidence = 'medium';

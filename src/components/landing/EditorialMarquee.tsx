@@ -1,4 +1,5 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
+import { useIsCompact } from '@/hooks/useMediaQuery';
 
 const MARQUEE_ITEMS = [
   'PLAN IT.',
@@ -10,7 +11,8 @@ const MARQUEE_ITEMS = [
 ];
 
 export function EditorialMarquee() {
-  const shouldReduceMotion = useReducedMotion();
+  const isCompact = useIsCompact();
+  const shouldReduceMotion = useReducedMotion() || isCompact;
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 300 });

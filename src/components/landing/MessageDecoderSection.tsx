@@ -68,7 +68,8 @@ export function MessageDecoderSection() {
                 key={item.id}
                 type="button"
                 onClick={() => setSampleIndex(idx)}
-                className={`rounded-[5px] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
+                aria-pressed={idx === sampleIndex}
+                className={`tap press rounded-[5px] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider border transition-colors cursor-pointer ${
                   idx === sampleIndex
                     ? 'bg-[#292827] text-[#F5EEDC] border-[#292827]'
                     : 'bg-[#FAF6EC] text-[#292827] border-[#292827]/20 hover:bg-[#EAE0C8]'
@@ -84,11 +85,11 @@ export function MessageDecoderSection() {
           {/* Chat Input */}
           <Card variant="editorial" className="lg:col-span-5 p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-[#292827]/20">
-              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#76726C]">
+              <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#66625C]">
                 <MessageSquareText className="h-3.5 w-3.5 text-[#C83E32]" aria-hidden="true" />
                 Group Chat Input
               </span>
-              <span className="font-mono text-[11px] text-[#76726C]">{sample.channel}</span>
+              <span className="font-mono text-[11px] text-[#66625C]">{sample.channel}</span>
             </div>
 
             <div className="mt-4 rounded-[8px] rounded-tl-[2px] border border-[#292827]/20 bg-[#EAE0C8]/75 p-4">
@@ -131,11 +132,11 @@ export function MessageDecoderSection() {
                   transition={
                     shouldReduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.22, delay: idx * 0.025, ease: [0.2, 0.8, 0.2, 1] }
+                      : { duration: 0.36, delay: idx * 0.05, ease: [0.2, 0.8, 0.2, 1] }
                   }
                   className="flex items-center justify-between border-b border-[#292827]/10 pb-2 last:border-b-0 last:pb-0"
                 >
-                  <span className="text-[#76726C]">{pill.label}</span>
+                  <span className="text-[#66625C]">{pill.label}</span>
                   <span
                     className={
                       pill.highlight
@@ -150,7 +151,7 @@ export function MessageDecoderSection() {
             </div>
 
             <div className="mt-4 pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-between gap-2">
-              <span className="text-xs text-[#76726C]">Editable before adding to Kitchen</span>
+              <span className="text-xs text-[#66625C]">Editable before adding to Kitchen</span>
               <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#DFEDE4] border border-[#2F6F4E]/30 px-2.5 py-1 text-[11px] font-semibold text-[#22543A]">
                 <Check className="h-3 w-3" aria-hidden="true" />
                 Confirm &amp; Add

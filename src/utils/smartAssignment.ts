@@ -6,6 +6,10 @@ import type {
 } from '@/types';
 import { calculateChefWorkload } from './calculations';
 import { getTodayIsoDate } from './dateUtils';
+import { containsPhrase, tokenizeWords } from './textMatch';
+
+/** Joining words in a role such as "Design and Media" say nothing about skill. */
+const ROLE_STOP_WORDS = ['and', 'the', 'for', 'with'];
 
 export interface SmartAssignmentInput {
   title: string;
@@ -27,7 +31,7 @@ export function recommendChefsForOrder(
   const availableCrew = crew.filter((member) => member.isAvailable !== false);
   if (availableCrew.length === 0) return [];
 
-  const text = `${input.title} ${input.description}`.toLowerCase();
+  const words = tokenizeWords(`${input.title} ${input.description}`);
   const isUrgentOrder = input.priority === 'urgent' || input.priority === 'high';
 
   const workloads = availableCrew.map((member) => ({
@@ -67,13 +71,12 @@ export function recommendChefsForOrder(
 
     // 4. Skill & specialty keyword match (+18 for specialty/role match, +10 per matching skill, capped)
     const matchedKeywords: string[] = [];
-    const roleTokens = `${member.role} ${member.specialty}`
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((t) => t.length >= 3);
+    const roleTokens = tokenizeWords(`${member.role} ${member.specialty}`).filter(
+      (t) => t.length >= 3 && !ROLE_STOP_WORDS.includes(t),
+    );
 
     for (const token of roleTokens) {
-      if (text.includes(token) && !matchedKeywords.includes(token)) {
+      if (containsPhrase(words, token) && !matchedKeywords.includes(token)) {
         matchedKeywords.push(token);
       }
     }
@@ -81,7 +84,7 @@ export function recommendChefsForOrder(
     let skillBonus = 0;
     for (const skill of member.skills) {
       const normalized = skill.trim().toLowerCase();
-      if (normalized.length >= 2 && text.includes(normalized)) {
+      if (normalized.length >= 2 && containsPhrase(words, normalized)) {
         skillBonus += 14;
         if (!matchedKeywords.includes(skill)) {
           matchedKeywords.push(skill);

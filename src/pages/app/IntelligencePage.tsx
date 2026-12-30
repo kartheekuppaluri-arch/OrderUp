@@ -10,6 +10,8 @@ import {
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, type BadgeVariant } from '@/components/shared/Badge';
 import { Card } from '@/components/shared/Card';
+import { CountUp } from '@/components/shared/CountUp';
+import { ProgressBar } from '@/components/shared/ProgressBar';
 import { WeatherPanel } from '@/components/intelligence/WeatherPanel';
 import { AnalyticsSection } from '@/components/intelligence/AnalyticsSection';
 import { useKitchenStore } from '@/store/useKitchenStore';
@@ -21,7 +23,7 @@ const STATUS_BADGE: Record<ReadinessStatus, { variant: BadgeVariant; barColor: s
   READY: { variant: 'herb', barColor: 'bg-[#2F6F4E]' },
   'NEEDS ATTENTION': { variant: 'mustard', barColor: 'bg-[#C48A1E]' },
   'AT RISK': { variant: 'tomato', barColor: 'bg-[#C83E32]' },
-  'LIMITED DATA': { variant: 'neutral', barColor: 'bg-[#76726C]' },
+  'LIMITED DATA': { variant: 'neutral', barColor: 'bg-[#66625C]' },
 };
 
 export function IntelligencePage() {
@@ -60,7 +62,7 @@ export function IntelligencePage() {
         title="Kitchen Intelligence"
         description="Deterministic readiness scoring, actionable event blockers, Open-Meteo outdoor weather, and live workspace analytics."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 items-center gap-2">
             <label htmlFor="intel-project" className="font-mono text-xs uppercase text-[#54514C]">
               Scope:
             </label>
@@ -68,7 +70,7 @@ export function IntelligencePage() {
               id="intel-project"
               value={selectedProject ? selectedProject.id : 'all'}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="rounded-[5px] border border-[#292827]/30 bg-[#FAF6EC] px-3 py-2 text-sm font-medium text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="min-w-0 flex-1 rounded-[5px] border border-[#292827]/30 bg-[#FAF6EC] px-3 py-2 text-sm font-medium text-[#292827] focus:border-[#C83E32]"
             >
               <option value="all">All Projects</option>
               {projects.map((p) => (
@@ -83,7 +85,7 @@ export function IntelligencePage() {
 
       {/* Readiness Score & Breakdown */}
       <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <Card variant="dark" className="lg:col-span-5 p-6">
+        <Card variant="dark" className="lg:col-span-5 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#F5EEDC]/15">
             <div className="flex items-center gap-2">
               <Flame className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
@@ -91,7 +93,12 @@ export function IntelligencePage() {
                 Kitchen Rush Score
               </span>
             </div>
-            <Badge variant={badgeStyle.variant} mono>
+            <Badge
+              key={readiness.status}
+              variant={badgeStyle.variant}
+              mono
+              className={readiness.status === 'READY' ? undefined : 're-ink'}
+            >
               {readiness.status}
             </Badge>
           </div>
@@ -100,7 +107,7 @@ export function IntelligencePage() {
             <div>
               <p className="text-xs text-[#F5EEDC]/70">{readiness.projectName}</p>
               <p className="mt-1 font-editorial text-5xl text-[#F5EEDC] tabular-nums">
-                {readiness.insufficientData ? '—' : readiness.score}
+                {readiness.insufficientData ? '—' : <CountUp value={readiness.score} />}
                 {!readiness.insufficientData && (
                   <span className="text-2xl text-[#F5EEDC]/60"> / 100</span>
                 )}
@@ -116,12 +123,12 @@ export function IntelligencePage() {
             )}
           </div>
 
-          <div className="mt-4 h-2.5 w-full rounded-full bg-[#343230] overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-300 ${badgeStyle.barColor}`}
-              style={{ width: `${readiness.insufficientData ? 0 : readiness.score}%` }}
-            />
-          </div>
+          <ProgressBar
+            value={readiness.insufficientData ? 0 : readiness.score}
+            className="mt-4"
+            trackClassName="bg-[#45423F]"
+            barClassName={badgeStyle.barColor}
+          />
 
           <p className="mt-4 text-xs text-[#F5EEDC]/85 leading-relaxed">
             {readiness.summaryText}
@@ -155,10 +162,10 @@ export function IntelligencePage() {
 
         {/* Actionable Insights + Weather */}
         <div className="lg:col-span-7 space-y-5">
-          <Card variant="editorial" className="p-5">
+          <Card variant="editorial" className="p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-[#292827]/20">
               <h2 className="font-editorial text-xl text-[#292827]">Actionable Insights</h2>
-              <span className="font-mono text-[11px] text-[#76726C]">
+              <span className="font-mono text-[11px] text-[#66625C]">
                 {readiness.insights.length} item{readiness.insights.length === 1 ? '' : 's'}
               </span>
             </div>
@@ -197,7 +204,8 @@ export function IntelligencePage() {
 
                       <Link
                         to={insight.linkTo}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#C83E32] hover:underline shrink-0"
+                        aria-label={`Go: ${insight.suggestedAction}`}
+                        className="tap inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#B03227] hover:underline shrink-0"
                       >
                         <span>Go</span>
                         <ArrowRight className="h-3 w-3" aria-hidden="true" />

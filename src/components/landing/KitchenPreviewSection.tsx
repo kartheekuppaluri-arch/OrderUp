@@ -32,7 +32,11 @@ export function KitchenPreviewSection() {
     return orders.filter((order) => order.project === selectedProject);
   }, [orders, selectedProject]);
 
+  const [servedId, setServedId] = useState<string | null>(null);
+
   const handleAdvanceStatus = (orderId: string) => {
+    const isServing = orders.find((o) => o.id === orderId)?.status === 'in_progress';
+    setServedId(isServing ? orderId : null);
     setOrders((prev) =>
       prev.map((order) =>
         order.id === orderId ? { ...order, status: NEXT_STATUS[order.status] } : order,
@@ -41,6 +45,7 @@ export function KitchenPreviewSection() {
   };
 
   const handleReset = () => {
+    setServedId(null);
     setOrders(INITIAL_PREVIEW_ORDERS);
     setSelectedProject('All Projects');
   };
@@ -62,7 +67,7 @@ export function KitchenPreviewSection() {
         </div>
 
         {/* Interactive product preview container */}
-        <div className="mt-10 rounded-[10px] border-2 border-[#292827] bg-[#FAF6EC] shadow-[6px_6px_0px_#292827] overflow-hidden">
+        <div className="mt-10 rounded-[6px] border-2 border-[#292827] bg-[#FAF6EC] shadow-[6px_6px_0px_#292827] overflow-hidden">
           {/* Preview toolbar */}
           <div className="border-b border-[#292827]/15 bg-[#EAE0C8]/65 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div
@@ -80,7 +85,7 @@ export function KitchenPreviewSection() {
                     aria-selected={isSelected}
                     onClick={() => setSelectedProject(project)}
                     className={cn(
-                      'relative rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                      'tap relative rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                       isSelected
                         ? 'text-[#F5EEDC]'
                         : 'bg-[#FAF6EC] text-[#292827] border border-[#292827]/20 hover:bg-[#F5EEDC]',
@@ -92,7 +97,7 @@ export function KitchenPreviewSection() {
                         transition={
                           shouldReduceMotion
                             ? { duration: 0 }
-                            : { type: 'spring', stiffness: 420, damping: 32 }
+                            : { type: 'spring', stiffness: 190, damping: 26 }
                         }
                         className="absolute inset-0 rounded-[5px] bg-[#292827]"
                         aria-hidden="true"
@@ -115,7 +120,7 @@ export function KitchenPreviewSection() {
           </div>
 
           {/* 3-column Kitchen board */}
-          <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 bg-[#F5EEDC]/70">
+          <div className="p-3 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 bg-[#F5EEDC]/70">
             {COLUMNS.map((col) => {
               const columnOrders = filteredOrders.filter((o) => o.status === col.status);
               return (
@@ -142,19 +147,21 @@ export function KitchenPreviewSection() {
                       columnOrders.map((order) => (
                         <motion.div
                           key={order.id}
-                          layout={!shouldReduceMotion}
-                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                          layout={shouldReduceMotion ? false : 'position'}
+                          layoutId={shouldReduceMotion ? undefined : `preview-${order.id}`}
+                          transition={{ type: 'spring', stiffness: 190, damping: 26 }}
                         >
                           <OrderTicketCard
                             order={order}
                             compact
                             interactive
                             onAdvanceStatus={handleAdvanceStatus}
+                            justServed={order.id === servedId}
                           />
                         </motion.div>
                       ))
                     ) : (
-                      <div className="rounded-[4px] border border-dashed border-[#292827]/20 py-8 text-center text-xs text-[#76726C]">
+                      <div className="rounded-[4px] border border-dashed border-[#292827]/20 py-8 text-center text-xs text-[#66625C]">
                         No orders in {col.title}
                       </div>
                     )}

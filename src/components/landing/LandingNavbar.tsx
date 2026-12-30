@@ -26,6 +26,15 @@ export function LandingNavbar() {
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
+  useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
 
     const elements = LANDING_SECTIONS.map((s) => document.getElementById(s.id)).filter(
@@ -50,9 +59,9 @@ export function LandingNavbar() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#292827]/15 bg-[#F5EEDC]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-[#292827]/15 bg-[#F5EEDC]/97 pt-[env(safe-area-inset-top)]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link to="/" aria-label="ORDER UP home">
+        <Link to="/" aria-label="ORDER UP home" className="tap inline-flex items-center">
           <BrandMark size="md" />
         </Link>
 
@@ -62,7 +71,7 @@ export function LandingNavbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-[#292827]/85 hover:text-[#C83E32] transition-colors"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-[#292827]/85 hover:text-[#C83E32] transition-colors"
             >
               {link.label}
             </a>
@@ -72,7 +81,7 @@ export function LandingNavbar() {
         <div className="hidden md:flex items-center gap-4">
           {/* Desktop 01-05 active section indicator */}
           <div
-            className="hidden lg:flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#76726C]"
+            className="hidden lg:flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#66625C]"
             aria-label="Current story section"
           >
             {LANDING_SECTIONS.map((sec) => {
@@ -107,7 +116,7 @@ export function LandingNavbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-[6px] border border-[#292827] bg-[#FAF6EC] text-[#292827] cursor-pointer"
+          className="press md:hidden inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#292827] bg-[#FAF6EC] text-[#292827] cursor-pointer"
         >
           {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
         </button>
@@ -123,14 +132,14 @@ export function LandingNavbar() {
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#292827]/15 bg-[#FAF6EC] px-4 py-4 space-y-3">
+        <div className="pop-in md:hidden border-t border-[#292827]/15 bg-[#FAF6EC] px-4 py-4 space-y-3">
           <nav aria-label="Mobile landing navigation" className="flex flex-col space-y-2">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-[5px] px-3 py-2 text-sm font-medium text-[#292827] hover:bg-[#EAE0C8]"
+                className="flex min-h-12 items-center rounded-[5px] px-3 text-base font-medium text-[#292827] hover:bg-[#EAE0C8]"
               >
                 {link.label}
               </a>

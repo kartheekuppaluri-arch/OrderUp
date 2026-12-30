@@ -1,10 +1,10 @@
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { useDraggable } from '@dnd-kit/core';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
+  ArrowRight,
   ArrowUp,
-  Ban,
   Calendar,
   Flame,
   GripVertical,
@@ -13,9 +13,12 @@ import {
 import type { CrewMember, Order, OrderPriority, OrderStatus, Project } from '@/types';
 import { Avatar } from '@/components/shared/Avatar';
 import { Badge, type BadgeVariant } from '@/components/shared/Badge';
+import { InkStamp } from '@/components/shared/InkStamp';
+import { forgetDropped, forgetServed, wasJustDropped, wasJustServed } from '@/store/orderMoments';
 import { getInitials } from '@/utils/calculations';
 import { formatShortDate, isOrderDueToday, isOrderOverdue } from '@/utils/dateUtils';
 import { cn } from '@/utils/cn';
+import { DURATION, EASE_PAPER, printDelay, settle, useCalmMotion } from '@/utils/motion';
 
 interface OrderCardProps {
   order: Order;
@@ -24,6 +27,8 @@ interface OrderCardProps {
   onInspect: (order: Order) => void;
   onMoveStatus: (orderId: string, status: OrderStatus) => void;
   isDragOverlay?: boolean;
+  /** Place in the printer queue while this ticket is being printed, otherwise -1. */
+  printIndex?: number;
 }
 
 const PRIORITY_META: Record<
@@ -42,6 +47,12 @@ const STATUS_OPTIONS: Array<{ value: OrderStatus; label: string }> = [
   { value: 'served', label: 'Served' },
 ];
 
+/** The usual next step, offered as one tap on phones where dragging is not practical. */
+const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
+  todo: { status: 'in-progress', label: 'Start cooking' },
+  'in-progress': { status: 'served', label: 'Mark served' },
+};
+
 export function OrderCard({
   order,
   project,
@@ -49,25 +60,30 @@ export function OrderCard({
   onInspect,
   onMoveStatus,
   isDragOverlay = false,
+  printIndex = -1,
 }: OrderCardProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({
-    id: order.id,
-    data: { type: 'order', order },
+  const calm = useCalmMotion();
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
+    id: isDragOverlay ? `${order.id}-overlay` : order.id,
     disabled: isDragOverlay,
+    data: { status: order.status },
   });
 
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
+  // What brought this ticket onto the board, read once when it appears
+  const [arrival] = useState(() => ({
+    printIndex: calm ? -1 : printIndex,
+    dropped: !calm && wasJustDropped(order.id),
+    served: wasJustServed(order.id),
+    status: order.status,
+    priority: order.priority,
+  }));
+  const [arriving, setArriving] = useState(arrival.printIndex >= 0 || arrival.dropped);
+
+  useEffect(() => {
+    if (isDragOverlay) return;
+    forgetServed(order.id);
+    forgetDropped(order.id);
+  }, [order.id, order.status, isDragOverlay]);
 
   const priority = PRIORITY_META[order.priority];
   const PriorityIcon = priority.icon;
@@ -75,24 +91,54 @@ export function OrderCard({
   const dueToday = isOrderDueToday(order);
   const isServed = order.status === 'served';
   const isBlocked = Boolean(order.isBlocked) && !isServed;
+  const nextStep = NEXT_STEP[order.status];
+  const isPrinted = arrival.printIndex >= 0;
+
+  const enterFrom = isDragOverlay
+    ? { scale: 1, rotate: 0 }
+    : isPrinted
+      ? { clipPath: 'inset(0% -8px 100% -8px)', y: -30, opacity: 0.5 }
+      : arrival.dropped
+        ? { scale: 1.03, rotate: 1.2 }
+        : false;
 
   return (
     <motion.article
       ref={setNodeRef}
-      style={style}
-      layout={!isDragOverlay && !shouldReduceMotion}
-      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+      // Grab the ticket anywhere with a mouse or finger; the grip button is the keyboard handle
+      {...listeners}
+      layout={isDragOverlay || calm ? false : 'position'}
+      layoutId={isDragOverlay || calm ? undefined : order.id}
+      initial={enterFrom}
+      animate={{
+        opacity: isDragging && !isDragOverlay ? 0.35 : 1,
+        scale: isDragOverlay ? 1.03 : 1,
+        rotate: isDragOverlay ? 1.5 : 0,
+        ...(isPrinted && {
+          y: 0,
+          clipPath: 'inset(0% -8px -8px -8px)',
+          transitionEnd: { clipPath: 'none' },
+        }),
+      }}
+      transition={{
+        duration: isPrinted && arriving ? DURATION.print : DURATION.quick,
+        delay: isPrinted && arriving ? printDelay(arrival.printIndex) : 0,
+        ease: EASE_PAPER,
+        // A dropped ticket is already where the pointer left it: no second flight
+        layout: arrival.dropped && arriving ? { duration: 0 } : settle,
+      }}
+      onAnimationComplete={() => setArriving(false)}
       className={cn(
-        'group relative rounded-[3px] border bg-[#FAF6EC] p-3.5 transition-shadow duration-150',
-        isDragging && !isDragOverlay ? 'opacity-35 border-dashed border-[#292827]' : '',
+        'paper-slip group relative rounded-[3px] border p-3.5 transition-shadow duration-150 select-none cursor-grab [-webkit-touch-callout:none]',
+        isDragging && !isDragOverlay ? 'border-dashed' : '',
         isDragOverlay
-          ? 'border-2 border-[#292827] shadow-[6px_6px_0px_#C83E32] rotate-[1deg]'
+          ? 'border-[#292827] shadow-[8px_9px_0px_rgba(41,40,39,0.85)] cursor-grabbing'
           : isBlocked
-            ? 'border-[#292827] bg-[#F5EEDC]/90 shadow-[3px_3px_0px_#292827]'
+            ? 'border-[#292827] shadow-[3px_3px_0px_rgba(41,40,39,0.45)]'
             : overdue
               ? 'border-[#C83E32] shadow-[3px_3px_0px_#C83E32]'
               : isServed
-                ? 'border-[#292827]/65 opacity-90 shadow-[2px_2px_0px_rgba(41,40,39,0.4)]'
+                ? 'border-[#292827]/60 shadow-[2px_2px_0px_rgba(41,40,39,0.35)]'
                 : 'border-[#292827] shadow-[3px_3px_0px_#292827]',
       )}
     >
@@ -101,11 +147,11 @@ export function OrderCard({
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
           {!isDragOverlay && (
             <button
+              ref={setActivatorNodeRef}
               type="button"
               {...attributes}
-              {...listeners}
               aria-label={`Drag order ${order.ticketNumber}`}
-              className="inline-flex h-6 w-5 shrink-0 items-center justify-center rounded-[3px] text-[#76726C] hover:bg-[#EAE0C8] hover:text-[#292827] cursor-grab active:cursor-grabbing touch-none"
+              className="tap -my-1 -ml-1 inline-flex h-7 w-6 shrink-0 items-center justify-center rounded-[3px] max-lg:-my-2.5 max-lg:-ml-3 text-[#66625C] hover:bg-[#EAE0C8] hover:text-[#292827] cursor-grab active:cursor-grabbing touch-none"
             >
               <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -114,16 +160,18 @@ export function OrderCard({
             {order.ticketNumber}
           </span>
 
-          {isBlocked && (
-            <span className="inline-flex items-center gap-1 rounded-[3px] bg-[#292827] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F5EEDC]">
-              <Ban className="h-2.5 w-2.5 text-[#C83E32]" aria-hidden="true" />
-              86&apos;D
-            </span>
-          )}
+          {/* initial={false}: stamps already on the paper stay still, only a new one lands */}
+          <AnimatePresence initial={false}>
+            {isBlocked && (
+              <InkStamp key="86" size="sm" tone="charcoal" rotate={-4} land shake>
+                86&apos;D
+              </InkStamp>
+            )}
+          </AnimatePresence>
 
           {overdue && (
             <span
-              className="inline-flex items-center -rotate-2 rounded-[2px] border border-[#C83E32] bg-[#F7E1DE] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#C83E32]"
+              className="inline-flex items-center -rotate-2 rounded-[2px] border border-[#C83E32] bg-[#F7E1DE] px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#9E2A20]"
               aria-label="Overdue order"
             >
               LATE
@@ -131,7 +179,12 @@ export function OrderCard({
           )}
         </div>
 
-        <Badge variant={priority.variant} mono>
+        <Badge
+          key={order.priority}
+          variant={priority.variant}
+          mono
+          className={cn('shrink-0', order.priority !== arrival.priority && 're-ink')}
+        >
           <PriorityIcon className="h-2.5 w-2.5" aria-hidden="true" />
           {priority.label}
         </Badge>
@@ -141,11 +194,11 @@ export function OrderCard({
       <button
         type="button"
         onClick={() => onInspect(order)}
-        className="w-full text-left cursor-pointer rounded-[2px] focus-visible:outline-2 focus-visible:outline-[#C83E32]"
+        className="w-full text-left cursor-pointer rounded-[2px] max-lg:min-h-11"
       >
         <h3
           className={cn(
-            'text-sm font-semibold text-[#292827] leading-snug group-hover:text-[#C83E32] transition-colors',
+            'text-[15px] lg:text-sm font-semibold text-[#292827] leading-snug group-hover:text-[#B03227] transition-colors',
             isServed && 'line-through decoration-[#C83E32]/70',
           )}
         >
@@ -153,9 +206,18 @@ export function OrderCard({
         </h3>
       </button>
 
-      <p className="mt-1 text-[11px] font-medium text-[#76726C] truncate">
-        {project?.name ?? 'Unknown Project'}
-      </p>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-xs font-medium text-[#66625C]">
+          {project?.name ?? 'Unknown Project'}
+        </p>
+        {isServed && (
+          <span className="pointer-events-none -my-2 shrink-0 translate-y-1" aria-hidden="true">
+            <InkStamp land={arrival.served || arrival.status !== 'served'} rotate={-7}>
+              Served
+            </InkStamp>
+          </span>
+        )}
+      </div>
 
       {isBlocked && order.blockedReason && (
         <p className="mt-1.5 rounded-[3px] border border-dashed border-[#292827]/25 bg-[#EAE0C8]/75 px-2 py-1 text-[11px] font-medium text-[#292827]">
@@ -164,7 +226,8 @@ export function OrderCard({
       )}
 
       {/* Assignee & Deadline row with Grease-Pencil overdue underline */}
-      <div className="mt-3 pt-2.5 border-t border-dashed border-[#292827]/20 flex items-center justify-between gap-2">
+      <div className="perforation mt-3" aria-hidden="true" />
+      <div className="pt-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           {assignee ? (
             <>
@@ -177,16 +240,16 @@ export function OrderCard({
               <span className="text-xs text-[#292827] truncate">{assignee.name}</span>
             </>
           ) : (
-            <span className="font-mono text-[11px] text-[#76726C] italic">Unassigned</span>
+            <span className="font-mono text-[11px] text-[#66625C] italic">Unassigned</span>
           )}
         </div>
 
         <div className="relative inline-flex flex-col items-end shrink-0">
           <span
             className={cn(
-              'inline-flex items-center gap-1 font-mono text-[11px] tabular-nums',
+              'inline-flex items-center gap-1 font-mono text-xs lg:text-[11px] tabular-nums',
               overdue
-                ? 'text-[#C83E32] font-bold'
+                ? 'text-[#B03227] font-bold'
                 : dueToday
                   ? 'text-[#875C0C] font-semibold'
                   : 'text-[#54514C]',
@@ -208,10 +271,10 @@ export function OrderCard({
                 stroke="currentColor"
                 strokeWidth="2.2"
                 strokeLinecap="round"
-                initial={shouldReduceMotion ? { pathLength: 1 } : { pathLength: 0 }}
+                initial={calm ? { pathLength: 1 } : { pathLength: 0 }}
                 whileInView={{ pathLength: 1 }}
                 viewport={{ once: true }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.45, ease: 'easeOut' }}
+                transition={{ duration: calm ? 0 : 0.7, ease: 'easeOut' }}
               />
             </svg>
           )}
@@ -220,7 +283,11 @@ export function OrderCard({
 
       {/* Accessible status selector for keyboard/touch users */}
       {!isDragOverlay && (
-        <div className="mt-2.5 pt-2 border-t border-[#292827]/10 flex items-center justify-between gap-2">
+        <div
+          className="mt-2.5 pt-2 border-t border-[#292827]/10 flex items-center justify-between gap-2"
+          onMouseDown={(event) => event.stopPropagation()}
+          onTouchStart={(event) => event.stopPropagation()}
+        >
           <label htmlFor={`status-${order.id}`} className="sr-only">
             Change status for {order.title}
           </label>
@@ -228,7 +295,7 @@ export function OrderCard({
             id={`status-${order.id}`}
             value={order.status}
             onChange={(e) => onMoveStatus(order.id, e.target.value as OrderStatus)}
-            className="w-full rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2 py-1 text-[11px] font-medium text-[#292827] hover:border-[#292827]/45 focus:border-[#C83E32] focus:outline-none cursor-pointer"
+            className="min-w-0 flex-1 rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2 py-1 text-xs font-medium text-[#292827] hover:border-[#292827]/45 focus:border-[#C83E32] cursor-pointer"
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -236,6 +303,16 @@ export function OrderCard({
               </option>
             ))}
           </select>
+          {nextStep && (
+            <button
+              type="button"
+              onClick={() => onMoveStatus(order.id, nextStep.status)}
+              className="press inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[#292827] bg-[#292827] px-3 text-xs font-semibold text-[#F5EEDC] lg:hidden"
+            >
+              {nextStep.label}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
     </motion.article>

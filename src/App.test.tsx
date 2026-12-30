@@ -176,4 +176,68 @@ describe('ORDER UP Phase 1 & Phase 2 Integration', () => {
     expect(screen.getByRole('button', { name: /Copy for Chat/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Print Report/i })).toBeInTheDocument();
   });
+
+  it('keeps an unmatched decoder draft without a project until the user picks one', () => {
+    renderAt('/app/decoder');
+    fireEvent.change(screen.getByLabelText('Group chat messages'), {
+      target: { value: 'Meera: Rahul please buy and send the snacks by Friday' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Analyse Messages/i }));
+    expect(screen.getByLabelText('Project')).toHaveValue('');
+    expect(screen.getByLabelText('Chef')).toHaveDisplayValue('Rahul Sharma');
+
+    const countBefore = useKitchenStore.getState().orders.length;
+    const approve = screen.getByRole('button', { name: /Create selected orders/i });
+    fireEvent.click(approve);
+    expect(screen.getByText('Please select a project.')).toBeInTheDocument();
+    expect(useKitchenStore.getState().orders).toHaveLength(countBefore);
+
+    fireEvent.change(screen.getByLabelText('Project'), { target: { value: 'proj-recruitment' } });
+    fireEvent.click(approve);
+    const { orders } = useKitchenStore.getState();
+    expect(orders).toHaveLength(countBefore + 1);
+    expect(orders.some((o) => /snacks/.test(o.title) && o.projectId === 'proj-recruitment')).toBe(
+      true,
+    );
+  });
+
+  it('includes custom templates in the exported file', async () => {
+    const custom = useKitchenStore
+      .getState()
+      .createTemplateFromProject('proj-techfest', 'Fest Playbook', 'Yearly checklist');
+    let exported: Blob | undefined;
+    URL.createObjectURL = (blob) => {
+      exported = blob as Blob;
+      return 'blob:test';
+    };
+    URL.revokeObjectURL = () => {};
+    renderAt('/app/settings');
+    fireEvent.click(screen.getByRole('button', { name: /Export/i }));
+
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(exported!);
+    });
+    expect(JSON.parse(text).data.templates).toContainEqual(custom);
+  });
+
+  it('tells the user about a damaged save and only discards it after confirmation', () => {
+    useKitchenStore.setState({
+      recovery: {
+        outcome: 'partial',
+        issues: ['Order "ORD-102" could not be read and was left out.'],
+        copies: ['{damaged'],
+        preserved: true,
+      },
+    });
+    renderAt('/app');
+    expect(screen.getByRole('alert')).toHaveTextContent('ORD-102');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Discard original' }));
+    expect(useKitchenStore.getState().recovery).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Discard Original' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(useKitchenStore.getState().recovery).toBeNull();
+  });
 });

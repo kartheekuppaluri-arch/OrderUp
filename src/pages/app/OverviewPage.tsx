@@ -19,6 +19,7 @@ import { Card } from '@/components/shared/Card';
 import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { ProgressBar } from '@/components/shared/ProgressBar';
 import { ProjectCard } from '@/components/projects/ProjectCard';
 import { ProjectFormModal } from '@/components/projects/ProjectFormModal';
 import { SpecialsModal } from '@/components/projects/SpecialsModal';
@@ -89,7 +90,7 @@ export function OverviewPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <PageHeader
         eyebrow="Kitchen Pulse"
         title={workspace.name}
@@ -133,9 +134,9 @@ export function OverviewPage() {
       />
 
       {/* Main summary strip */}
-      <section aria-label="Workspace summary" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card variant="editorial" className="p-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#76726C]">
+      <section aria-label="Workspace summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Card variant="editorial" className="p-4 sm:p-5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#66625C]">
             Total Orders
           </p>
           <p className="mt-2 font-editorial text-4xl text-[#292827] tabular-nums">
@@ -146,8 +147,8 @@ export function OverviewPage() {
           </p>
         </Card>
 
-        <Card variant="editorial" className="p-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#76726C]">
+        <Card variant="editorial" className="p-4 sm:p-5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#66625C]">
             In The Kitchen
           </p>
           <p className="mt-2 font-editorial text-4xl text-[#292827] tabular-nums">
@@ -158,11 +159,11 @@ export function OverviewPage() {
           </p>
         </Card>
 
-        <Card variant="editorial" className="p-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#76726C]">
+        <Card variant="editorial" className="p-4 sm:p-5">
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#66625C]">
             Completion
           </p>
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
             <span className="font-editorial text-4xl text-[#292827] tabular-nums">
               {metrics.completionPercentage}%
             </span>
@@ -170,15 +171,14 @@ export function OverviewPage() {
               ({metrics.servedOrders} served)
             </span>
           </div>
-          <div className="mt-2 h-2 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
-            <div
-              className="h-full rounded-full bg-[#2F6F4E] transition-all duration-300"
-              style={{ width: `${metrics.completionPercentage}%` }}
-            />
-          </div>
+          <ProgressBar
+            value={metrics.completionPercentage}
+            className="mt-2 h-2"
+            barClassName="bg-[#2F6F4E]"
+          />
         </Card>
 
-        <Card variant="dark" className="p-5">
+        <Card variant="dark" className="p-4 sm:p-5">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5EEDC]/65">
             Attention Needed
           </p>
@@ -202,32 +202,32 @@ export function OverviewPage() {
           </div>
           <Link
             to="/app/kitchen"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C83E32] hover:underline"
+            className="tap inline-flex items-center gap-1 text-xs font-semibold text-[#B03227] hover:underline"
           >
             <span>Go to Kitchen Board</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-[6px] border border-[#292827]/15 bg-[#EAE0C8]/65 p-3.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#54514C]">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="rounded-[6px] border border-[#292827]/15 bg-[#EAE0C8]/65 p-2.5 sm:p-3.5">
+            <span className="font-mono text-[11px] uppercase sm:tracking-wider text-[#54514C]">
               To Do
             </span>
             <p className="mt-1 font-editorial text-2xl text-[#292827] tabular-nums">
               {metrics.pendingOrders}
             </p>
           </div>
-          <div className="rounded-[6px] border border-[#C48A1E]/30 bg-[#F9EED6]/75 p-3.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#875C0C]">
+          <div className="rounded-[6px] border border-[#C48A1E]/30 bg-[#F9EED6]/75 p-2.5 sm:p-3.5">
+            <span className="font-mono text-[11px] uppercase sm:tracking-wider text-[#875C0C]">
               In Progress
             </span>
             <p className="mt-1 font-editorial text-2xl text-[#292827] tabular-nums">
               {metrics.inProgressOrders}
             </p>
           </div>
-          <div className="rounded-[6px] border border-[#2F6F4E]/30 bg-[#DFEDE4]/75 p-3.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#22543A]">
+          <div className="rounded-[6px] border border-[#2F6F4E]/30 bg-[#DFEDE4]/75 p-2.5 sm:p-3.5">
+            <span className="font-mono text-[11px] uppercase sm:tracking-wider text-[#22543A]">
               Served
             </span>
             <p className="mt-1 font-editorial text-2xl text-[#292827] tabular-nums">
@@ -275,7 +275,7 @@ export function OverviewPage() {
             }
           />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {projectSummaries.map((summary) => (
               <ProjectCard
                 key={summary.project.id}
@@ -294,16 +294,16 @@ export function OverviewPage() {
       </section>
 
       {/* Bottom split: Crew Workload + Upcoming Deadlines + Recent Activity */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Crew Workload */}
-        <section aria-labelledby="crew-overview-heading" className="lg:col-span-5">
+        <section aria-labelledby="crew-overview-heading" className="min-w-0 lg:col-span-5">
           <div className="flex items-center justify-between mb-3">
             <h2 id="crew-overview-heading" className="font-editorial text-2xl text-[#292827]">
               Crew Workload
             </h2>
             <Link
               to="/app/crew"
-              className="text-xs font-semibold text-[#C83E32] hover:underline"
+              className="tap inline-flex items-center justify-end text-xs font-semibold text-[#B03227] hover:underline"
             >
               Manage Crew
             </Link>
@@ -311,7 +311,7 @@ export function OverviewPage() {
 
           <Card variant="editorial" className="p-4 space-y-4">
             {crewWorkloads.length === 0 ? (
-              <p className="text-xs text-[#76726C] py-4 text-center">
+              <p className="text-xs text-[#66625C] py-4 text-center">
                 No crew members added yet.
               </p>
             ) : (
@@ -323,7 +323,7 @@ export function OverviewPage() {
                   <div className="flex items-center justify-between gap-2 mb-1.5">
                     <div>
                       <p className="text-sm font-semibold text-[#292827]">{member.name}</p>
-                      <p className="text-[11px] text-[#76726C]">{member.role}</p>
+                      <p className="text-[11px] text-[#66625C]">{member.role}</p>
                     </div>
                     <div className="text-right font-mono text-[11px] tabular-nums">
                       <span className="text-[#22543A]">{workload.servedCount} served</span>
@@ -346,7 +346,7 @@ export function OverviewPage() {
         </section>
 
         {/* Upcoming Deadlines + Recent Activity */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="min-w-0 lg:col-span-7 space-y-6">
           <section aria-labelledby="deadlines-heading">
             <div className="flex items-center gap-2 mb-3">
               <CalendarClock className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
@@ -357,7 +357,7 @@ export function OverviewPage() {
 
             <Card variant="editorial" className="p-4">
               {upcomingDeadlines.length === 0 ? (
-                <p className="text-xs text-[#76726C] py-4 text-center">
+                <p className="text-xs text-[#66625C] py-4 text-center">
                   All scheduled orders are served or have no deadline set.
                 </p>
               ) : (
@@ -367,18 +367,18 @@ export function OverviewPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenProjectInKitchen(order.projectId)}
-                        className="w-full text-left flex items-center justify-between gap-3 hover:bg-[#EAE0C8]/50 rounded-[4px] px-2 py-1 -mx-2 transition-colors cursor-pointer"
+                        className="text-left flex items-center justify-between gap-3 hover:bg-[#EAE0C8]/50 rounded-[4px] px-2 py-1 max-lg:min-h-11 -mx-2 w-[calc(100%+1rem)] transition-colors cursor-pointer"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-[11px] font-semibold text-[#54514C]">
+                            <span className="shrink-0 font-mono text-[11px] font-semibold text-[#54514C]">
                               {order.ticketNumber}
                             </span>
-                            <span className="text-sm font-medium text-[#292827] truncate">
+                            <span className="min-w-0 text-sm font-medium text-[#292827] truncate">
                               {order.title}
                             </span>
                           </div>
-                          <p className="text-[11px] text-[#76726C] truncate">
+                          <p className="text-[11px] text-[#66625C] truncate">
                             {project?.name ?? 'Unknown Project'}
                           </p>
                         </div>
@@ -392,6 +392,7 @@ export function OverviewPage() {
                                 : 'neutral'
                           }
                           mono
+                          className="shrink-0"
                         >
                           {bucket === 'overdue'
                             ? `Overdue (${formatShortDate(order.dueDate)})`
@@ -417,7 +418,7 @@ export function OverviewPage() {
 
             <Card variant="editorial" className="p-4">
               {activity.length === 0 ? (
-                <p className="text-xs text-[#76726C] py-4 text-center">
+                <p className="text-xs text-[#66625C] py-4 text-center">
                   No activity recorded yet. Create, move, or assign an order to see live history.
                 </p>
               ) : (
@@ -427,8 +428,8 @@ export function OverviewPage() {
                       key={entry.id}
                       className="flex items-start justify-between gap-3 text-xs border-b border-dashed border-[#292827]/12 pb-2 last:border-b-0 last:pb-0"
                     >
-                      <span className="text-[#292827]">{entry.description}</span>
-                      <span className="font-mono text-[11px] text-[#76726C] shrink-0">
+                      <span className="min-w-0 break-words text-[#292827]">{entry.description}</span>
+                      <span className="font-mono text-[11px] text-[#66625C] shrink-0">
                         {formatRelativeTimestamp(entry.timestamp)}
                       </span>
                     </li>

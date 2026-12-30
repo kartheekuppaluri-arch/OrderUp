@@ -15,8 +15,17 @@ import type {
   Workspace,
 } from '@/types';
 import { createDemoKitchenData } from '@/data/demoWorkspaceData';
-import { createStarterTemplates } from '@/data/starterTemplates';
+import { createStarterTemplates, withStarterTemplates } from '@/data/starterTemplates';
 import { addDaysToIsoDate } from '@/utils/dateUtils';
+import { clearOrderMoments, markServed, queuePrint } from './orderMoments';
+import {
+  clearStoredRecovery,
+  enforceReferences,
+  preserveDamagedSave,
+  readStoredRecovery,
+  recoverKitchenData,
+  type DataRecovery,
+} from '@/utils/recovery';
 import {
   persistedKitchenDataSchema,
   STORAGE_KEY,
@@ -47,55 +56,62 @@ function createActivity(
   };
 }
 
-export function loadPersistedKitchenData(): PersistedKitchenData {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return createDemoKitchenData();
-  }
-
+/**
+ * Reads the saved workspace. If anything in it is damaged, the raw payload is copied to a separate
+ * recovery key first, then every readable record is loaded. The live key is not written here.
+ */
+export function hydrateKitchenData(): {
+  data: PersistedKitchenData;
+  recovery: DataRecovery | null;
+} {
+  let raw: string | null = null;
+  let storedRecovery: DataRecovery | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return createDemoKitchenData();
-    }
-
-    const parsedJson: unknown = JSON.parse(raw);
-    const result = persistedKitchenDataSchema.safeParse(parsedJson);
-    if (!result.success) {
-      return createDemoKitchenData();
-    }
-
-    const data = result.data;
-    // Ensure referential integrity on load
-    const projectIds = new Set(data.projects.map((p) => p.id));
-    const crewIds = new Set(data.crew.map((c) => c.id));
-
-    const cleanOrders: Order[] = data.orders
-      .filter((order) => projectIds.has(order.projectId))
-      .map((order) => ({
-        ...order,
-        assigneeId:
-          order.assigneeId && crewIds.has(order.assigneeId) ? order.assigneeId : null,
-      }));
-
-    const selectedProjectId =
-      data.selectedProjectId === 'all' || projectIds.has(data.selectedProjectId)
-        ? data.selectedProjectId
-        : 'all';
-
-    return {
-      ...data,
-      version: STORAGE_VERSION,
-      orders: cleanOrders,
-      templates: data.templates && data.templates.length > 0 ? data.templates : createStarterTemplates(),
-      selectedProjectId,
-      activity: data.activity.map((entry) => ({
-        ...entry,
-        actionType: entry.actionType as ActivityActionType,
-      })),
-    };
+    raw = window.localStorage.getItem(STORAGE_KEY);
+    storedRecovery = readStoredRecovery();
   } catch {
-    return createDemoKitchenData();
+    // Storage is unavailable (server, private mode): nothing to read or protect
   }
+  if (!raw) return { data: createDemoKitchenData(), recovery: storedRecovery };
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(raw);
+  } catch {
+    return {
+      data: createDemoKitchenData(),
+      recovery: preserveDamagedSave(raw, 'unreadable', ['The saved file is not valid JSON.']),
+    };
+  }
+
+  const validated = persistedKitchenDataSchema.safeParse(parsedJson);
+  const salvaged = validated.success
+    ? { data: validated.data, issues: [] }
+    : recoverKitchenData(parsedJson, raw);
+  if (!salvaged.data) {
+    return {
+      data: createDemoKitchenData(),
+      recovery: preserveDamagedSave(raw, 'unreadable', salvaged.issues),
+    };
+  }
+
+  const checked = enforceReferences(salvaged.data);
+  const issues = [...salvaged.issues, ...checked.issues];
+  if (salvaged.data.version > STORAGE_VERSION) {
+    issues.push('This workspace was saved by a newer version of ORDER UP; some details may be missing.');
+  }
+  return {
+    data: {
+      ...checked.data,
+      version: STORAGE_VERSION,
+      templates: withStarterTemplates(checked.data.templates),
+    },
+    recovery: issues.length > 0 ? preserveDamagedSave(raw, 'partial', issues) : storedRecovery,
+  };
+}
+
+export function loadPersistedKitchenData(): PersistedKitchenData {
+  return hydrateKitchenData().data;
 }
 
 function savePersistedKitchenData(data: PersistedKitchenData): void {
@@ -172,12 +188,14 @@ interface KitchenState {
   templates: ProjectTemplate[];
   nextTicketNumber: number;
   selectedProjectId: string;
+  recovery: DataRecovery | null;
 
   // Workspace
   updateWorkspace: (updates: { name: string; description: string }) => void;
   setSelectedProjectId: (projectId: string) => void;
   resetDemoData: () => void;
   importKitchenData: (data: PersistedKitchenData) => void;
+  discardRecovery: () => void;
 
   // Projects
   createProject: (input: CreateProjectInput) => Project;
@@ -223,9 +241,11 @@ interface KitchenState {
   applyTemplate: (templateId: string, input: ApplyTemplateInput) => Project | null;
 }
 
-const initialData = loadPersistedKitchenData();
+const { data: initialData, recovery: initialRecovery } = hydrateKitchenData();
 
 function persistFromState(state: KitchenState): void {
+  // The live key still holds the only copy of a damaged save: never overwrite it
+  if (state.recovery && !state.recovery.preserved) return;
   savePersistedKitchenData({
     version: STORAGE_VERSION,
     workspace: state.workspace,
@@ -254,6 +274,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
   templates: initialData.templates ?? createStarterTemplates(),
   nextTicketNumber: initialData.nextTicketNumber,
   selectedProjectId: initialData.selectedProjectId,
+  recovery: initialRecovery,
 
   updateWorkspace: (updates) => {
     const now = new Date().toISOString();
@@ -286,6 +307,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
   resetDemoData: () => {
     const fresh = createDemoKitchenData();
     const starters = createStarterTemplates();
+    clearOrderMoments();
     set({
       workspace: fresh.workspace,
       projects: fresh.projects,
@@ -296,11 +318,13 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       nextTicketNumber: fresh.nextTicketNumber,
       selectedProjectId: fresh.selectedProjectId,
     });
-    savePersistedKitchenData({ ...fresh, templates: starters });
+    persistFromState(get());
   },
 
   importKitchenData: (data) => {
-    const templates = data.templates && data.templates.length > 0 ? data.templates : createStarterTemplates();
+    // Older backups carry no templates, so they must not erase the ones already here
+    const templates = withStarterTemplates(data.templates ?? get().templates);
+    clearOrderMoments();
     set({
       workspace: data.workspace,
       projects: data.projects,
@@ -311,7 +335,13 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       nextTicketNumber: data.nextTicketNumber,
       selectedProjectId: data.selectedProjectId,
     });
-    savePersistedKitchenData({ ...data, templates });
+    persistFromState(get());
+  },
+
+  discardRecovery: () => {
+    clearStoredRecovery();
+    set({ recovery: null });
+    persistFromState(get());
   },
 
   createProject: (input) => {
@@ -355,8 +385,14 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       const existing = state.projects.find((p) => p.id === projectId);
       if (!existing) return state;
 
+      const locationChanged =
+        updates.location !== undefined &&
+        updates.location.trim().toLowerCase() !== (existing.location ?? '').toLowerCase();
+
       const updated: Project = {
         ...existing,
+        // Coordinates belong to the old place, so the weather service must look up the new one
+        ...(locationChanged ? { latitude: undefined, longitude: undefined } : {}),
         ...updates,
         name: updates.name !== undefined ? updates.name.trim() : existing.name,
         description:
@@ -444,6 +480,8 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       ? stateSnapshot.crew.find((c) => c.id === validAssignee)?.name
       : null;
 
+    queuePrint([order.id]);
+
     set((state) => {
       const nextActivity = [
         createActivity(
@@ -469,6 +507,10 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
 
   updateOrder: (orderId, updates) => {
     const now = new Date().toISOString();
+    const previousStatus = get().orders.find((o) => o.id === orderId)?.status;
+    if (updates.status === 'served' && previousStatus && previousStatus !== 'served') {
+      markServed(orderId);
+    }
     set((state) => {
       const existing = state.orders.find((o) => o.id === orderId);
       if (!existing) return state;
@@ -929,6 +971,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       ...state.activity,
     ].slice(0, 60);
 
+    queuePrint(newOrders.map((order) => order.id));
     set((prev) => ({
       projects: [...prev.projects, project],
       orders: [...newOrders, ...prev.orders],

@@ -1,5 +1,13 @@
 import type { ProjectTemplate } from '@/types';
 
+/** Starters first (the saved copy when there is one), then each custom template once. */
+export function withStarterTemplates(templates: ProjectTemplate[] = []): ProjectTemplate[] {
+  const byId = new Map(
+    [...createStarterTemplates(), ...templates].map((template) => [template.id, template]),
+  );
+  return [...byId.values()];
+}
+
 export function createStarterTemplates(
   referenceIso: string = new Date().toISOString(),
 ): ProjectTemplate[] {

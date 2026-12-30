@@ -1,9 +1,12 @@
+import { AnimatePresence, motion } from 'motion/react';
 import { Ban, CheckCircle2, Unlock } from 'lucide-react';
 import type { CrewMember, Order, Project } from '@/types';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { Card } from '@/components/shared/Card';
+import { InkStamp } from '@/components/shared/InkStamp';
 import { formatRelativeTimestamp } from '@/utils/dateUtils';
+import { paper } from '@/utils/motion';
 
 interface EightySixedBoardProps {
   blockedOrders: Order[];
@@ -25,10 +28,10 @@ export function EightySixedBoard({
 
   return (
     <section aria-labelledby="eighty-sixed-heading" className="mt-8">
-      <Card variant="editorial" className="p-5">
+      <Card variant="editorial" className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-dashed border-[#292827]/20">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-[#292827] bg-[#292827] text-[#F5EEDC]">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] border border-[#292827] bg-[#292827] text-[#F5EEDC]">
               <Ban className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
             </span>
             <div>
@@ -57,28 +60,34 @@ export function EightySixedBoard({
           </div>
         ) : (
           <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <AnimatePresence initial={false} mode="popLayout">
             {blockedOrders.map((order) => {
               const project = projectMap.get(order.projectId);
               const chef = order.assigneeId ? crewMap.get(order.assigneeId) : undefined;
               return (
-                <div
+                <motion.div
                   key={order.id}
-                  className="rounded-[6px] border border-[#292827] bg-[#F5EEDC] p-3.5 flex flex-col justify-between gap-3 shadow-[2px_2px_0px_#292827]"
+                  layout="position"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8, rotate: 1.5 }}
+                  transition={paper}
+                  className="paper-slip rounded-[3px] border border-[#292827] p-3.5 flex flex-col justify-between gap-3 shadow-[2px_2px_0px_#292827]"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-mono text-[11px] font-semibold text-[#54514C]">
                         {order.ticketNumber} • {project?.name ?? 'Unknown Project'}
                       </span>
-                      <Badge variant="charcoal" mono>
+                      <InkStamp size="sm" rotate={-5}>
                         86&apos;D
-                      </Badge>
+                      </InkStamp>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => onInspectOrder(order)}
-                      className="mt-1.5 text-left text-sm font-semibold text-[#292827] hover:text-[#C83E32] cursor-pointer"
+                      className="mt-1.5 text-left max-lg:min-h-11 text-sm font-semibold text-[#292827] hover:text-[#C83E32] cursor-pointer"
                     >
                       {order.title}
                     </button>
@@ -108,9 +117,10 @@ export function EightySixedBoard({
                       Unblock
                     </Button>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
+            </AnimatePresence>
           </div>
         )}
       </Card>

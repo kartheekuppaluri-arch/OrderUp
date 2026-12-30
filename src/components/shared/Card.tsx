@@ -9,11 +9,11 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const CARD_CLASSES: Record<CardVariant, string> = {
-  surface: 'bg-[#FAF6EC] text-[#292827] border border-[#292827]/15 rounded-[8px]',
+  surface: 'bg-[#FAF6EC] text-[#292827] border border-[#292827]/20 rounded-[2px]',
   ticket:
     'bg-[#FAF6EC] text-[#292827] border border-[#292827] rounded-[3px] shadow-[3px_3px_0px_#292827]',
   editorial: 'bg-[#FAF6EC] text-[#292827] border border-[#292827]/80 rounded-[2px]',
-  dark: 'bg-[#292827] text-[#F5EEDC] border border-[#F5EEDC]/15 rounded-[8px]',
+  dark: 'bg-[#292827] text-[#F5EEDC] border border-[#292827] rounded-[2px]',
 };
 
 export function Card({ variant = 'surface', children, className, ...props }: CardProps) {

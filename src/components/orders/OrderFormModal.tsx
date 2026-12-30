@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Sparkles, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Order, OrderPriority } from '@/types';
-import { Modal } from '@/components/shared/Modal';
+import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
 import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { useKitchenStore } from '@/store/useKitchenStore';
@@ -139,9 +139,9 @@ export function OrderFormModal({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Confirm auditorium booking"
-            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
           />
-          {errors.title && <p className="mt-1 text-xs text-[#C83E32]">{errors.title}</p>}
+          {errors.title && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.title}</p>}
         </div>
 
         <div>
@@ -157,7 +157,7 @@ export function OrderFormModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Add context, links, or handoff notes..."
-            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
           />
         </div>
 
@@ -173,7 +173,7 @@ export function OrderFormModal({
               id="order-project"
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             >
               <option value="">Select a project...</option>
               {projects.map((p) => (
@@ -183,7 +183,7 @@ export function OrderFormModal({
               ))}
             </select>
             {errors.projectId && (
-              <p className="mt-1 text-xs text-[#C83E32]">{errors.projectId}</p>
+              <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.projectId}</p>
             )}
           </div>
 
@@ -198,7 +198,7 @@ export function OrderFormModal({
               id="order-priority"
               value={priority}
               onChange={(e) => setPriority(e.target.value as OrderPriority)}
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             >
               {PRIORITY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -221,7 +221,7 @@ export function OrderFormModal({
               <button
                 type="button"
                 onClick={() => setShowRecommendations((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C83E32] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#B03227] hover:underline cursor-pointer max-lg:min-h-11"
               >
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 {showRecommendations ? 'Hide suggestions' : 'Recommend Chef'}
@@ -231,7 +231,7 @@ export function OrderFormModal({
               id="order-assignee"
               value={assigneeId}
               onChange={(e) => setAssigneeId(e.target.value)}
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             >
               <option value="">Unassigned</option>
               {crew.map((c) => (
@@ -254,9 +254,9 @@ export function OrderFormModal({
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32]"
             />
-            {errors.dueDate && <p className="mt-1 text-xs text-[#C83E32]">{errors.dueDate}</p>}
+            {errors.dueDate && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.dueDate}</p>}
           </div>
         </div>
 
@@ -267,7 +267,7 @@ export function OrderFormModal({
               <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#292827]">
                 Smart Chef Recommendations
               </span>
-              <span className="font-mono text-[10px] text-[#76726C]">
+              <span className="font-mono text-[10px] text-[#66625C]">
                 Deterministic • You approve
               </span>
             </div>
@@ -291,14 +291,14 @@ export function OrderFormModal({
                             {index === 0 ? '★ ' : ''}
                             {rec.member.name}
                           </span>
-                          <span className="ml-1.5 text-[11px] text-[#76726C]">
+                          <span className="ml-1.5 text-[11px] text-[#66625C]">
                             {rec.member.role}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setAssigneeId(rec.member.id)}
-                          className={`inline-flex items-center gap-1 rounded-[4px] px-2.5 py-1 text-[11px] font-semibold border cursor-pointer ${
+                          className={`tap press inline-flex items-center justify-center gap-1 rounded-[4px] px-2.5 py-1 text-[11px] font-semibold border cursor-pointer ${
                             isSelected
                               ? 'bg-[#292827] text-[#F5EEDC] border-[#292827]'
                               : 'bg-[#EAE0C8] text-[#292827] border-[#292827]/25 hover:bg-[#C83E32] hover:text-[#F5EEDC]'
@@ -324,14 +324,14 @@ export function OrderFormModal({
           </div>
         )}
 
-        <div className="pt-3 border-t border-dashed border-[#292827]/20 flex items-center justify-end gap-2.5">
+        <DialogActions>
           <Button variant="outline" size="sm" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" size="sm" disabled={projects.length === 0}>
             {order ? 'Save Changes' : 'Create Order'}
           </Button>
-        </div>
+        </DialogActions>
       </form>
     </Modal>
   );

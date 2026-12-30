@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { Plus, RotateCcw, Search, UserPlus, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import type { CrewMember } from '@/types';
@@ -13,12 +14,14 @@ import { CrewDetailModal } from '@/components/crew/CrewDetailModal';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { calculateChefWorkload } from '@/utils/calculations';
 import { cn } from '@/utils/cn';
+import { settle, useCalmMotion } from '@/utils/motion';
 
 type CrewQuickFilter = 'all' | 'overdue' | 'available';
 type CrewSortOption = 'default' | 'workload-asc' | 'workload-desc';
 
 export function CrewPage() {
   const navigate = useNavigate();
+  const calm = useCalmMotion();
   const crew = useKitchenStore((state) => state.crew);
   const orders = useKitchenStore((state) => state.orders);
   const projects = useKitchenStore((state) => state.projects);
@@ -178,12 +181,12 @@ export function CrewPage() {
         <>
           {/* Lightweight Search, Quick Filters & Sort Bar */}
           <div className="mb-6 rounded-[8px] border border-[#292827]/18 bg-[#FAF6EC] p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-0 max-w-sm">
+            <div className="relative flex-1 min-w-0 md:max-w-sm">
               <label htmlFor="crew-search" className="sr-only">
                 Search crew by name, role, or skill
               </label>
               <Search
-                className="h-4 w-4 text-[#76726C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="h-4 w-4 text-[#66625C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -192,13 +195,13 @@ export function CrewPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, role, or skill..."
-                className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] pl-9 pr-3 py-1.5 text-sm text-[#292827] placeholder:text-[#76726C] focus:border-[#C83E32] focus:outline-none"
+                className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] pl-9 pr-3 py-1.5 text-sm text-[#292827] placeholder:text-[#66625C] focus:border-[#C83E32]"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <div
-                className="inline-flex items-center rounded-[5px] border border-[#292827]/20 bg-[#F5EEDC] p-0.5"
+                className="inline-flex max-sm:w-full items-center rounded-[5px] border border-[#292827]/20 bg-[#F5EEDC] p-0.5"
                 role="group"
                 aria-label="Filter crew by status"
               >
@@ -217,7 +220,7 @@ export function CrewPage() {
                       onClick={() => setQuickFilter(filterKey)}
                       aria-pressed={active}
                       className={cn(
-                        'rounded-[4px] px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider transition-colors cursor-pointer',
+                        'tap press max-sm:flex-1 rounded-[4px] px-2.5 py-1 font-mono text-[11px] font-semibold tracking-wider cursor-pointer',
                         active
                           ? 'bg-[#292827] text-[#F5EEDC]'
                           : 'text-[#54514C] hover:text-[#292827]',
@@ -237,7 +240,7 @@ export function CrewPage() {
                   id="crew-sort"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as CrewSortOption)}
-                  className="rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-1.5 text-xs font-medium text-[#292827] focus:border-[#C83E32] focus:outline-none"
+                  className="rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-1.5 text-xs font-medium text-[#292827] focus:border-[#C83E32]"
                 >
                   <option value="default">Default order</option>
                   <option value="workload-asc">Lowest workload first</option>
@@ -274,8 +277,13 @@ export function CrewPage() {
               {filteredCrew.map((member) => {
                 const workload = workloadsByMember.get(member.id)!;
                 return (
-                  <CrewCard
+                  <motion.div
                     key={member.id}
+                    layout={calm ? false : 'position'}
+                    transition={settle}
+                  >
+                  <CrewCard
+                    selected={inspectingMember?.id === member.id}
                     member={member}
                     workload={workload}
                     onInspect={(m) => setInspectingMember(m)}
@@ -294,6 +302,7 @@ export function CrewPage() {
                       );
                     }}
                   />
+                  </motion.div>
                 );
               })}
 
@@ -301,7 +310,7 @@ export function CrewPage() {
               <button
                 type="button"
                 onClick={handleOpenAddChef}
-                className="group min-h-[220px] rounded-[2px] border-2 border-dashed border-[#292827]/30 bg-[#FAF6EC]/50 hover:bg-[#FAF6EC] hover:border-[#C83E32] p-6 flex flex-col items-center justify-center gap-2.5 text-center transition-colors cursor-pointer"
+                className="group press min-h-[120px] sm:min-h-[220px] rounded-[2px] border-2 border-dashed border-[#292827]/30 bg-[#FAF6EC]/50 hover:bg-[#FAF6EC] hover:border-[#C83E32] p-6 flex flex-col items-center justify-center gap-2.5 text-center transition-colors cursor-pointer"
               >
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#292827]/30 bg-[#F5EEDC] text-[#292827] group-hover:border-[#C83E32] group-hover:bg-[#C83E32] group-hover:text-[#F5EEDC] transition-colors">
                   <Plus className="h-5 w-5" aria-hidden="true" />
@@ -309,7 +318,7 @@ export function CrewPage() {
                 <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#292827] group-hover:text-[#C83E32]">
                   + ADD CHEF
                 </span>
-                <span className="text-xs text-[#76726C] max-w-[200px]">
+                <span className="text-xs text-[#66625C] max-w-[200px]">
                   Add a club member to assign orders and track workload.
                 </span>
               </button>

@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import { Modal } from './Modal';
+import { DialogActions, Modal } from './Modal';
 import { Button } from './Button';
 
 interface ConfirmationDialogProps {
@@ -39,7 +39,7 @@ export function ConfirmationDialog({
         <p className="text-sm text-[#54514C] leading-relaxed">{description}</p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
+      <DialogActions>
         <Button variant="outline" size="sm" onClick={onClose}>
           {cancelLabel}
         </Button>
@@ -53,7 +53,7 @@ export function ConfirmationDialog({
         >
           {confirmLabel}
         </Button>
-      </div>
+      </DialogActions>
     </Modal>
   );
 }

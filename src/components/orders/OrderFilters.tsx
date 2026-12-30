@@ -1,4 +1,5 @@
-import { RotateCcw, Search } from 'lucide-react';
+import { useState } from 'react';
+import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import type {
   CrewMember,
   OrderFiltersState,
@@ -9,6 +10,7 @@ import type {
 } from '@/types';
 import { Button } from '@/components/shared/Button';
 import { Badge } from '@/components/shared/Badge';
+import { cn } from '@/utils/cn';
 
 interface OrderFiltersProps {
   filters: OrderFiltersState;
@@ -25,6 +27,10 @@ export function OrderFilters({
   onChange,
   onReset,
 }: OrderFiltersProps) {
+  // Phones and tablets keep the selectors folded away so the tickets stay in view
+  const [expanded, setExpanded] = useState(false);
+  const foldable = !expanded && 'max-lg:hidden';
+
   const activeFilterCount =
     (filters.search.trim() !== '' ? 1 : 0) +
     (filters.projectId !== 'all' ? 1 : 0) +
@@ -34,15 +40,16 @@ export function OrderFilters({
     (filters.overdueOnly ? 1 : 0);
 
   return (
-    <div className="rounded-[8px] border border-[#292827]/18 bg-[#FAF6EC] p-4 mb-6 space-y-3">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+    <div className="rounded-[8px] border border-[#292827]/18 bg-[#FAF6EC] p-3 sm:p-4 mb-4 lg:mb-6 flex flex-col gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-12 gap-2.5 lg:gap-3">
         {/* Search */}
-        <div className="md:col-span-4 relative">
+        <div className="col-span-2 lg:col-span-4 flex gap-2">
+          <div className="relative min-w-0 flex-1">
           <label htmlFor="order-search" className="sr-only">
             Search orders
           </label>
           <Search
-            className="h-4 w-4 text-[#76726C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="h-4 w-4 text-[#66625C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -51,12 +58,28 @@ export function OrderFilters({
             value={filters.search}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
             placeholder="Search title, #ORD, project, or chef..."
-            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] pl-9 pr-3 py-2 text-sm text-[#292827] placeholder:text-[#76726C] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] pl-9 pr-3 py-2 text-sm text-[#292827] placeholder:text-[#66625C] focus:border-[#C83E32]"
           />
+          </div>
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls="order-filter-options"
+            onClick={() => setExpanded((prev) => !prev)}
+            className={cn(
+              'tap press inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[5px] border px-3 text-sm font-medium lg:hidden',
+              expanded
+                ? 'border-[#292827] bg-[#292827] text-[#F5EEDC]'
+                : 'border-[#292827]/30 bg-[#F5EEDC] text-[#292827]',
+            )}
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            Filters
+          </button>
         </div>
 
         {/* Project filter */}
-        <div className="md:col-span-2">
+        <div className={cn('min-w-0 lg:col-span-2', foldable)}>
           <label htmlFor="filter-project" className="sr-only">
             Filter by project
           </label>
@@ -64,7 +87,7 @@ export function OrderFilters({
             id="filter-project"
             value={filters.projectId}
             onChange={(e) => onChange({ ...filters, projectId: e.target.value })}
-            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32]"
           >
             <option value="all">All Projects</option>
             {projects.map((p) => (
@@ -76,7 +99,7 @@ export function OrderFilters({
         </div>
 
         {/* Chef filter */}
-        <div className="md:col-span-2">
+        <div className={cn('min-w-0 lg:col-span-2', foldable)}>
           <label htmlFor="filter-chef" className="sr-only">
             Filter by chef
           </label>
@@ -84,7 +107,7 @@ export function OrderFilters({
             id="filter-chef"
             value={filters.assigneeId}
             onChange={(e) => onChange({ ...filters, assigneeId: e.target.value })}
-            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32]"
           >
             <option value="all">All Chefs</option>
             <option value="unassigned">Unassigned</option>
@@ -97,7 +120,7 @@ export function OrderFilters({
         </div>
 
         {/* Priority filter */}
-        <div className="md:col-span-2">
+        <div className={cn('min-w-0 lg:col-span-2', foldable)}>
           <label htmlFor="filter-priority" className="sr-only">
             Filter by priority
           </label>
@@ -107,7 +130,7 @@ export function OrderFilters({
             onChange={(e) =>
               onChange({ ...filters, priority: e.target.value as OrderPriority | 'all' })
             }
-            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32]"
           >
             <option value="all">All Priorities</option>
             <option value="urgent">Urgent</option>
@@ -118,7 +141,7 @@ export function OrderFilters({
         </div>
 
         {/* Sort */}
-        <div className="md:col-span-2">
+        <div className={cn('min-w-0 lg:col-span-2', foldable)}>
           <label htmlFor="sort-orders" className="sr-only">
             Sort orders
           </label>
@@ -128,7 +151,7 @@ export function OrderFilters({
             onChange={(e) =>
               onChange({ ...filters, sortBy: e.target.value as OrderSortOption })
             }
-            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32] focus:outline-none"
+            className="w-full rounded-[5px] border border-[#292827]/25 bg-[#F5EEDC] px-2.5 py-2 text-xs sm:text-sm text-[#292827] focus:border-[#C83E32]"
           >
             <option value="deadline-asc">Deadline: Earliest</option>
             <option value="priority-desc">Priority: Urgent first</option>
@@ -139,10 +162,16 @@ export function OrderFilters({
       </div>
 
       {/* Second row: Status filter + Overdue toggle + Active filter summary */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <div
+        id="order-filter-options"
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-3 lg:pt-1',
+          activeFilterCount === 0 && foldable,
+        )}
+      >
+        <div className={cn('flex flex-wrap items-center gap-2.5', foldable)}>
           <div className="flex items-center gap-1.5">
-            <label htmlFor="filter-status" className="font-mono text-[11px] uppercase text-[#76726C]">
+            <label htmlFor="filter-status" className="font-mono text-[11px] uppercase text-[#66625C]">
               Status:
             </label>
             <select
@@ -151,7 +180,7 @@ export function OrderFilters({
               onChange={(e) =>
                 onChange({ ...filters, status: e.target.value as OrderStatus | 'all' })
               }
-              className="rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2 py-1 text-xs text-[#292827] focus:border-[#C83E32] focus:outline-none"
+              className="rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2 py-1 text-xs text-[#292827] focus:border-[#C83E32]"
             >
               <option value="all">All</option>
               <option value="todo">To Do</option>
@@ -160,7 +189,7 @@ export function OrderFilters({
             </select>
           </div>
 
-          <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2.5 py-1 text-xs font-medium text-[#292827] cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2.5 py-1 text-xs font-medium text-[#292827] cursor-pointer select-none max-lg:min-h-11">
             <input
               type="checkbox"
               checked={filters.overdueOnly}

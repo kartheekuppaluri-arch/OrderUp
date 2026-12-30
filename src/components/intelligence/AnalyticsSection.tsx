@@ -1,5 +1,6 @@
 import type { WorkspaceAnalytics } from '@/utils/analytics';
 import { Card } from '@/components/shared/Card';
+import { ProgressBar } from '@/components/shared/ProgressBar';
 
 interface AnalyticsSectionProps {
   analytics: WorkspaceAnalytics;
@@ -15,7 +16,7 @@ const PRIORITY_BAR_COLOR: Record<string, string> = {
   urgent: 'bg-[#C83E32]',
   high: 'bg-[#C48A1E]',
   medium: 'bg-[#292827]/75',
-  low: 'bg-[#76726C]',
+  low: 'bg-[#66625C]',
 };
 
 export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
@@ -27,7 +28,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
         <h2 id="analytics-heading" className="font-editorial text-2xl text-[#292827]">
           Workspace Analytics
         </h2>
-        <span className="font-mono text-[11px] uppercase tracking-wider text-[#76726C]">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#66625C]">
           Live Snapshot • {analytics.totalOrders} Total Orders
         </span>
       </div>
@@ -37,7 +38,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
         <Card variant="editorial" className="p-5">
           <h3 className="font-editorial text-lg text-[#292827] mb-3">Orders by Status</h3>
           {analytics.totalOrders === 0 ? (
-            <p className="text-xs text-[#76726C] py-4">No orders to chart yet.</p>
+            <p className="text-xs text-[#66625C] py-4">No orders to chart yet.</p>
           ) : (
             <div className="space-y-3">
               {analytics.byStatus.map((item) => (
@@ -48,12 +49,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
                       {item.count} ({item.percentage}%)
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${STATUS_BAR_COLOR[item.key] ?? 'bg-[#292827]'}`}
-                      style={{ width: `${item.percentage}%` }}
-                    />
-                  </div>
+                  <ProgressBar value={item.percentage} barClassName={STATUS_BAR_COLOR[item.key] ?? 'bg-[#292827]'} />
                 </div>
               ))}
             </div>
@@ -64,7 +60,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
         <Card variant="editorial" className="p-5">
           <h3 className="font-editorial text-lg text-[#292827] mb-3">Orders by Priority</h3>
           {analytics.totalOrders === 0 ? (
-            <p className="text-xs text-[#76726C] py-4">No orders to chart yet.</p>
+            <p className="text-xs text-[#66625C] py-4">No orders to chart yet.</p>
           ) : (
             <div className="space-y-3">
               {analytics.byPriority.map((item) => (
@@ -75,12 +71,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
                       {item.count} ({item.percentage}%)
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${PRIORITY_BAR_COLOR[item.key] ?? 'bg-[#292827]'}`}
-                      style={{ width: `${item.percentage}%` }}
-                    />
-                  </div>
+                  <ProgressBar value={item.percentage} barClassName={PRIORITY_BAR_COLOR[item.key] ?? 'bg-[#292827]'} />
                 </div>
               ))}
             </div>
@@ -93,7 +84,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
             Project Completion Comparison
           </h3>
           {analytics.projectCompletion.length === 0 ? (
-            <p className="text-xs text-[#76726C] py-4">No projects in workspace.</p>
+            <p className="text-xs text-[#66625C] py-4">No projects in workspace.</p>
           ) : (
             <div className="space-y-3">
               {analytics.projectCompletion.map((proj) => (
@@ -104,12 +95,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
                       {proj.servedOrders}/{proj.totalOrders} ({proj.completionPercentage}%)
                     </span>
                   </div>
-                  <div className="h-2.5 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#292827]"
-                      style={{ width: `${proj.completionPercentage}%` }}
-                    />
-                  </div>
+                  <ProgressBar value={proj.completionPercentage} barClassName="bg-[#292827]" />
                 </div>
               ))}
             </div>
@@ -122,7 +108,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
             Crew Workload Distribution
           </h3>
           {analytics.crewWorkload.length === 0 ? (
-            <p className="text-xs text-[#76726C] py-4">No crew members in workspace.</p>
+            <p className="text-xs text-[#66625C] py-4">No crew members in workspace.</p>
           ) : (
             <div className="space-y-3">
               {analytics.crewWorkload.map((chef) => {
@@ -135,14 +121,7 @@ export function AnalyticsSection({ analytics }: AnalyticsSectionProps) {
                         {chef.activeCount} active • {chef.servedCount} served
                       </span>
                     </div>
-                    <div className="h-2.5 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          chef.activeCount >= 5 ? 'bg-[#C83E32]' : 'bg-[#292827]'
-                        }`}
-                        style={{ width: `${widthPct}%` }}
-                      />
-                    </div>
+                    <ProgressBar value={widthPct} barClassName={chef.activeCount >= 5 ? 'bg-[#C83E32]' : 'bg-[#292827]'} />
                   </div>
                 );
               })}

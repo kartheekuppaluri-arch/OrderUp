@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { animate, motion, useInView, useReducedMotion } from 'motion/react';
+import { useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
 import { AlertTriangle, CalendarClock, CheckCircle2, Flame } from 'lucide-react';
 import { Badge } from '@/components/shared/Badge';
+import { CountUp } from '@/components/shared/CountUp';
+import { ProgressBar } from '@/components/shared/ProgressBar';
 
 const TARGET_READINESS = 78;
 
@@ -9,23 +11,6 @@ export function KitchenRushSection() {
   const shouldReduceMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(cardRef, { once: true, amount: 0.4 });
-  const [displayScore, setDisplayScore] = useState(shouldReduceMotion ? TARGET_READINESS : 0);
-
-  useEffect(() => {
-    if (shouldReduceMotion) {
-      setDisplayScore(TARGET_READINESS);
-      return;
-    }
-    if (!isInView) return;
-
-    const controls = animate(0, TARGET_READINESS, {
-      duration: 0.9,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (latest) => setDisplayScore(Math.round(latest)),
-    });
-
-    return () => controls.stop();
-  }, [isInView, shouldReduceMotion]);
 
   return (
     <section
@@ -72,13 +57,13 @@ export function KitchenRushSection() {
           {/* Readiness visual card aligned to kicker baseline */}
           <motion.div
             ref={cardRef}
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={shouldReduceMotion ? false : { y: 16 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.45 }}
+            transition={{ duration: 0.7 }}
             className="lg:col-span-6"
           >
-            <div className="rounded-[8px] border border-[#F5EEDC]/25 bg-[#FAF6EC] text-[#292827] p-6 sm:p-7 shadow-[6px_6px_0px_#C83E32]">
+            <div className="rounded-[8px] border border-[#F5EEDC]/25 bg-[#FAF6EC] text-[#292827] p-4 sm:p-7 shadow-[6px_6px_0px_#C83E32]">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-dashed border-[#292827]/25">
                 <div className="flex items-center gap-2">
                   <Flame className="h-4 w-4 text-[#C83E32]" aria-hidden="true" />
@@ -93,46 +78,26 @@ export function KitchenRushSection() {
 
               <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#76726C]">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#66625C]">
                     TechFest &apos;26 — 48h to Kickoff
                   </p>
                   <p className="mt-1 font-editorial text-4xl sm:text-5xl text-[#292827] tabular-nums">
-                    {displayScore}
-                    <span className="text-2xl text-[#76726C]">%</span>
+                    <CountUp value={TARGET_READINESS} start={isInView} />
+                    <span className="text-2xl text-[#66625C]">%</span>
                   </p>
                 </div>
-                <motion.div
-                  animate={
-                    shouldReduceMotion
-                      ? undefined
-                      : { opacity: [1, 0.72, 1] }
-                  }
-                  transition={
-                    shouldReduceMotion
-                      ? undefined
-                      : { duration: 2.4, repeat: Infinity, ease: 'easeInOut' }
-                  }
-                >
-                  <Badge variant="mustard" mono>
-                    2 Items Need Attention
-                  </Badge>
-                </motion.div>
+                <Badge variant="mustard" mono>
+                  2 Items Need Attention
+                </Badge>
               </div>
 
-              <div className="mt-4 h-2.5 w-full rounded-full bg-[#EAE0C8] overflow-hidden">
-                <motion.div
-                  className="h-full rounded-full bg-[#C83E32]"
-                  initial={{ width: shouldReduceMotion ? `${TARGET_READINESS}%` : '0%' }}
-                  animate={
-                    isInView || shouldReduceMotion
-                      ? { width: `${TARGET_READINESS}%` }
-                      : { width: '0%' }
-                  }
-                  transition={{ duration: shouldReduceMotion ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </div>
+              <ProgressBar
+                value={isInView || shouldReduceMotion ? TARGET_READINESS : 0}
+                className="mt-4"
+                barClassName="bg-[#C48A1E]"
+              />
 
-              <div className="mt-7 grid grid-cols-2 gap-3.5 text-xs">
+              <div className="mt-7 grid grid-cols-2 gap-2.5 sm:gap-3.5 text-xs">
                 <div className="rounded-[6px] border border-[#292827]/15 bg-[#F5EEDC] p-3.5">
                   <div className="flex items-center gap-1.5 text-[#2F6F4E] font-semibold">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />

@@ -74,22 +74,22 @@ export function ChaosSection() {
                 return (
                   <motion.div
                     key={slip.id}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
+                    initial={shouldReduceMotion ? false : { y: 16 }}
+                    whileInView={{ y: 0 }}
                     viewport={{ once: true, amount: 0.3 }}
-                    transition={{ duration: 0.4, delay: shouldReduceMotion ? 0 : index * 0.08 }}
-                    className={`rounded-[3px] border border-[#292827] bg-[#FAF6EC] p-4 shadow-[3px_3px_0px_#292827] ${slip.tilt} ${
+                    transition={{ duration: 0.6, delay: shouldReduceMotion ? 0 : index * 0.12 }}
+                    className={`paper-slip rounded-[3px] border border-[#292827] p-4 shadow-[3px_3px_0px_#292827] ${slip.tilt} ${
                       index === 2 ? 'sm:col-span-2 sm:max-w-md sm:mx-auto' : ''
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#C83E32] font-semibold">
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#B03227] font-semibold">
                         {slip.tag}
                       </span>
-                      <Icon className="h-4 w-4 text-[#76726C]" aria-hidden="true" />
+                      <Icon className="h-4 w-4 text-[#66625C]" aria-hidden="true" />
                     </div>
                     <p className="text-sm font-medium text-[#292827] leading-snug">{slip.text}</p>
-                    <p className="mt-3 pt-2 border-t border-dashed border-[#292827]/20 font-mono text-[11px] text-[#76726C]">
+                    <p className="mt-3 pt-2 border-t border-dashed border-[#292827]/20 font-mono text-[11px] text-[#66625C]">
                       {slip.meta}
                     </p>
                   </motion.div>

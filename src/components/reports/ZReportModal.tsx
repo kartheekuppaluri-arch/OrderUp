@@ -1,13 +1,16 @@
-import { useMemo } from 'react';
-import { Copy, Printer } from 'lucide-react';
+import { useMemo, type ReactNode } from 'react';
+import { motion } from 'motion/react';
+import { Copy, Download, Printer } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Project } from '@/types';
-import { Modal } from '@/components/shared/Modal';
+import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
 import { Badge } from '@/components/shared/Badge';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { formatZReportPlainText, generateZReport } from '@/utils/zReport';
 import { formatRelativeTimestamp } from '@/utils/dateUtils';
+import { downloadTextFile } from '@/utils/download';
+import { DURATION, EASE_PAPER, useCalmMotion } from '@/utils/motion';
 
 interface ZReportModalProps {
   open: boolean;
@@ -15,10 +18,23 @@ interface ZReportModalProps {
   project: Project | null;
 }
 
+function ReceiptSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="border-t-2 border-dashed border-[#292827]/35 pt-3.5">
+      <h4 className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[#292827]">
+        {title}
+      </h4>
+      {children}
+    </section>
+  );
+}
+
 export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
   const orders = useKitchenStore((state) => state.orders);
   const crew = useKitchenStore((state) => state.crew);
   const activity = useKitchenStore((state) => state.activity);
+
+  const calm = useCalmMotion();
 
   const report = useMemo(
     () => generateZReport(project, orders, crew, activity),
@@ -39,6 +55,12 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
     }
   };
 
+  const handleDownload = () => {
+    const scope = report.projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    downloadTextFile(`z-report-${scope || 'workspace'}.txt`, formatZReportPlainText(report), 'text/plain');
+    toast.success('Downloaded the Z-Report.');
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -51,16 +73,28 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
       subtitle={`Current snapshot for ${report.projectName}`}
       maxWidthClass="max-w-2xl"
     >
-      <div className="z-report-printable space-y-5 font-sans">
+      {/* The roll feeds out from the top; the full report is in the page from the start */}
+      <div className="no-print mx-auto h-2 max-w-xl rounded-full bg-[#292827]" aria-hidden="true" />
+      <div className="mx-auto mb-5 max-w-[34.5rem] drop-shadow-[0_2px_3px_rgba(41,40,39,0.22)]">
+      <motion.div
+        initial={calm ? false : { clipPath: 'inset(0% 0% 100% 0%)', y: -10 }}
+        animate={{
+          clipPath: 'inset(0% 0% 0% 0%)',
+          y: 0,
+          transitionEnd: { clipPath: 'none' },
+        }}
+        transition={{ duration: DURATION.receipt, ease: EASE_PAPER, delay: 0.12 }}
+        className="z-report-printable thermal space-y-4 px-4 pt-6 pb-7 sm:px-7"
+      >
         {/* Receipt header */}
-        <div className="rounded-[4px] border border-dashed border-[#292827]/35 bg-[#F5EEDC] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col items-center gap-2 text-center">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#76726C]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#54514C]">
               ORDER UP • SHIFT SUMMARY
             </p>
-            <h3 className="font-editorial text-2xl text-[#292827]">{report.projectName}</h3>
+            <h3 className="mt-1 font-editorial text-2xl text-[#292827] break-words">{report.projectName}</h3>
           </div>
-          <div className="text-right font-mono text-[11px] text-[#54514C]">
+          <div className="flex flex-wrap justify-center gap-x-2 font-mono text-[11px] text-[#54514C]">
             <div>Generated</div>
             <div className="font-semibold text-[#292827]">
               {new Date(report.generatedAt).toLocaleString()}
@@ -69,11 +103,8 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
         </div>
 
         {/* Overview & Deadline Health */}
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div className="rounded-[6px] border border-[#292827]/18 bg-[#FAF6EC] p-4 space-y-2">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#76726C]">
-              Project Overview
-            </p>
+        <ReceiptSection title="Project Overview">
+          <div className="space-y-2">
             <div className="flex items-baseline justify-between">
               <span className="font-editorial text-3xl text-[#292827] tabular-nums">
                 {report.overview.completionPercentage}%
@@ -89,26 +120,25 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
               <span>Total: {report.overview.totalOrders}</span>
             </div>
           </div>
+        </ReceiptSection>
 
-          <div className="rounded-[6px] border border-[#292827]/18 bg-[#FAF6EC] p-4 space-y-2">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#76726C]">
-              Deadline &amp; Priority Health
-            </p>
+        <ReceiptSection title="Deadline & Priority Health">
+          <div className="space-y-2">
             <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs tabular-nums">
               <div className="rounded-[4px] bg-[#F7E1DE]/70 p-2">
-                <div className="text-[10px] text-[#9E2A20]">Overdue</div>
+                <div className="text-[11px] text-[#9E2A20]">Overdue</div>
                 <div className="font-bold text-[#9E2A20]">
                   {report.deadlineHealth.overdueOrders}
                 </div>
               </div>
               <div className="rounded-[4px] bg-[#F9EED6]/80 p-2">
-                <div className="text-[10px] text-[#875C0C]">Due &le;3d</div>
+                <div className="text-[11px] text-[#875C0C]">Due &le;3d</div>
                 <div className="font-bold text-[#875C0C]">
                   {report.deadlineHealth.dueSoonOrders}
                 </div>
               </div>
               <div className="rounded-[4px] bg-[#EAE0C8]/70 p-2">
-                <div className="text-[10px] text-[#54514C]">Upcoming</div>
+                <div className="text-[11px] text-[#54514C]">Upcoming</div>
                 <div className="font-bold text-[#292827]">
                   {report.deadlineHealth.upcomingOrders}
                 </div>
@@ -121,14 +151,11 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
               <span>Low: {report.priorityBreakdown.low}</span>
             </div>
           </div>
-        </div>
+        </ReceiptSection>
 
         {/* Crew Summary */}
-        <div className="rounded-[6px] border border-[#292827]/18 bg-[#FAF6EC] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#76726C]">
-              Crew Summary ({report.crewSummary.totalCrew} Members)
-            </p>
+        <ReceiptSection title={`Crew Summary (${report.crewSummary.totalCrew} Members)`}>
+          <div className="mb-2">
             <div className="flex items-center gap-2 font-mono text-[11px]">
               <span>Unassigned: {report.crewSummary.unassignedOrders}</span>
               {report.crewSummary.unavailableCount > 0 && (
@@ -138,16 +165,16 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
               )}
             </div>
           </div>
-          <div className="grid sm:grid-cols-2 gap-2 text-xs">
+          <div className="grid gap-1 text-xs">
             {report.crewSummary.activeByMember.map((m) => (
               <div
                 key={m.name}
-                className="flex items-center justify-between rounded-[4px] bg-[#F5EEDC] px-2.5 py-1.5 border border-[#292827]/10"
+                className="flex items-baseline justify-between gap-3 border-b border-dotted border-[#292827]/30 py-1"
               >
                 <span className="font-medium text-[#292827]">
                   {m.name}
                   {!m.isAvailable && (
-                    <span className="ml-1.5 font-mono text-[10px] text-[#C83E32]">
+                    <span className="ml-1.5 font-mono text-[11px] text-[#C83E32]">
                       (OFF)
                     </span>
                   )}
@@ -158,13 +185,10 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
               </div>
             ))}
           </div>
-        </div>
+        </ReceiptSection>
 
         {/* Key Observations */}
-        <div className="rounded-[6px] border border-[#292827]/18 bg-[#FAF6EC] p-4">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#76726C] mb-2">
-            Shift Observations (Current State)
-          </p>
+        <ReceiptSection title="Shift Observations (Current State)">
           <ul className="space-y-1.5 text-xs text-[#292827]">
             {report.insights.map((insight) => (
               <li key={insight} className="flex items-start gap-2">
@@ -173,15 +197,12 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
               </li>
             ))}
           </ul>
-        </div>
+        </ReceiptSection>
 
         {/* Historical Activity */}
-        <div className="rounded-[6px] border border-[#292827]/18 bg-[#FAF6EC] p-4">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#76726C] mb-2">
-            Recent Recorded Activity
-          </p>
+        <ReceiptSection title="Recent Recorded Activity">
           {report.recentActivity.length === 0 ? (
-            <p className="text-xs text-[#76726C]">
+            <p className="text-xs text-[#66625C]">
               No activity events recorded for this scope yet.
             </p>
           ) : (
@@ -189,20 +210,25 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
               {report.recentActivity.map((entry) => (
                 <li
                   key={entry.id}
-                  className="flex items-center justify-between gap-2 text-[#292827]"
+                  className="flex items-baseline justify-between gap-3 text-[#292827]"
                 >
-                  <span className="truncate">{entry.description}</span>
-                  <span className="font-mono text-[10px] text-[#76726C] shrink-0">
+                  <span className="min-w-0 break-words">{entry.description}</span>
+                  <span className="font-mono text-[11px] text-[#66625C] shrink-0">
                     {formatRelativeTimestamp(entry.timestamp)}
                   </span>
                 </li>
               ))}
             </ul>
           )}
-        </div>
+        </ReceiptSection>
+        <p className="border-t-2 border-dashed border-[#292827]/35 pt-3.5 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#54514C]">
+          End of report
+        </p>
+      </motion.div>
+      </div>
 
-        {/* Actions (hidden on print) */}
-        <div className="no-print pt-3 border-t border-dashed border-[#292827]/20 flex flex-wrap items-center justify-end gap-2.5">
+      {/* Actions (hidden on print) */}
+      <DialogActions>
           <Button
             variant="outline"
             size="sm"
@@ -212,6 +238,14 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
             Copy for Chat
           </Button>
           <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<Download className="h-3.5 w-3.5" />}
+            onClick={handleDownload}
+          >
+            Download
+          </Button>
+          <Button
             variant="primary"
             size="sm"
             leftIcon={<Printer className="h-3.5 w-3.5" />}
@@ -219,8 +253,7 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
           >
             Print Report
           </Button>
-        </div>
-      </div>
+      </DialogActions>
     </Modal>
   );
 }
