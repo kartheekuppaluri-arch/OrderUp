@@ -1,5 +1,6 @@
 import type { ZodType, ZodTypeDef } from 'zod';
 import {
+  closedDateSchema,
   persistedActivitySchema,
   persistedCrewSchema,
   persistedOrderSchema,
@@ -111,10 +112,20 @@ export function recoverKitchenData(
   const now = new Date().toISOString();
   const timestamps = { createdAt: now, updatedAt: now };
 
-  const workspaceResult = repairRecord(persistedWorkspaceSchema, parsed.workspace, {
+  // Checked one by one, so a single damaged entry does not cost the club its whole calendar
+  const savedWorkspace = isRecord(parsed.workspace) ? { ...parsed.workspace } : parsed.workspace;
+  if (isRecord(savedWorkspace) && savedWorkspace.closedDates !== undefined) {
+    savedWorkspace.closedDates = repairList(
+      savedWorkspace, 'closedDates', 'Closed date', closedDateSchema, {}, issues,
+    );
+  }
+
+  const workspaceResult = repairRecord(persistedWorkspaceSchema, savedWorkspace, {
     id: 'recovered-workspace',
     name: 'Recovered Workspace',
     description: '',
+    holidayCountry: undefined,
+    holidayRegion: undefined,
     ...timestamps,
   });
   if (!workspaceResult.record) {
@@ -129,6 +140,8 @@ export function recoverKitchenData(
     location: undefined,
     latitude: undefined,
     longitude: undefined,
+    venue: undefined,
+    registration: undefined,
     isOutdoorEvent: false,
     ...timestamps,
   }, issues);

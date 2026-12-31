@@ -78,11 +78,13 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 - Interactive 3-column Kitchen preview with project filter tabs, ticket status advancement, and reduced-motion support.
 - **The Story of an Order:** Scroll one sample message from the group chat to `SERVED` in five steps. On large screens the scene pins while the ticket travels; on phones, in short windows and with reduced motion the same story reads in normal page flow. It runs the app's real Decoder and can hand the message over to the Decoder page.
 - **Simulate a Rush:** Three orders print onto the sample board, one gets 86'd and a sample readiness score reacts. It never touches the workspace.
-- A kitchen "pass" in the hero that feeds out a ticket, and an inked `ORDER UP!` stamp on the closing call to action.
+- A kitchen rail in the hero holding an order, a holiday and a sign-up code, and an inked `ORDER UP!` stamp on the closing call to action.
+- **Front of House:** The event side of the product. Move a sample event around January 2027 and the app's own date checks answer; see a venue map and a poster with a working sample QR code. Links open the matching tab on the demo event.
 
 ### Overview Dashboard (`/app`)
 - Live derived metrics: total orders, pending/in-progress counts, completion percentage, and overdue count.
-- **Projects Grid:** Create, edit, and safely delete projects (with confirmation), inspect per-project completion, open a project directly in the Kitchen, or generate a project **Z-Report**.
+- **Next Up:** The nearest event's date, venue and sign-ups side by side, with the next step for each: check holidays, add to calendar, find the venue, make the QR code.
+- **Projects Grid:** Create, edit, and safely delete projects (with confirmation), inspect per-project completion, open a project directly in the Kitchen, or generate a project **Z-Report**. Each card has **Date**, **Venue** and **Sign-up** buttons.
 - **Chef's Specials:** Apply starter templates (**Workshop**, **Hackathon**, **Club Recruitment**) or save any existing project as a custom reusable template, with editable order drafts and relative deadline calculation.
 - **Crew Workload, Upcoming Deadlines & Recent Activity:** Live snapshot derived from actual store state.
 
@@ -105,7 +107,14 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 - **Kitchen Rush Score (`0–100`):** Transparent weighted formula (35% completion, 25% overdue health, 15% urgent/high pending health, 15% deadline pressure, 10% crew balance) mapped to `READY`, `NEEDS ATTENTION`, `AT RISK`, or `LIMITED DATA`.
 - **Actionable Insights:** Sorted, data-backed observations linking directly to `/app/kitchen` or `/app/crew`.
 - **Open-Meteo Outdoor Weather:** Automatic geocoding and 16-day forecast lookup for outdoor projects with location and target date.
+- **Schedule warnings:** Says when an event or deadline lands on a public holiday, closed date or weekend, and how many working days are really left. The readiness score itself is unchanged, and no date is ever moved for you.
 - **Workspace Analytics:** Live distributions for orders by status, orders by priority, project completion comparison, and crew workload.
+
+### Event Details (from Overview, any project card, the Kitchen with a project selected, or Kitchen Intelligence)
+- **Schedule:** Days left and working days left, holidays and closed dates near the event, and deadlines to double-check.
+- **Calendar:** Whether Google is connected, and three one-way exports: add the event day in Google, download a calendar file, or send directly once set up.
+- **Venue:** Search OpenStreetMap, pin the place, and see its address, map and event-day forecast together.
+- **Registration:** Save the sign-up link, then make a tested QR code and a printable poster from it.
 
 ### Message Decoder (`/app/decoder`)
 - Paste raw WhatsApp/Discord conversations and run the rule-based local parser to extract draft orders with `high` / `medium` / `low` confidence indicators.
@@ -114,6 +123,9 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 
 ### Settings (`/app/settings`)
 - Edit workspace name and description.
+- **Holidays & Closed Dates:** Choose a country and state for public holidays and add college holidays, exams or days the campus is shut.
+- **Google Calendar:** Connect or disconnect and choose which calendar receives events (needs setup, see below).
+- **QR Codes:** Make a code for any link or short text.
 - **Export & Import JSON:** Download a versioned backup (`order-up-<workspace>.json`), including custom templates, or import a JSON file validated with Zod and referential integrity checks before replacing current data.
 - **Damaged Save Recovery:** If saved data cannot be fully read, ORDER UP loads every readable record, lists what was affected, and keeps the original for download until you discard it.
 - **Restore Demo Workspace:** Reset back to the original `VIT Tech Collective` dataset with confirmation.
@@ -122,12 +134,53 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 
 ## External API: Open-Meteo Integration
 
-For any project marked as an **Outdoor event** with a location and a target date within Open-Meteo's 16-day forecast window:
+For any project marked as an **Outdoor event**, or with a pinned venue, and a target date within Open-Meteo's 16-day forecast window:
 
 1. **Geocoding:** Resolves the project location via the public Open-Meteo Geocoding API and caches coordinates in memory and on the project.
 2. **Forecast:** Fetches daily weather code, min/max temperature, and precipitation probability for the exact event date (no API key required).
 3. **Advisory:** Translates WMO codes into `Favourable`, `Needs Attention`, or `Unfavourable` advisories.
 4. **Resilience:** Empty locations, invalid locations, out-of-horizon dates (> 15 days), or network errors degrade gracefully without blocking any core workflow.
+
+---
+
+## Event Integrations
+
+| Service | Used for | Key needed | Status |
+|---|---|---|---|
+| [TurnShift](https://turnshift.app/docs/public-api) `GET /api/v1/free/holidays` | Public holidays by country and state (list from `/countries`) | No | Works, including all 36 Indian states and union territories |
+| [Nominatim](https://nominatim.org) `GET /search` | Venue search | No | Works |
+| [goQR.me](https://goqr.me/api/) `create-qr-code`, `read-qr-code` | QR codes and their scan test | No | Works |
+| Google Calendar links and `.ics` files | One-way copy of a schedule | No | Works |
+| [Google Calendar API v3](https://developers.google.com/calendar/api) | Sending and updating events directly | Client ID | Built and tested against a stand-in; **not yet run with a real Google account** |
+
+**Public holidays.** India is the default country; choosing a state in Settings gives the days that state really keeps (the demo uses Tamil Nadu). Without a state, holidays kept only in some states are labelled "some regions" and do not trigger warnings. Festivals whose date can still move are marked "date may change". Replies are cached in LocalStorage for a day; if the service is down, the last real answer is shown and marked as saved, and the page can try again.
+
+**Venues.** A search runs only when the button is pressed, never while typing. Requests are at least 1.1 seconds apart (across tabs), results are cached for 30 days, and OpenStreetMap is credited. The public server is for light use: the usage policy counts the whole app, so a busy deployment needs its own Nominatim server or a paid provider. The pin's coordinates are stored in the project's existing `latitude`/`longitude`, which the weather panel already reads.
+
+**QR codes.** Codes are static: they hold the link itself, with no scan counts, attendance or later edits. The text is sent to goQR.me. Each picture is scanned after it is made, by the browser's own reader where there is one and otherwise by goQR.me's reader, and is rejected if it does not read back exactly. Weak colour pairs and borders under 4 modules are not allowed.
+
+### Google Calendar
+
+Works with no setup: **Add event day in Google** opens a filled-in event, and **Download calendar file** saves the whole schedule as `.ics`.
+
+To let people send schedules directly:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Calendar API**.
+2. Set up the OAuth consent screen with these two scopes, and add your testers' Google accounts:
+   - `https://www.googleapis.com/auth/calendar.events.owned`
+   - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
+3. Create an **OAuth client ID** of type **Web application**. Under Authorised JavaScript origins, add your site and `http://localhost:5173`.
+4. Copy `.env.example` to `.env.local` and set `VITE_GOOGLE_CLIENT_ID`. On Vercel, add the same variable and redeploy.
+
+Only the public client ID is used. **Never put a client secret in a `VITE_` variable**: those are visible to every visitor. Until Google verifies the app, only the testers you list can connect.
+
+How it behaves:
+- **One way only.** ORDER UP adds, updates and removes its own events; changes made in Google do not come back.
+- **No duplicates.** Each project and order has a fixed event ID, and a hidden project tag finds what was sent before. Other events are never touched.
+- **All-day events.** ORDER UP stores dates without times, so timezones cannot shift them.
+- **Nothing is saved.** The access token stays in memory for up to an hour and is gone after a reload. Order titles, notes and chef names are included in what is sent to Google.
+
+Still needs a server: staying connected for longer, background updates and two-way sync, because each requires storing a refresh token safely.
 
 ---
 
@@ -147,6 +200,7 @@ For any project marked as an **Outdoor event** with a location and a target date
 src/
 ├── components/
 │   ├── crew/          # CrewCard, CrewFormModal, CrewDetailModal
+│   ├── events/        # EventDesk ("Next up"), EventDetailsModal (Schedule, Calendar, Venue, Registration tabs), CalendarExport, QrCodeModal
 │   ├── intelligence/  # WeatherPanel, AnalyticsSection
 │   ├── kitchen/       # OrderBoard, OrderColumn, BoardTab, BlockOrderModal, EightySixedBoard
 │   ├── landing/       # Editorial landing sections & interactive preview
@@ -154,14 +208,15 @@ src/
 │   ├── orders/        # OrderCard, OrderFilters, OrderFormModal, OrderDetailModal
 │   ├── projects/      # ProjectCard, ProjectFormModal, SpecialsModal
 │   ├── reports/       # ZReportModal
-│   └── shared/        # BrandMark, Button, Badge, Card, Avatar, Modal, ConfirmationDialog, CrewWorkloadBar, EmptyState, InkStamp, MarkedMessage, ProgressBar, CountUp
-├── data/              # demoWorkspaceData.ts, starterTemplates.ts, landingDemoData.ts
-├── hooks/             # useMediaQuery.ts, useRetained.ts, useSceneProgress.ts
+│   ├── settings/      # ClosedDatesCard, CalendarCard, QrCodeCard
+│   └── shared/        # BrandMark, Button, Badge, Card, Avatar, Modal, ConfirmationDialog, DateNote, CrewWorkloadBar, EmptyState, InkStamp, MarkedMessage, ProgressBar, CountUp
+├── data/              # demoWorkspaceData.ts, starterTemplates.ts, landingDemoData.ts, landingEventData.ts
+├── hooks/             # useMediaQuery.ts, useRetained.ts, useSceneProgress.ts, useSchedule.ts
 ├── pages/             # LandingPage.tsx + app/* (Overview, Kitchen, Crew, Intelligence, Decoder, Settings)
-├── services/          # weatherService.ts (Open-Meteo)
-├── store/             # useKitchenStore.ts, useWorkspaceStore.ts, orderMoments.ts (one-off animation cues, never saved)
+├── services/          # weatherService.ts, holidayService.ts, venueService.ts, qrService.ts, googleCalendarService.ts
+├── store/             # useKitchenStore.ts, useWorkspaceStore.ts, orderMoments.ts (one-off animation cues, never saved), useHolidayStore.ts, useCalendarStore.ts (connection state, never saved)
 ├── types/             # Domain & UI TypeScript interfaces
-└── utils/             # calculations.ts, dateUtils.ts, validation.ts, smartAssignment.ts, intelligence.ts, analytics.ts, messageDecoder.ts, exportImport.ts, recovery.ts, download.ts, textMatch.ts, zReport.ts, motion.ts
+└── utils/             # calculations.ts, dateUtils.ts, validation.ts, smartAssignment.ts, intelligence.ts, analytics.ts, messageDecoder.ts, exportImport.ts, recovery.ts, download.ts, textMatch.ts, zReport.ts, motion.ts, schedule.ts, calendarEvents.ts, http.ts
 ```
 
 ---
@@ -171,6 +226,9 @@ src/
 - **Client-side persistence only:** Data is stored in browser `localStorage` (use **Settings → Export Workspace JSON** for backups or sharing across browsers).
 - **Rule-based Message Decoder:** Uses deterministic pattern matching rather than an external LLM API, so unconventional phrasing may need quick manual edits during review.
 - **Weather forecast horizon:** Open-Meteo daily forecasts cover up to 15 days ahead from today; events further out display an informational horizon notice.
-- **Test environment:** Automated tests (`115/115` passing) run in `jsdom`. Phone layouts were checked with Edge's device emulation, not on physical phones or in other browsers.
+- **Holiday coverage:** TurnShift covers 2025 to 2030 and publishes no uptime promise or request limit. Colleges often differ from the public list, and weekends are always treated as Saturday and Sunday.
+- **Google Calendar:** Direct sending needs a client ID and has not been run with a real Google account yet.
+- **External services:** Holidays, venues, weather and QR codes need a connection; the rest of the app does not.
+- **Test environment:** Automated tests (`167/167` passing) run in `jsdom`. Phone layouts were checked with Edge's device emulation, not on physical phones or in other browsers.
 
 For transparency on AI-assisted tooling used during development, see [AI_USE.md](./AI_USE.md). For architectural continuity across all phases, see [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md).

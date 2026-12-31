@@ -44,8 +44,8 @@ or the event, leave it out.
 
 ## Editorial hierarchy
 
-- Numerals are display type (DM Serif), not prefixes. Upcoming is outlined, active is tomato and large,
-  completed is charcoal with a check. Never rely on colour alone.
+- Section and step numbers are small mono labels, never display type. Active is a filled tomato tag,
+  completed is outlined in charcoal, upcoming in grey, and `aria-current` marks the active step.
 - One serif statement per view, one sentence or two below it, one action.
 - Empty states show the situation (a buried message), not a grey placeholder.
 - Fill space by giving content more presence. Never with decoration.

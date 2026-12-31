@@ -4,24 +4,24 @@ import { BrandMark } from '@/components/shared/BrandMark';
 export function LandingFooter() {
   return (
     <footer className="bg-[#292827] text-[#F5EEDC] pt-12 pb-[max(3rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="page-x">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-[#F5EEDC]/15">
           <div className="sm:col-span-2">
             <BrandMark variant="light" size="md" showTagline />
             <p className="mt-3 text-sm text-[#F5EEDC]/75 max-w-md leading-relaxed">
-              ORDER UP is a project and task management platform for student clubs, technical
-              societies, and college event teams—powered by a crisp restaurant kitchen metaphor.
+              Tasks, crew, dates, venues and sign-ups for student clubs, technical societies and college
+              event teams, run like a good kitchen.
             </p>
           </div>
 
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#F5EEDC]/70 mb-3">
+            <p className="text-sm font-semibold text-[#F5EEDC]/70 mb-3">
               Navigation
             </p>
             <ul className="lg:space-y-2 text-sm text-[#F5EEDC]/85">
               <li>
-                <a href="#product" className="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors">
-                  Product
+                <a href="#kitchen-preview" className="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors">
+                  Kitchen
                 </a>
               </li>
               <li>
@@ -30,8 +30,8 @@ export function LandingFooter() {
                 </a>
               </li>
               <li>
-                <a href="#features" className="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors">
-                  Features
+                <a href="#front-of-house" className="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors">
+                  Event planning
                 </a>
               </li>
               <li>
@@ -43,13 +43,19 @@ export function LandingFooter() {
           </div>
 
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#F5EEDC]/70 mb-3">
+            <p className="text-sm font-semibold text-[#F5EEDC]/70 mb-3">
               About
             </p>
             <ul className="space-y-2 text-sm text-[#F5EEDC]/80">
               <li>Runs in your browser, no login needed</li>
               <li>Demo Workspace: VIT Tech Collective</li>
               <li>Built with React, TypeScript &amp; Motion</li>
+              <li>
+                Campus map ©{' '}
+                <a href="https://www.openstreetmap.org/copyright" className="underline hover:text-[#E8685C]">
+                  OpenStreetMap contributors
+                </a>
+              </li>
             </ul>
           </div>
         </div>

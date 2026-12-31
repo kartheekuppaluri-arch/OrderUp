@@ -51,7 +51,7 @@ export function BrandMark({
       <div className="flex flex-col leading-none">
         <span
           className={cn(
-            'font-editorial tracking-tight font-normal',
+            'font-editorial tracking-tight font-semibold',
             textSizes[size],
             isLightText ? 'text-[#F5EEDC]' : 'text-[#292827]',
           )}

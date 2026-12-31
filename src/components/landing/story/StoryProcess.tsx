@@ -11,15 +11,15 @@ interface StoryProcessProps {
   onSelect: (index: number) => void;
 }
 
-function Numeral({ index, step, className }: { index: number; step: number; className?: string }) {
+/** A small tag, like the ones that number a kitchen's stations. Filled means it is the one cooking. */
+function StepTag({ index, step }: { index: number; step: number }) {
   return (
     <span
       className={cn(
-        'font-editorial leading-none tabular-nums transition-[color,transform] duration-300',
-        index === step && 'text-[#C83E32]',
-        index < step && 'text-[#292827]',
-        index > step && 'numeral-outline',
-        className,
+        'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border font-mono text-xs transition-colors duration-300',
+        index === step && 'border-[#C83E32] bg-[#C83E32] font-semibold text-[#FAF6EC]',
+        index < step && 'border-[#292827] bg-[#FAF6EC] text-[#292827]',
+        index > step && 'border-[#292827]/30 text-[#66625C]',
       )}
       aria-hidden="true"
     >
@@ -36,7 +36,7 @@ const Done = ({ show }: { show: boolean }) =>
     </>
   ) : null;
 
-/** Phones, and wherever the story is not pinned: five numerals standing on one filling line. */
+/** Phones, and wherever the story is not pinned: five tags standing on one filling line. */
 export function StoryProcessBar({ step, fills, onSelect }: StoryProcessProps) {
   return (
     <ol className="grid grid-cols-5" aria-label="Five stages of an order">
@@ -48,7 +48,7 @@ export function StoryProcessBar({ step, fills, onSelect }: StoryProcessProps) {
             aria-current={index === step ? 'step' : undefined}
             className="flex min-h-14 w-full cursor-pointer flex-col items-center justify-end gap-1 pb-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-2.5 sm:pb-1"
           >
-            <Numeral index={index} step={step} className="text-[1.75rem] sm:text-4xl" />
+            <StepTag index={index} step={step} />
             <span
               className={cn(
                 'inline-flex items-center gap-0.5 text-[11px] font-semibold sm:text-sm',
@@ -95,15 +95,15 @@ export function StoryProcessList({
           <li
             key={item.tab}
             className={cn(
-              'relative grid h-[var(--row)] grid-cols-[3.25rem_1fr] gap-x-4 transition-transform duration-[360ms] ease-[cubic-bezier(0.3,0.75,0.3,1)]',
+              'relative grid h-[var(--row)] grid-cols-[1.75rem_1fr] gap-x-5 transition-transform duration-[360ms] ease-[cubic-bezier(0.3,0.75,0.3,1)]',
               index > step && 'translate-y-[calc(var(--open)-var(--row))]',
             )}
           >
             {index < STEPS.length - 1 && (
               <span
                 className={cn(
-                  'absolute left-[1.625rem] w-[2px] -translate-x-1/2 bg-[#292827]/15',
-                  active ? 'top-[4.1rem] h-[calc(var(--open)-4.3rem)]' : 'top-[2.55rem] bottom-0.5',
+                  'absolute left-3.5 w-[2px] -translate-x-1/2 bg-[#292827]/15',
+                  active ? 'top-[2.6rem] h-[calc(var(--open)-2.35rem)]' : 'top-[2.6rem] -bottom-1',
                 )}
                 aria-hidden="true"
               >
@@ -113,14 +113,10 @@ export function StoryProcessList({
                 />
               </span>
             )}
-            <span className="flex justify-center pt-1.5" aria-hidden="true">
-              <Numeral
-                index={index}
-                step={step}
-                className={active ? 'text-[3.5rem]' : 'text-[2.1rem]'}
-              />
+            <span className="pt-2" aria-hidden="true">
+              <StepTag index={index} step={step} />
             </span>
-            <div className={active ? 'pt-2' : ''}>
+            <div className={active ? 'pt-2.5' : ''}>
               <button
                 type="button"
                 onClick={() => onSelect(index)}
@@ -128,8 +124,8 @@ export function StoryProcessList({
                 className={cn(
                   'inline-flex cursor-pointer items-center gap-2 text-left',
                   active
-                    ? 'font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B03227]'
-                    : 'min-h-[var(--row)] w-full text-base font-semibold hover:text-[#B03227]',
+                    ? 'text-sm font-semibold text-[#B03227]'
+                    : 'h-11 w-full text-base font-semibold hover:text-[#B03227]',
                   index < step && 'text-[#292827]',
                   index > step && 'text-[#66625C]',
                 )}
@@ -138,10 +134,10 @@ export function StoryProcessList({
                 <Done show={index < step} />
               </button>
               <div className={active ? 'pop-in' : 'sr-only'}>
-                <h3 className="mt-1 font-editorial whitespace-nowrap text-[1.4rem] leading-[1.12] text-[#292827] xl:text-[1.65rem]">
+                <h3 className="mt-1 font-editorial whitespace-nowrap text-[1.4rem] leading-[1.12] text-[#292827] xl:text-[1.7rem]">
                   {item.title}
                 </h3>
-                <p className="mt-2 min-h-[4.4rem] max-w-sm text-[15px] leading-[1.55] text-[#54514C]">{item.body}</p>
+                <p className="mt-2 min-h-[4.6rem] max-w-md text-base leading-[1.55] text-[#54514C]">{item.body}</p>
                 {active && children}
               </div>
             </div>

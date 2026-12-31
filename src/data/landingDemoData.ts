@@ -151,7 +151,7 @@ export const CREW_SAMPLE_ROSTER = [
     activeOrders: 2,
     capacity: 5,
     status: 'Ready',
-    currentTask: 'Registration portal & QR check-in',
+    currentTask: 'Registration page & poster QR code',
   },
   {
     name: 'Kabir Mehta',

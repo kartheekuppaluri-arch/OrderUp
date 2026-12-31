@@ -53,12 +53,41 @@ export type OrderSortOption =
   | 'created-desc'
   | 'updated-desc';
 
+export type ClosedDateKind = 'college-holiday' | 'exams' | 'other';
+
+/** Days the club itself cannot work, added by hand. A single day has the same start and end. */
+export interface ClosedDate {
+  id: string;
+  label: string;
+  kind: ClosedDateKind;
+  startDate: string;
+  endDate: string;
+}
+
 export interface Workspace {
   id: string;
   name: string;
   description: string;
+  /** ISO 3166 code used for public holidays. India when not set. */
+  holidayCountry?: string;
+  /** ISO 3166-2 code of a state in that country, like IN-TN. Unset means the whole country. */
+  holidayRegion?: string;
+  closedDates?: ClosedDate[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** A place picked from OpenStreetMap. Its coordinates live on the project, where weather reads them. */
+export interface ProjectVenue {
+  name: string;
+  address: string;
+  osmType?: 'node' | 'way' | 'relation';
+  osmId?: number;
+}
+
+export interface ProjectRegistration {
+  url: string;
+  instructions?: string;
 }
 
 export interface Project {
@@ -72,6 +101,8 @@ export interface Project {
   location?: string;
   latitude?: number;
   longitude?: number;
+  venue?: ProjectVenue;
+  registration?: ProjectRegistration;
   isOutdoorEvent: boolean;
   createdAt: string;
   updatedAt: string;

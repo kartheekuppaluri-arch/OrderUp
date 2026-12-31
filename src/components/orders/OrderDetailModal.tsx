@@ -3,6 +3,7 @@ import type { CrewMember, Order, OrderStatus, Project } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
+import { DateNote } from '@/components/shared/DateNote';
 import { useRetained } from '@/hooks/useRetained';
 import { formatShortDate, isOrderOverdue } from '@/utils/dateUtils';
 
@@ -111,6 +112,7 @@ export function OrderDetailModal({
             <p className={`mt-1 font-mono font-semibold ${overdue ? 'text-[#C83E32] underline decoration-wavy' : 'text-[#292827]'}`}>
               {formatShortDate(order.dueDate)}
             </p>
+            {order.status !== 'served' && <DateNote date={order.dueDate} />}
           </div>
         </div>
 

@@ -215,7 +215,11 @@ export async function fetchEventWeather(params: {
   const cacheKey = `${lat.toFixed(2)},${lon.toFixed(2)}:${params.eventDate}`;
   const cached = FORECAST_CACHE.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < FORECAST_TTL_MS) {
-    return { status: 'ok', forecast: cached.data };
+    // Two projects can share a spot under different names
+    return {
+      status: 'ok',
+      forecast: { ...cached.data, locationLabel: locationLabel || cached.data.locationLabel },
+    };
   }
 
   try {

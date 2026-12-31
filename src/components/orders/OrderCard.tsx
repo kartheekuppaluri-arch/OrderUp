@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ArrowUp,
   Calendar,
+  CalendarX2,
   Flame,
   GripVertical,
   Minus,
@@ -17,6 +18,8 @@ import { InkStamp } from '@/components/shared/InkStamp';
 import { forgetDropped, forgetServed, wasJustDropped, wasJustServed } from '@/store/orderMoments';
 import { getInitials } from '@/utils/calculations';
 import { formatShortDate, isOrderDueToday, isOrderOverdue } from '@/utils/dateUtils';
+import { getDateFlags } from '@/utils/schedule';
+import { useSchedule } from '@/hooks/useSchedule';
 import { cn } from '@/utils/cn';
 import { DURATION, EASE_PAPER, printDelay, settle, useCalmMotion } from '@/utils/motion';
 
@@ -90,6 +93,12 @@ export function OrderCard({
   const overdue = isOrderOverdue(order);
   const dueToday = isOrderDueToday(order);
   const isServed = order.status === 'served';
+  // Holidays and closed dates get a small mark; weekends would only be noise on the board
+  const schedule = useSchedule();
+  const dateFlag =
+    isServed || overdue
+      ? undefined
+      : getDateFlags(order.dueDate, schedule).find((flag) => flag.strong);
   const isBlocked = Boolean(order.isBlocked) && !isServed;
   const nextStep = NEXT_STEP[order.status];
   const isPrinted = arrival.printIndex >= 0;
@@ -246,16 +255,22 @@ export function OrderCard({
 
         <div className="relative inline-flex flex-col items-end shrink-0">
           <span
+            title={dateFlag ? `Falls on ${dateFlag.label}` : undefined}
             className={cn(
               'inline-flex items-center gap-1 font-mono text-xs lg:text-[11px] tabular-nums',
               overdue
                 ? 'text-[#B03227] font-bold'
-                : dueToday
+                : dueToday || dateFlag
                   ? 'text-[#875C0C] font-semibold'
                   : 'text-[#54514C]',
             )}
           >
-            <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+            {dateFlag ? (
+              <CalendarX2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+            ) : (
+              <Calendar className="h-3 w-3 shrink-0" aria-hidden="true" />
+            )}
+            {dateFlag && <span className="sr-only">Falls on {dateFlag.label}: </span>}
             {dueToday ? 'Today' : formatShortDate(order.dueDate)}
           </span>
 

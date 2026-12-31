@@ -12,6 +12,53 @@ const isoDateSchema = z.string().refine(isValidIsoDate, {
   message: 'Please enter a valid date (YYYY-MM-DD).',
 });
 
+export const closedDateSchema = z
+  .object({
+    id: z.string().min(1),
+    label: z
+      .string()
+      .trim()
+      .min(2, 'Give these dates a name (at least 2 characters).')
+      .max(60, 'The name cannot exceed 60 characters.'),
+    kind: z.enum(['college-holiday', 'exams', 'other']),
+    startDate: isoDateSchema,
+    endDate: isoDateSchema,
+  })
+  .refine((entry) => entry.endDate >= entry.startDate, {
+    message: 'The last day cannot be before the first day.',
+    path: ['endDate'],
+  });
+
+export const venueSchema = z.object({
+  name: z.string().min(1),
+  address: z.string().min(1),
+  osmType: z.enum(['node', 'way', 'relation']).optional(),
+  osmId: z.number().int().positive().optional(),
+});
+
+/** Accepts "forms.gle/abc" as well as full links, and never anything but a web address. */
+export function normaliseWebLink(value: string): string | null {
+  const text = value.trim();
+  if (!text || /\s/.test(text)) return null;
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) && !/^[^/:]+\.[^/:]+:\d/.test(text);
+  if (hasScheme && !/^https?:\/\//i.test(text)) return null;
+  try {
+    const url = new URL(hasScheme ? text : `https://${text}`);
+    // Without https:// it must end like a real site, so "v1.2" stays plain text
+    const looksLikeSite = hasScheme || /\.[a-z]{2,}$/i.test(url.hostname);
+    return url.hostname.includes('.') && looksLikeSite && !url.username ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export const registrationSchema = z.object({
+  url: z.string().refine((url) => normaliseWebLink(url) !== null, {
+    message: 'Enter a web link, such as https://forms.gle/your-form.',
+  }),
+  instructions: z.string().trim().max(200, 'Instructions cannot exceed 200 characters.').optional(),
+});
+
 export const workspaceFormSchema = z.object({
   name: z
     .string()
@@ -104,6 +151,9 @@ export const persistedWorkspaceSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   description: z.string(),
+  holidayCountry: z.string().regex(/^[A-Z]{2}$/).optional(),
+  holidayRegion: z.string().regex(/^[A-Z]{2}-[A-Z0-9]{1,3}$/).optional(),
+  closedDates: z.array(closedDateSchema).optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -119,6 +169,8 @@ export const persistedProjectSchema = z.object({
   location: z.string().optional(),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
+  venue: venueSchema.optional(),
+  registration: registrationSchema.optional(),
   isOutdoorEvent: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string(),

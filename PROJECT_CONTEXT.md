@@ -33,8 +33,8 @@
   - **Charcoal (`#292827`):** Main typography, strong borders, ticket drop shadows (`3px 3px 0px #292827`), and high-contrast dark sections (`KitchenRushSection`, `LandingFooter`).
   - Supporting status accents: Herb (`#2F6F4E`) for served/balanced states and Mustard (`#C48A1E`) for high-priority/busy/attention states.
 - **Typography:**
-  - **Display (`--font-display`):** `DM Serif Display` (Georgia fallback) with `-0.025em` tracking for editorial headlines.
-  - **Interface (`--font-sans`):** `Inter` for UI controls, body copy (`1.6` line height on longer prose), and navigation.
+  - **Display (`--font-display`):** `Fraunces` (Georgia fallback), weight 540, `-0.02em` tracking (tighter on the largest landing headlines), real italic for emphasis.
+  - **Interface (`--font-sans`):** `Instrument Sans` for UI controls, body copy (`1.6` line height on longer prose), and navigation.
   - **Monospace (`--font-mono`):** `JetBrains Mono` with `tabular-nums` for ticket identifiers (`ORD-101`), counts, deadlines, and uppercase labels.
 
 ---
@@ -206,7 +206,52 @@ Landing page only. No dependency, route, storage, business logic or order workfl
 
 - **Order story (`components/landing/story/`):** `OrderStorySection.tsx` picks one of two layouts. `StoryScene.tsx` (at least 1024x640, motion allowed) is the page's only pinned scene: CSS `position: sticky` in a 370vh track, one ticket from chat to stamp. `StoryStack.tsx` (everything else, including reduced motion) is five beats in normal flow under a sticky step bar. This replaces the click-through "Next" version described in section 10.
 - **Timeline:** `storyData.ts` holds the step, rest and stamp positions as scroll progress. All state is derived from progress, so the scene runs backwards too. React state changes only when the step changes.
-- **Five-step process (`StoryProcess.tsx`):** Serif numerals on a line filled by scroll. Upcoming is outlined, active is tomato, completed has a check. Steps are buttons that scroll to that step.
+- **Five-step process (`StoryProcess.tsx`):** Small numbered tags on a line filled by scroll. Upcoming is outlined in grey, active is tomato, completed is charcoal (see section 13). Steps are buttons that scroll to that step.
 - **`useSceneProgress.ts`:** Section progress plus `reach`, how far things may travel: 1 on large screens, 0.35 on compact, 0 for reduced motion.
 - **One motion idea per section:** chaos slips gather (01), the ticket travels (02), the Kitchen board stays still (03), the crew falls into line (04), the dark room widens and its headline lights up (05), the stamp lands (CTA). The rail between hero and 01 moves only with scrolling; its endless loop was removed.
 - **Verification:** `npm test`: **10 test files, 115/115 tests passed**. `npm run build` passed. Checked in headless Edge: desktop pinning, release, reverse scrolling, step buttons and keyboard; emulated phones at 320, 360, 375, 390 and 430px; reduced motion; and with `IntersectionObserver` disabled. Not checked on a physical phone or in other browsers.
+
+---
+
+## 12. Event Intelligence & External Integrations (31 December 2026)
+
+**Guiding idea:** one *Event details* sheet per project (`EventDetailsModal`: Schedule, Venue, Registration), opened from the project card or Kitchen Intelligence. No new routes or navigation items. Setup, endpoints and limits are in README under "Event Integrations".
+
+**Data model (all optional, `STORAGE_VERSION` stays 1):**
+- `Workspace.holidayCountry`, `Workspace.closedDates[]`; `Project.venue`, `Project.registration`.
+- Venue coordinates live in the existing `Project.latitude/longitude`, so weather needs no second location model. While a venue is pinned, editing the `location` text keeps the pin (it is just a room note); without one, the old rule still clears the coordinates.
+- Recovery checks closed dates one by one, so one damaged entry does not lose the rest.
+
+**Data flow:**
+- Holidays: `AppShell` → `useHolidayLoader` → `useHolidayStore` (keyed by place and year) → `holidayService` (TurnShift, 1-day cache). Everything else reads `useSchedule()` and the pure functions in `utils/schedule.ts`.
+- Venue: `VenueTab` → `searchVenues` (queue, 1.1 s gap, 30-day cache) → `updateProject` → `WeatherPanel`.
+- QR: `QrCodeModal` → `generateQrCode` (draw, then scan the picture) → PNG, SVG or print.
+- Calendar: `buildCalendarItems` feeds the Google link, the `.ics` file and `sendToGoogleCalendar` alike.
+
+**Decisions to keep:**
+- Holidays and closed dates only warn. They never move a deadline and never change the readiness formula.
+- The board marks only nationwide holidays and closed dates. Weekends and regional holidays appear in detail views.
+- Holidays come from TurnShift only. Do not hardcode a holiday list in the app; the landing page's January 2027 sample is the one fixed copy and is labelled as a sample.
+- Nominatim: no search-as-you-type on the public server.
+- Google: public client ID only; token in a module variable in `googleCalendarService.ts`, never in a store, LocalStorage or an export. Call it "sending", not "syncing": it is one way.
+- QR codes are static. Do not describe them as dynamic, tracked or usable for attendance.
+- `.print-sheet` (was `.z-report-printable`) is the shared print rule for the Z-Report and the QR poster.
+
+**Verified:** 160/160 tests (45 new), TypeScript and build pass. In Edge against the live services: Overview, Kitchen, Intelligence, Settings and Event details at 1280, 375 and 320 px; Event details at 360, 390, 430 and 768 px; services blocked and recovered; QR codes in three styles, SVG and the print layout read by a separate decoder (jsQR). Google's real sign-in script loads; connecting and sending were tested only with a stand-in account.
+
+**Not verified:** a real Google account, physical phones, a paper print, other browsers.
+
+**Next:** run Google with a real client ID; a server for lasting connection and two-way sync; event start times (projects only store dates).
+
+---
+
+## 13. Feature Visibility, TurnShift & Landing Refinement (31 December 2026)
+
+- **Holiday source replaced.** The first holiday service had no data for India, so TurnShift took its place. New optional field `Workspace.holidayRegion` (`IN-TN`); no storage migration. The old cache key is removed after the first good reply.
+- **Where the event tools are:** `EventDesk` ("Next up") on Overview, Date/Venue/Sign-up buttons on each project card, "Event details" in the Kitchen when a project is selected, a prompt after creating a project, and "Event planning" in Settings. No new routes or navigation items. `/app` accepts router state `{ eventTab }` to open a tab.
+- **Landing grid:** `.page-x` in `index.css` is the shared column (up to 104rem); `.bleed-right` and `--edge` let a piece run off the page on purpose. Do not go back to one narrow centred column.
+- **Section numbers:** `SectionMark` (small mono number, rule, plain label). Large numerals are only for real figures such as the readiness score.
+- **Section 05, `FrontOfHouseSection`:** fixed sample data in `landingEventData.ts` run through the real `getDateFlags`/`getRunUp`; no network calls. `public/landing/venue-map.svg` is drawn from OpenStreetMap data (ODbL), so its credit must stay. `sample-qr.svg` holds a plain note.
+- **Motion:** crew is a roster that slides into line (04); posters and pins are put up (05); hero papers sway on the rail. Kitchen Rush is now 06.
+- **Verified:** 167/167 tests, TypeScript, build. Headless Edge: landing at 320, 360, 375, 390, 430, 768, 1024, 1280, 1536, 1920 and 2560 px, reduced motion at 390 and 1280; app at 375 and 1280; live TurnShift, venue, weather and QR; services blocked. Google sending again only with a stand-in account.
+- **Not verified:** a real Google account, physical phones, a paper print, other browsers.

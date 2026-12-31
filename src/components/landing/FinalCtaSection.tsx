@@ -6,30 +6,23 @@ import { RegistrationMarks } from './RegistrationMarks';
 
 export function FinalCtaSection() {
   return (
-    <section className="relative overflow-hidden py-20 sm:py-28 bg-[#EAE0C8]/75 border-b border-[#292827]/15">
+    <section className="relative overflow-hidden border-b border-[#292827]/15 bg-[#EAE0C8]/75 py-20 sm:py-28 lg:py-36">
       <RegistrationMarks />
-      <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
-        {/* The page signs off with the same stamp a finished order gets */}
-        <InkStamp size="lg" rotate={-5} land whenVisible>
-          Order up!
-        </InkStamp>
-
-        <h2 className="mt-6 font-editorial text-4xl sm:text-5xl lg:text-6xl text-[#292827] leading-[1.05]">
+      <div className="page-x relative grid items-end gap-x-12 gap-y-6 lg:grid-cols-12">
+        <h2 className="font-editorial text-[clamp(2.7rem,12vw,4rem)] leading-[0.98] tracking-[-0.035em] text-[#292827] lg:col-span-8 lg:text-[clamp(4.5rem,6.6vw,8rem)]">
           Ready to run a tighter kitchen?
         </h2>
-
-        <p className="mt-4 text-base sm:text-lg text-[#54514C] max-w-xl mx-auto">
-          Step inside a working kitchen built for student clubs, technical societies, and college
-          event teams.
-        </p>
-
-        <div className="mt-8 flex justify-center">
-          <Link to="/app">
-            <Button
-              variant="primary"
-              size="lg"
-              rightIcon={<ArrowRight className="h-4 w-4" />}
-            >
+        <div className="lg:col-span-4 lg:pb-3">
+          {/* The page signs off with the same stamp a finished order gets */}
+          <InkStamp size="lg" rotate={-5} land whenVisible className="max-lg:hidden">
+            Order up!
+          </InkStamp>
+          <p className="max-w-md text-lg leading-relaxed text-[#54514C] lg:mt-8">
+            Step inside a working kitchen for student clubs, technical societies and college event
+            teams. No login needed.
+          </p>
+          <Link to="/app" className="mt-7 inline-block max-sm:w-full max-sm:[&>button]:w-full">
+            <Button variant="primary" size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
               Enter ORDER UP
             </Button>
           </Link>

@@ -17,14 +17,17 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WeatherFetchResult | null>(null);
   const [retryToken, setRetryToken] = useState(0);
+  // A pinned venue is worth a forecast indoors too: people still have to get there
+  const showsForecast = project.isOutdoorEvent || Boolean(project.venue);
+  const place = project.venue?.name ?? project.location;
 
   const loadWeather = useCallback(
     async (signal: AbortSignal) => {
-      if (!project.isOutdoorEvent) return;
+      if (!showsForecast) return;
       setLoading(true);
       try {
         const res = await fetchEventWeather({
-          location: project.location,
+          location: place,
           latitude: project.latitude,
           longitude: project.longitude,
           eventDate: project.deadline,
@@ -57,8 +60,8 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
     },
     [
       project.id,
-      project.isOutdoorEvent,
-      project.location,
+      showsForecast,
+      place,
       project.latitude,
       project.longitude,
       project.deadline,
@@ -67,16 +70,16 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
   );
 
   useEffect(() => {
-    if (!project.isOutdoorEvent) {
+    if (!showsForecast) {
       setResult(null);
       return;
     }
     const controller = new AbortController();
     void loadWeather(controller.signal);
     return () => controller.abort();
-  }, [project.isOutdoorEvent, loadWeather, retryToken]);
+  }, [showsForecast, loadWeather, retryToken]);
 
-  if (!project.isOutdoorEvent) {
+  if (!showsForecast) {
     return (
       <Card variant="surface" className="p-5">
         <div className="flex items-center justify-between gap-2">
@@ -89,8 +92,8 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
           </Badge>
         </div>
         <p className="mt-2 text-xs text-[#54514C]">
-          This project is marked as an indoor event. Enable &ldquo;Outdoor event&rdquo; on the
-          project to track Open-Meteo event-day forecasts.
+          This project is marked as an indoor event. Set a venue in Event details, or enable
+          &ldquo;Outdoor event&rdquo; on the project, to track Open-Meteo event-day forecasts.
         </p>
       </Card>
     );
@@ -124,7 +127,7 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
       {!loading && result?.status === 'empty_location' && (
         <div className="mt-4 text-xs text-[#54514C] space-y-1">
           <p className="font-semibold text-[#292827]">No location set for this outdoor project.</p>
-          <p>Edit the project location (e.g. a city name like &ldquo;Vellore&rdquo;) to fetch its forecast.</p>
+          <p>Set the venue in the project&apos;s Event details to fetch its forecast.</p>
         </div>
       )}
 
@@ -208,7 +211,11 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
             </div>
           </div>
 
-          <p className="text-xs text-[#54514C]">{result.forecast.advisoryNote}</p>
+          <p className="text-xs text-[#54514C]">
+            {project.isOutdoorEvent
+              ? result.forecast.advisoryNote
+              : 'The event is indoors, so this mostly matters for travel, queues and deliveries.'}
+          </p>
         </div>
       )}
     </Card>

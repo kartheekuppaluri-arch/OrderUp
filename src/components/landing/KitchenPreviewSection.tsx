@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { BellRing, RotateCcw } from 'lucide-react';
-import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { CountUp } from '@/components/shared/CountUp';
 import { ProgressBar } from '@/components/shared/ProgressBar';
@@ -10,6 +9,7 @@ import { INITIAL_PREVIEW_ORDERS, RUSH_BLOCKED, RUSH_ORDERS } from '@/data/landin
 import type { DemoOrder, DemoOrderStatus } from '@/types';
 import { cn } from '@/utils/cn';
 import { DURATION, EASE_PAPER, printDelay, useCalmMotion } from '@/utils/motion';
+import { SectionMark } from './SectionMark';
 import { TryItLink } from './TryItLink';
 
 const COLUMNS: Array<{ status: DemoOrderStatus; title: string; accent: string }> = [
@@ -112,24 +112,26 @@ export function KitchenPreviewSection() {
   };
 
   return (
-    <section id="kitchen-preview" className="py-16 sm:py-24 border-b border-[#292827]/15">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <Badge variant="tomato" mono className="mb-4">
-            03 / The Kitchen
-          </Badge>
-          <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#292827] leading-[1.06]">
+    <section id="kitchen-preview" className="py-16 sm:py-24 lg:py-32 border-b border-[#292827]/15">
+      <div className="page-x">
+        <div className="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+          <SectionMark number="03">The kitchen</SectionMark>
+          <h2 className="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-balance lg:text-[clamp(3rem,4.2vw,4.75rem)] text-[#292827]">
             Bring every order into one kitchen.
           </h2>
-          <p className="mt-4 text-base text-[#54514C] leading-[1.6]">
+          </div>
+          <div className="lg:col-span-4 lg:col-start-9">
+          <p className="text-base text-[#54514C] leading-[1.6] lg:text-lg">
             Every task is an order with a clear owner, priority, and deadline. Filter by club
             project, move tickets across the line, or simulate a rush and see if you can keep up.
           </p>
           <TryItLink to="/app/kitchen">Open the real Kitchen</TryItLink>
+          </div>
         </div>
 
         {/* Interactive product preview container */}
-        <div className="mt-10 rounded-[6px] border-2 border-[#292827] bg-[#FAF6EC] shadow-[6px_6px_0px_#292827] overflow-hidden">
+        <div className="mt-10 rounded-[6px] border-2 lg:mt-14 border-[#292827] bg-[#FAF6EC] shadow-[6px_6px_0px_#292827] overflow-hidden">
           {/* Preview toolbar */}
           <div className="border-b border-[#292827]/15 bg-[#EAE0C8]/65 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div

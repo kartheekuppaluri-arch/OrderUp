@@ -84,7 +84,7 @@ export function ZReportModal({ open, onClose, project }: ZReportModalProps) {
           transitionEnd: { clipPath: 'none' },
         }}
         transition={{ duration: DURATION.receipt, ease: EASE_PAPER, delay: 0.12 }}
-        className="z-report-printable thermal space-y-4 px-4 pt-6 pb-7 sm:px-7"
+        className="print-sheet thermal space-y-4 px-4 pt-6 pb-7 sm:px-7"
       >
         {/* Receipt header */}
         <div className="flex flex-col items-center gap-2 text-center">

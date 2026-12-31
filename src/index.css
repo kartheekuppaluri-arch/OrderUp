@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "DM Serif Display", Georgia, Cambria, "Times New Roman", serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --color-cream: #F5EEDC;
@@ -72,7 +72,14 @@
 
   h1, h2, .font-editorial {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    font-optical-sizing: auto;
+    font-weight: 540;
+    letter-spacing: -0.02em;
+  }
+
+  /* The heading face is drawn at one weight; labels set in the interface face keep their own */
+  h1, h2 {
+    text-wrap: balance;
   }
 
   :focus-visible {
@@ -124,6 +131,21 @@
   --ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 5.1'/%3E%3C/filter%3E%3Crect width='160' height='90' filter='url(%23i)'/%3E%3C/svg%3E");
 }
 
+/* ------------------------------------------------------------------ Landing page grid
+   Wide enough to use a desktop, with a margin that grows with the window. `--edge` is the distance
+   from the column to the window, so a piece can deliberately run off the page. */
+.page-x {
+  --gutter: clamp(1rem, 4.4vw, 4rem);
+  --column: clamp(85rem, 82vw, 104rem);
+  --edge: max(var(--gutter), (100vw - var(--column)) / 2);
+  width: min(100% - 2 * var(--gutter), var(--column));
+  margin-inline: auto;
+}
+
+.bleed-right {
+  margin-right: calc(var(--edge) * -1);
+}
+
 .paper-canvas {
   background-color: var(--bg-canvas);
   background-image: var(--grain);
@@ -172,12 +194,6 @@
       repeat-x,
     conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
       var(--tooth) 51% repeat-x;
-}
-
-/* A stage still to come: the numeral is only an outline */
-.numeral-outline {
-  color: transparent;
-  -webkit-text-stroke: 1.1px #66625c;
 }
 
 /* Newsprint dots for landing corners */
@@ -307,14 +323,14 @@
     color: #000000 !important;
   }
 
-  /* While a Z-Report is open, print only the report... */
-  body:has(.z-report-printable)
-    *:not(:has(.z-report-printable), .z-report-printable, .z-report-printable *) {
+  /* While a printable sheet is open (Z-Report or QR poster), print only the sheet... */
+  body:has(.print-sheet)
+    *:not(:has(.print-sheet), .print-sheet, .print-sheet *) {
     display: none !important;
   }
 
   /* ...and turn the dialog around it into plain page flow, so it can span several pages */
-  :has(.z-report-printable) {
+  :has(.print-sheet) {
     display: block !important;
     position: static !important;
     width: auto !important;
@@ -335,7 +351,7 @@
   }
 
   /* The paper is real now: no texture, torn edge or half-finished animation */
-  .z-report-printable {
+  .print-sheet {
     padding: 0 !important;
     background: #ffffff !important;
     -webkit-mask: none !important;
@@ -348,12 +364,12 @@
     -webkit-print-color-adjust: exact;
   }
 
-  .z-report-printable li,
-  .z-report-printable .grid > * {
+  .print-sheet li,
+  .print-sheet .grid > * {
     break-inside: avoid;
   }
 
-  .z-report-printable .truncate {
+  .print-sheet .truncate {
     overflow: visible;
     white-space: normal;
   }

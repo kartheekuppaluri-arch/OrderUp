@@ -46,7 +46,7 @@ export default function App() {
               background: '#292827',
               color: '#F5EEDC',
               border: '1px solid #C83E32',
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: 'var(--font-sans)',
             },
           }}
         />

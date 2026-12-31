@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Download, RotateCcw, Save, Settings, Upload } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/shared/Card';
 import { Button } from '@/components/shared/Button';
+import { CalendarCard } from '@/components/settings/CalendarCard';
+import { ClosedDatesCard } from '@/components/settings/ClosedDatesCard';
+import { QrCodeCard } from '@/components/settings/QrCodeCard';
 import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { downloadTextFile } from '@/utils/download';
@@ -98,7 +102,7 @@ export function SettingsPage() {
       <PageHeader
         eyebrow="Configuration"
         title="Settings"
-        description="Manage your club kitchen identity, export/import backups, and local workspace data."
+        description="Your club's identity, holidays, calendar, QR codes and backups."
       />
 
       <div className="grid gap-6 max-w-3xl">
@@ -157,6 +161,20 @@ export function SettingsPage() {
             </div>
           </form>
         </Card>
+
+        <div className="mt-4">
+          <h2 className="font-editorial text-2xl text-[#292827]">Event planning</h2>
+          <p className="mt-1 text-sm leading-relaxed text-[#54514C]">
+            These apply to every project. An event&apos;s own date, venue and sign-ups are on its card in{' '}
+            <Link to="/app" className="font-semibold text-[#B03227] underline">
+              Overview
+            </Link>
+            .
+          </p>
+        </div>
+        <ClosedDatesCard />
+        <CalendarCard />
+        <QrCodeCard />
 
         <Card variant="editorial" className="p-4 sm:p-6">
           <h2 className="font-editorial text-xl text-[#292827]">Export &amp; Import Workspace</h2>
@@ -249,7 +267,7 @@ export function SettingsPage() {
           toast.success('Restored the original VIT Tech Collective demo workspace.');
         }}
         title="Restore Demo Workspace?"
-        description="This will replace your current projects, orders, crew members, and activity history with the original demo dataset."
+        description="This will replace your current projects, orders, crew members, closed dates, and activity history with the original demo dataset."
         confirmLabel="Restore Demo Data"
       />
     </div>

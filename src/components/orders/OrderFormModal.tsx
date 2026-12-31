@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import type { Order, OrderPriority } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
+import { DateNote } from '@/components/shared/DateNote';
 import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { recommendChefsForOrder } from '@/utils/smartAssignment';
@@ -257,6 +258,7 @@ export function OrderFormModal({
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32]"
             />
             {errors.dueDate && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.dueDate}</p>}
+            <DateNote date={dueDate || null} />
           </div>
         </div>
 

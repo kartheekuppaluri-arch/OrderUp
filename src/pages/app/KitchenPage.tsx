@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChefHat, FileText, Plus } from 'lucide-react';
+import { CalendarDays, ChefHat, FileText, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Order, OrderFiltersState, OrderStatus } from '@/types';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -12,6 +12,7 @@ import { BlockOrderModal } from '@/components/kitchen/BlockOrderModal';
 import { OrderFilters } from '@/components/orders/OrderFilters';
 import { OrderFormModal } from '@/components/orders/OrderFormModal';
 import { OrderDetailModal } from '@/components/orders/OrderDetailModal';
+import { EventDetailsModal } from '@/components/events/EventDetailsModal';
 import { ZReportModal } from '@/components/reports/ZReportModal';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { filterAndSortOrders } from '@/utils/calculations';
@@ -42,6 +43,7 @@ export function KitchenPage() {
   const [blockingOrder, setBlockingOrder] = useState<Order | null>(null);
   const [deletingOrder, setDeletingOrder] = useState<Order | null>(null);
   const [zReportOpen, setZReportOpen] = useState(false);
+  const [eventOpen, setEventOpen] = useState(false);
 
   const filters: OrderFiltersState = useMemo(
     () => ({
@@ -113,6 +115,16 @@ export function KitchenPage() {
         description="Every order, every deadline, every chef. Drag tickets across the line or update statuses directly."
         actions={
           <>
+            {selectedProject && (
+              <Button
+                variant="outline"
+                size="md"
+                leftIcon={<CalendarDays className="h-4 w-4" />}
+                onClick={() => setEventOpen(true)}
+              >
+                Event details
+              </Button>
+            )}
             <Button
               variant="outline"
               size="md"
@@ -241,6 +253,11 @@ export function KitchenPage() {
       />
 
       <BlockOrderModal order={blockingOrder} onClose={() => setBlockingOrder(null)} />
+
+      <EventDetailsModal
+        projectId={eventOpen && selectedProject ? selectedProject.id : null}
+        onClose={() => setEventOpen(false)}
+      />
 
       <ZReportModal
         open={zReportOpen}

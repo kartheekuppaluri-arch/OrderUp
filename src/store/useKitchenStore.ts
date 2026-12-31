@@ -4,13 +4,16 @@ import type {
   ActivityEntityType,
   ActivityEntry,
   BlockedReason,
+  ClosedDate,
   CrewMember,
   Order,
   OrderPriority,
   OrderStatus,
   Project,
+  ProjectRegistration,
   ProjectStatus,
   ProjectTemplate,
+  ProjectVenue,
   TemplateOrderDef,
   Workspace,
 } from '@/types';
@@ -133,6 +136,8 @@ export interface CreateProjectInput {
   location?: string;
   latitude?: number;
   longitude?: number;
+  venue?: ProjectVenue;
+  registration?: ProjectRegistration;
   isOutdoorEvent: boolean;
 }
 
@@ -192,6 +197,11 @@ interface KitchenState {
 
   // Workspace
   updateWorkspace: (updates: { name: string; description: string }) => void;
+  /** A state belongs to its country, so choosing a country alone clears it. */
+  setHolidayPlace: (countryCode: string, regionCode?: string) => void;
+  /** Adds the dates, or replaces the entry that has the same id. */
+  saveClosedDates: (entries: ClosedDate[]) => void;
+  removeClosedDate: (id: string) => void;
   setSelectedProjectId: (projectId: string) => void;
   resetDemoData: () => void;
   importKitchenData: (data: PersistedKitchenData) => void;
@@ -299,6 +309,53 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     persistFromState(get());
   },
 
+  setHolidayPlace: (countryCode, regionCode) => {
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        holidayCountry: countryCode,
+        holidayRegion: regionCode,
+        updatedAt: new Date().toISOString(),
+      },
+    }));
+    persistFromState(get());
+  },
+
+  saveClosedDates: (entries) => {
+    if (entries.length === 0) return;
+    set((state) => {
+      const replaced = new Set(entries.map((entry) => entry.id));
+      const closedDates = [
+        ...(state.workspace.closedDates ?? []).filter((entry) => !replaced.has(entry.id)),
+        ...entries.map((entry) => ({ ...entry, label: entry.label.trim() })),
+      ].sort((a, b) => a.startDate.localeCompare(b.startDate));
+      return {
+        workspace: { ...state.workspace, closedDates, updatedAt: new Date().toISOString() },
+        activity: [
+          createActivity(
+            'workspace_updated',
+            'workspace',
+            state.workspace.id,
+            `Marked ${entries.map((entry) => entry.label.trim()).join(', ')} as closed.`,
+          ),
+          ...state.activity,
+        ].slice(0, 60),
+      };
+    });
+    persistFromState(get());
+  },
+
+  removeClosedDate: (id) => {
+    set((state) => ({
+      workspace: {
+        ...state.workspace,
+        closedDates: (state.workspace.closedDates ?? []).filter((entry) => entry.id !== id),
+        updatedAt: new Date().toISOString(),
+      },
+    }));
+    persistFromState(get());
+  },
+
   setSelectedProjectId: (projectId) => {
     set({ selectedProjectId: projectId });
     persistFromState(get());
@@ -385,7 +442,10 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       const existing = state.projects.find((p) => p.id === projectId);
       if (!existing) return state;
 
+      // A place pinned on the map keeps its own coordinates; the location text is then just a note
+      const keepsPin = Boolean(existing.venue) && !('venue' in updates);
       const locationChanged =
+        !keepsPin &&
         updates.location !== undefined &&
         updates.location.trim().toLowerCase() !== (existing.location ?? '').toLowerCase();
 
@@ -408,7 +468,11 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
           'project_updated',
           'project',
           projectId,
-          `Updated project ${updated.name}.`,
+          updates.venue
+            ? `Set the venue for ${updated.name}: ${updates.venue.name}.`
+            : updates.registration
+              ? `Updated registration for ${updated.name}.`
+              : `Updated project ${updated.name}.`,
         ),
         ...state.activity,
       ].slice(0, 60);

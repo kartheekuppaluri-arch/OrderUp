@@ -12,6 +12,17 @@ export function createDemoKitchenData(referenceDate: Date = new Date()): Persist
     name: 'VIT Tech Collective',
     description:
       'Student technical society coordinating flagship hackathons, hands-on workshops, and semester recruitment drives.',
+    holidayCountry: 'IN',
+    holidayRegion: 'IN-TN',
+    closedDates: [
+      {
+        id: 'closed-demo-exams',
+        label: 'Mid-semester exams',
+        kind: 'exams',
+        startDate: addDaysToIsoDate(9, referenceDate),
+        endDate: addDaysToIsoDate(12, referenceDate),
+      },
+    ],
     createdAt: nowIso,
     updatedAt: nowIso,
   };

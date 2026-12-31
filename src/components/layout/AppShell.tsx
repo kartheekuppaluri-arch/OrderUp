@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { useHolidayLoader } from '@/hooks/useSchedule';
 import { paper } from '@/utils/motion';
 import { Sidebar } from './Sidebar';
 import { BottomNavigation } from './BottomNavigation';
@@ -8,6 +9,7 @@ import { RecoveryNotice } from './RecoveryNotice';
 
 export function AppShell() {
   const { pathname } = useLocation();
+  useHolidayLoader();
   // Pages slide in when moving between stations, not on the first load
   const hasNavigated = useRef(false);
   useEffect(() => {

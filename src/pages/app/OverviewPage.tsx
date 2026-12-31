@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
@@ -20,6 +20,8 @@ import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ProgressBar } from '@/components/shared/ProgressBar';
+import { EventDesk } from '@/components/events/EventDesk';
+import { EventDetailsModal, type EventTab } from '@/components/events/EventDetailsModal';
 import { ProjectCard } from '@/components/projects/ProjectCard';
 import { ProjectFormModal } from '@/components/projects/ProjectFormModal';
 import { SpecialsModal } from '@/components/projects/SpecialsModal';
@@ -34,6 +36,7 @@ import {
   formatRelativeTimestamp,
   formatShortDate,
   getDeadlineBucket,
+  getTodayIsoDate,
 } from '@/utils/dateUtils';
 
 export function OverviewPage() {
@@ -49,6 +52,24 @@ export function OverviewPage() {
   const [projectModalOpen, setProjectModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [deletingSummary, setDeletingSummary] = useState<ProjectSummary | null>(null);
+  const nextEvent = useMemo(
+    () =>
+      projects
+        .filter(
+          (p) => (p.status === 'active' || p.status === 'planning') && p.deadline >= getTodayIsoDate(),
+        )
+        .sort((a, b) => a.deadline.localeCompare(b.deadline))[0],
+    [projects],
+  );
+  // The landing page can link straight to one part of the next event
+  const { state: linkState } = useLocation() as { state: { eventTab?: EventTab } | null };
+  const [details, setDetails] = useState<{ projectId: string; tab: EventTab } | null>(
+    linkState?.eventTab && nextEvent ? { projectId: nextEvent.id, tab: linkState.eventTab } : null,
+  );
+  const closeDetails = () => {
+    setDetails(null);
+    if (linkState?.eventTab) navigate('/app', { replace: true, state: null });
+  };
   const [specialsOpen, setSpecialsOpen] = useState(false);
   const [zReportProjectId, setZReportProjectId] = useState<string | null | undefined>(undefined);
 
@@ -193,6 +214,13 @@ export function OverviewPage() {
         </Card>
       </section>
 
+      {nextEvent && (
+        <EventDesk
+          project={nextEvent}
+          onOpen={(tab) => setDetails({ projectId: nextEvent.id, tab })}
+        />
+      )}
+
       {/* Kitchen status distribution bar */}
       <Card variant="surface" className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -281,6 +309,7 @@ export function OverviewPage() {
                 key={summary.project.id}
                 summary={summary}
                 onOpenInKitchen={handleOpenProjectInKitchen}
+                onOpenDetails={(projectId, tab) => setDetails({ projectId, tab })}
                 onEdit={(s) => {
                   setEditingProject(s.project);
                   setProjectModalOpen(true);
@@ -445,6 +474,13 @@ export function OverviewPage() {
         open={projectModalOpen}
         onClose={() => setProjectModalOpen(false)}
         project={editingProject}
+        onSetUpEvent={(projectId) => setDetails({ projectId, tab: 'venue' })}
+      />
+
+      <EventDetailsModal
+        projectId={details?.projectId ?? null}
+        initialTab={details?.tab}
+        onClose={closeDetails}
       />
 
       <SpecialsModal open={specialsOpen} onClose={() => setSpecialsOpen(false)} />

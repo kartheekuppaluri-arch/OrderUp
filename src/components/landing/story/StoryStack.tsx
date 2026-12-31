@@ -148,11 +148,11 @@ export function StoryStack({ story, header, picker, renderLink }: StoryStackProp
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8" data-story="stacked">
+    <div className="page-x py-16 sm:py-24" data-story="stacked">
       {header}
       <div className="mt-5">{picker}</div>
       <div
-        className="sticky top-[calc(4rem+2px+env(safe-area-inset-top))] z-20 -mx-4 mt-6 bg-[#F5EEDC] px-2 pt-1.5 sm:mx-0 sm:px-0"
+        className="sticky top-[calc(4rem+2px+env(safe-area-inset-top))] z-20 -mx-4 mt-6 bg-[#F5EEDC] px-4 pt-1.5 sm:mx-0 sm:px-0"
       >
         <StoryProcessBar
           step={step}

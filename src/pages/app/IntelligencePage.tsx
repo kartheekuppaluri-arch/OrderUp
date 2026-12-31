@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
+  CalendarDays,
   CheckCircle2,
   Flame,
   Info,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, type BadgeVariant } from '@/components/shared/Badge';
+import { Button } from '@/components/shared/Button';
 import { Card } from '@/components/shared/Card';
+import { EventDetailsModal } from '@/components/events/EventDetailsModal';
 import { CountUp } from '@/components/shared/CountUp';
 import { ProgressBar } from '@/components/shared/ProgressBar';
 import { WeatherPanel } from '@/components/intelligence/WeatherPanel';
@@ -17,6 +20,8 @@ import { AnalyticsSection } from '@/components/intelligence/AnalyticsSection';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { computeWorkspaceAnalytics } from '@/utils/analytics';
 import { calculateProjectReadiness, type ReadinessStatus } from '@/utils/intelligence';
+import { useSchedule } from '@/hooks/useSchedule';
+import { buildScheduleInsights } from '@/utils/schedule';
 import { formatShortDate } from '@/utils/dateUtils';
 
 const STATUS_BADGE: Record<ReadinessStatus, { variant: BadgeVariant; barColor: string }> = {
@@ -47,6 +52,16 @@ export function IntelligencePage() {
     () => calculateProjectReadiness(selectedProject, orders, crew),
     [selectedProject, orders, crew],
   );
+
+  const schedule = useSchedule();
+  const insights = useMemo(() => {
+    const rank = { critical: 0, warning: 1, info: 2 };
+    const scope = selectedProject ? [selectedProject] : projects;
+    return [...readiness.insights, ...buildScheduleInsights(scope, orders, schedule)].sort(
+      (a, b) => rank[a.severity] - rank[b.severity],
+    );
+  }, [readiness, selectedProject, projects, orders, schedule]);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const analytics = useMemo(
     () => computeWorkspaceAnalytics(orders, projects, crew),
@@ -166,24 +181,26 @@ export function IntelligencePage() {
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-[#292827]/20">
               <h2 className="font-editorial text-xl text-[#292827]">Actionable Insights</h2>
               <span className="font-mono text-[11px] text-[#66625C]">
-                {readiness.insights.length} item{readiness.insights.length === 1 ? '' : 's'}
+                {insights.length} item{insights.length === 1 ? '' : 's'}
               </span>
             </div>
 
             <ul className="mt-4 space-y-3">
-              {readiness.insights.map((insight) => {
+              {insights.map((insight) => {
                 const Icon =
                   insight.severity === 'critical'
                     ? AlertTriangle
-                    : insight.severity === 'warning'
-                      ? Info
-                      : CheckCircle2;
+                    : insight.id === 'all-served'
+                      ? CheckCircle2
+                      : Info;
                 const iconColor =
                   insight.severity === 'critical'
                     ? 'text-[#C83E32]'
                     : insight.severity === 'warning'
                       ? 'text-[#C48A1E]'
-                      : 'text-[#2F6F4E]';
+                      : insight.id === 'all-served'
+                        ? 'text-[#2F6F4E]'
+                        : 'text-[#66625C]';
 
                 return (
                   <li
@@ -218,7 +235,18 @@ export function IntelligencePage() {
           </Card>
 
           {selectedProject ? (
-            <WeatherPanel project={selectedProject} />
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                className="max-sm:w-full"
+                leftIcon={<CalendarDays className="h-3.5 w-3.5" />}
+                onClick={() => setDetailsOpen(true)}
+              >
+                Event schedule, venue &amp; sign-up
+              </Button>
+              <WeatherPanel project={selectedProject} />
+            </>
           ) : (
             <Card variant="surface" className="p-5">
               <p className="text-xs text-[#54514C]">
@@ -229,6 +257,11 @@ export function IntelligencePage() {
           )}
         </div>
       </div>
+
+      <EventDetailsModal
+        projectId={detailsOpen && selectedProject ? selectedProject.id : null}
+        onClose={() => setDetailsOpen(false)}
+      />
 
       {/* Live Workspace Analytics */}
       <AnalyticsSection analytics={analytics} />

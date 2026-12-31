@@ -1,5 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 
+// Tests never reach real services. Each one that needs a reply provides its own.
+globalThis.fetch = () => Promise.reject(new TypeError('No network in tests'));
+
 if (typeof window !== 'undefined' && !('IntersectionObserver' in window)) {
   class MockIntersectionObserver implements IntersectionObserver {
     readonly root: Element | Document | null = null;

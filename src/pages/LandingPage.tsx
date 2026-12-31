@@ -4,6 +4,7 @@ import { EditorialMarquee } from '@/components/landing/EditorialMarquee';
 import { ChaosSection } from '@/components/landing/ChaosSection';
 import { KitchenPreviewSection } from '@/components/landing/KitchenPreviewSection';
 import { CrewSection } from '@/components/landing/CrewSection';
+import { FrontOfHouseSection } from '@/components/landing/FrontOfHouseSection';
 import { KitchenRushSection } from '@/components/landing/KitchenRushSection';
 import { OrderStorySection } from '@/components/landing/OrderStorySection';
 import { FinalCtaSection } from '@/components/landing/FinalCtaSection';
@@ -20,6 +21,7 @@ export function LandingPage() {
         <OrderStorySection />
         <KitchenPreviewSection />
         <CrewSection />
+        <FrontOfHouseSection />
         <KitchenRushSection />
         <FinalCtaSection />
       </main>

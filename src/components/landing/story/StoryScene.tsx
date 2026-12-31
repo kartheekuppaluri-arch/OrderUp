@@ -249,8 +249,8 @@ export function StoryScene({ story, header, picker, renderLink }: StorySceneProp
   return (
     <div ref={trackRef} className="relative h-[370vh]" data-story="pinned">
       <div className="sticky top-16 h-[calc(100dvh-4rem)] overflow-clip">
-        <div className="mx-auto grid h-full max-w-6xl grid-cols-12 grid-rows-[minmax(0,1fr)] items-center gap-10 px-8 py-4 xl:gap-14">
-          <div className="col-span-5 flex h-full max-h-[36rem] flex-col justify-between gap-3">
+        <div className="page-x grid h-full grid-cols-12 grid-rows-[minmax(0,1fr)] items-center gap-10 py-4 xl:gap-16">
+          <div className="col-span-5 flex h-full max-h-[40rem] flex-col justify-between gap-3">
             {header}
             <StoryProcessList step={step} fills={fills} onSelect={goToStep}>
               {renderLink(step)}
@@ -258,7 +258,7 @@ export function StoryScene({ story, header, picker, renderLink }: StorySceneProp
             {picker}
           </div>
           <div className="col-span-7 flex h-full items-center pr-1.5">
-            <div className="h-full max-h-[36rem] w-full">
+            <div className="h-full max-h-[40rem] w-full">
               <Stage
                 story={story}
                 step={step}

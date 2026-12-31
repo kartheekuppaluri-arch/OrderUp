@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import type { Project, ProjectStatus } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
+import { DateNote } from '@/components/shared/DateNote';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { addDaysToIsoDate, getTodayIsoDate } from '@/utils/dateUtils';
 import { projectFormSchema } from '@/utils/validation';
@@ -11,6 +12,8 @@ interface ProjectFormModalProps {
   open: boolean;
   onClose: () => void;
   project?: Project | null;
+  /** Offered right after creating a project: its venue, calendar and sign-ups. */
+  onSetUpEvent?: (projectId: string) => void;
 }
 
 const STATUS_OPTIONS: Array<{ value: ProjectStatus; label: string }> = [
@@ -20,7 +23,7 @@ const STATUS_OPTIONS: Array<{ value: ProjectStatus; label: string }> = [
   { value: 'archived', label: 'Archived' },
 ];
 
-export function ProjectFormModal({ open, onClose, project }: ProjectFormModalProps) {
+export function ProjectFormModal({ open, onClose, project, onSetUpEvent }: ProjectFormModalProps) {
   const createProject = useKitchenStore((state) => state.createProject);
   const updateProject = useKitchenStore((state) => state.updateProject);
 
@@ -85,8 +88,13 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
       updateProject(project.id, parsed.data);
       toast.success(`Updated project "${parsed.data.name}".`);
     } else {
-      createProject(parsed.data);
-      toast.success(`Created project "${parsed.data.name}".`);
+      const created = createProject(parsed.data);
+      toast.success(`Created project "${parsed.data.name}".`, {
+        action: onSetUpEvent && {
+          label: 'Add venue and sign-up',
+          onClick: () => onSetUpEvent(created.id),
+        },
+      });
     }
     onClose();
   };
@@ -191,6 +199,7 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32]"
             />
             {errors.deadline && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.deadline}</p>}
+            <DateNote date={deadline} />
           </div>
         </div>
 
@@ -207,6 +216,12 @@ export function ProjectFormModal({ open, onClose, project }: ProjectFormModalPro
               placeholder="e.g. Main Auditorium"
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             />
+            {errors.location && <p role="alert" className="mt-1 text-xs font-medium text-[#B03227]">{errors.location}</p>}
+            {project?.venue && (
+              <p className="mt-1.5 text-xs break-words text-[#54514C]">
+                Pinned on the map: {project.venue.name}. Change the pin in Event details.
+              </p>
+            )}
           </div>
 
           <label className="flex items-center gap-2.5 pt-4 cursor-pointer select-none">

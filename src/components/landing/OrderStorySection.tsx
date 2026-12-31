@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Badge } from '@/components/shared/Badge';
 import { STORY_MESSAGES } from '@/data/landingDemoData';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useCalmMotion } from '@/utils/motion';
@@ -7,6 +6,7 @@ import { MessagePicker } from './story/storyParts';
 import { buildStory } from './story/storyData';
 import { StoryScene } from './story/StoryScene';
 import { StoryStack } from './story/StoryStack';
+import { SectionMark } from './SectionMark';
 import { TryItLink } from './TryItLink';
 
 export function OrderStorySection() {
@@ -23,10 +23,10 @@ export function OrderStorySection() {
         story={story}
         header={
           <div>
-            <Badge variant="tomato" mono className="mb-3">
-              02 / The Story of an Order
-            </Badge>
-            <h2 className="text-balance font-editorial text-3xl leading-[1.06] text-[#292827] sm:text-4xl lg:[@media(max-height:759px)]:text-[1.9rem]">
+            <SectionMark number="02" className="lg:mb-4">
+              The story of an order
+            </SectionMark>
+            <h2 className="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-[#292827] lg:text-[clamp(2.4rem,3.2vw,3.5rem)] lg:[@media(max-height:759px)]:text-[2rem]">
               Follow one order, from chat to served.
             </h2>
           </div>

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowRight, ArrowDown, CheckCircle2, Clock } from 'lucide-react';
-import { Button } from '@/components/shared/Button';
+import { motion, useReducedMotion, useTransform } from 'motion/react';
+import { ArrowDown, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { Badge } from '@/components/shared/Badge';
+import { Button } from '@/components/shared/Button';
 import { InkStamp } from '@/components/shared/InkStamp';
-import { useIsCompact } from '@/hooks/useMediaQuery';
-import { EASE_PAPER } from '@/utils/motion';
 import { HERO_ROTATING_PHRASES } from '@/data/landingDemoData';
+import { useSceneProgress } from '@/hooks/useSceneProgress';
+import { EASE_PAPER, paper } from '@/utils/motion';
 
 function RotatingChaosPhrase() {
   const shouldReduceMotion = useReducedMotion();
@@ -28,221 +28,153 @@ function RotatingChaosPhrase() {
     return () => window.clearInterval(interval);
   }, [shouldReduceMotion]);
 
-  if (shouldReduceMotion) {
-    return (
-      <span className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm uppercase tracking-[0.12em] text-[#C83E32] font-semibold">
-        Too many orders? Deadlines everywhere?
-      </span>
-    );
-  }
-
   return (
-    <div
-      className="inline-flex items-center gap-2.5 rounded-[4px] border border-[#292827]/20 bg-[#FAF6EC] px-3 py-1.5 min-w-[235px] max-w-full"
-    >
-      <span className="h-2 w-2 rounded-full bg-[#C83E32] shrink-0" aria-hidden="true" />
-      <span className="font-mono text-xs sm:text-sm font-medium text-[#292827] truncate">
+    <p className="flex items-center gap-3 text-base font-medium text-[#54514C]">
+      <span className="h-2 w-2 shrink-0 rounded-full bg-[#C83E32]" aria-hidden="true" />
+      <motion.span key={index} initial={index ? { y: 6 } : false} animate={{ y: 0 }} transition={paper}>
         {HERO_ROTATING_PHRASES[index]}
-      </span>
-    </div>
+      </motion.span>
+    </p>
   );
 }
+
+const HEADLINE = ['Your club.', 'One busy kitchen.', 'Zero missed orders.'];
 
 export function HeroSection() {
   const shouldReduceMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
-  // Scroll-linked movement is for large screens only
-  const still = useIsCompact() || Boolean(shouldReduceMotion);
+  const { progress, reach } = useSceneProgress(heroRef, ['start start', 'end start']);
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
+  // Paper hanging from the rail sways a little as the page is pushed past it
+  const ticketSway = useTransform(progress, [0, 1], [-2, -2 + 3.5 * reach]);
+  const dateSway = useTransform(progress, [0, 1], [3, 3 - 5 * reach]);
+  const codeSway = useTransform(progress, [0, 1], [-4, -4 + 6 * reach]);
+  const feed = (delay: number) => ({
+    initial: shouldReduceMotion ? false : { clipPath: 'inset(0% -10px 100% -10px)', y: -30 },
+    animate: {
+      clipPath: 'inset(-4% -10px -10px -10px)',
+      y: 0,
+      transitionEnd: { clipPath: 'none' },
+    },
+    transition: { duration: 1.1, delay, ease: EASE_PAPER },
   });
-
-  const visualY = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [0, 28]);
-  const ticketRotate = useTransform(scrollYProgress, [0, 1], still ? [-2, -2] : [-2.5, 1.5]);
-
-  const headlineLines = ['Your club.', 'One busy kitchen.', 'Zero missed orders.'];
 
   return (
     <section
       ref={heroRef}
-      className="relative overflow-hidden border-b border-[#292827]/15 pt-8 pb-14 sm:pt-14 sm:pb-24 lg:pt-20 lg:pb-28"
+      className="relative overflow-hidden border-b border-[#292827]/15"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-          {/* Left editorial copy */}
-          <div className="lg:col-span-7">
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="mb-5 flex flex-wrap items-center gap-3"
-            >
-              <RotatingChaosPhrase />
-              <span className="hidden sm:inline-block -rotate-2 bg-[#C83E32] text-[#F5EEDC] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] border border-[#292827]">
-                ORDER UP!
-              </span>
-            </motion.div>
-
-            <h1 className="font-editorial text-[clamp(2.6rem,12.5vw,3.25rem)] sm:text-6xl lg:text-[4.25rem] leading-[1.03] tracking-tight text-[#292827]">
-              {headlineLines.map((line, i) => (
-                <motion.span
-                  key={line}
-                  initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.12 * (i + 1) }}
-                  className={
-                    i === 2 ? 'block text-[#C83E32]' : 'block'
-                  }
-                >
-                  {line}
-                </motion.span>
-              ))}
-            </h1>
-
-            <motion.p
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.48 }}
-              className="mt-6 text-base sm:text-lg text-[#54514C] max-w-xl leading-relaxed"
-            >
-              From chaotic group chats to perfectly organised events. Manage your club&apos;s
-              projects, people, and deadlines without losing your mind.
-            </motion.p>
-
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.6 }}
-              className="mt-7 flex flex-wrap items-center gap-3.5 max-sm:[&>a]:w-full max-sm:[&_button]:w-full"
-            >
-              <Link to="/app">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  rightIcon={<ArrowRight className="h-4 w-4" />}
-                >
-                  Enter the Kitchen
-                </Button>
-              </Link>
-              <a href="#how-it-works">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  rightIcon={<ArrowDown className="h-4 w-4" />}
-                >
-                  See how it works
-                </Button>
-              </a>
-            </motion.div>
-
-            <p className="mt-6 font-mono text-xs text-[#66625C]">
-              Built for college tech societies, cultural clubs &amp; event crews of 5–50+.
-            </p>
-          </div>
-
-          {/* Right visual composition: kitchen order rail */}
-          <motion.div
-            style={{ y: visualY }}
-            className="lg:col-span-5 relative"
-            aria-label="Visual illustration of ORDER UP kitchen order tickets"
-          >
-            {/* The pass: the window between kitchen and floor, where finished orders wait */}
-            <div className="relative mx-auto max-w-md overflow-hidden rounded-[6px] border-2 border-[#292827] bg-[#E4D7B8] shadow-[6px_6px_0px_#292827]">
-              <div className="flex items-center justify-between bg-[#292827] px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F5EEDC]">
-                <span className="font-semibold">The pass</span>
-                <span className="flex gap-3" aria-hidden="true">
-                  <span className="h-1.5 w-7 rounded-full bg-[#E3A93B]" />
-                  <span className="h-1.5 w-7 rounded-full bg-[#E3A93B]" />
-                  <span className="h-1.5 w-7 rounded-full bg-[#E3A93B]" />
-                </span>
-              </div>
-              <div
-                className="halftone absolute right-0 bottom-10 h-28 w-32 text-[#292827]/15"
-                aria-hidden="true"
-              />
-
-              {/* Ticket feeds down from the rail */}
-              <div className="px-5 pt-1 pb-5 sm:px-7">
-              <div className="mx-2 mb-4 h-1.5 rounded-b-[2px] bg-[#292827]/70" aria-hidden="true" />
-              <motion.div
-                style={{ rotate: ticketRotate }}
-                initial={
-                  shouldReduceMotion ? false : { clipPath: 'inset(0% -10px 100% -10px)', y: -26 }
-                }
-                animate={{
-                  clipPath: 'inset(-4% -10px -10px -10px)',
-                  y: 0,
-                  transitionEnd: { clipPath: 'none' },
-                }}
-                transition={{ duration: 1.1, delay: 0.3, ease: EASE_PAPER }}
-                className="paper-slip relative z-10 rounded-[3px] border border-[#292827] p-4 sm:p-5 shadow-[4px_4px_0px_#292827]"
+      <div className="page-x grid items-center gap-x-10 lg:min-h-[clamp(36rem,calc(100svh-7.4rem),56rem)] lg:grid-cols-12 xl:gap-x-14">
+        <div className="pt-10 sm:pt-16 lg:col-span-7 lg:py-16">
+          <RotatingChaosPhrase />
+          <h1 className="mt-5 font-editorial text-[clamp(2.1rem,11.4vw,4.75rem)] leading-[0.98] tracking-[-0.035em] text-[#292827] lg:mt-7 lg:text-[clamp(4.2rem,6.6vw,8.25rem)]">
+            {HEADLINE.map((line, i) => (
+              <motion.span
+                key={line}
+                initial={shouldReduceMotion ? false : { y: 18 }}
+                animate={{ y: 0 }}
+                transition={{ duration: 0.7, delay: 0.08 * i, ease: EASE_PAPER }}
+                className={i === 2 ? 'block text-[#C83E32] italic' : 'block'}
               >
-                <div className="flex items-center justify-between border-b border-dashed border-[#292827]/30 pb-3">
-                  <div>
-                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#66625C]">
-                      Ticket #ORD-104
-                    </span>
-                    <h2 className="font-editorial text-xl text-[#292827] mt-0.5">
-                      HackNight 4.0 — Main Stage
-                    </h2>
-                  </div>
-                  <Badge variant="tomato" mono>
-                    Rush
-                  </Badge>
+                {line}
+              </motion.span>
+            ))}
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-[#54514C] lg:mt-8 lg:text-xl lg:leading-relaxed">
+            From chaotic group chats to perfectly organised events. Plan the work, the crew, the date,
+            the venue and the registrations in one place.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3.5 max-sm:[&_button]:w-full max-sm:[&>a]:w-full">
+            <Link to="/app">
+              <Button variant="primary" size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Enter the Kitchen
+              </Button>
+            </Link>
+            <a href="#how-it-works">
+              <Button variant="outline" size="lg" rightIcon={<ArrowDown className="h-4 w-4" />}>
+                See how it works
+              </Button>
+            </a>
+          </div>
+          <p className="mt-6 text-sm text-[#66625C]">
+            For college tech societies, cultural clubs and event crews of 5 to 50.
+          </p>
+        </div>
+
+        {/* The pass: everything one event needs, hanging from the rail that runs in off the page */}
+        <div
+          className="relative self-start pt-12 pb-12 sm:pb-16 lg:col-span-5 lg:pt-0"
+          role="img"
+          aria-label="Three slips on a kitchen order rail: a ticket for HackNight 4.0, a public holiday to plan around, and a sign-up QR code"
+        >
+          <div
+            className="bleed-right relative z-20 h-3 bg-[#292827] shadow-[0_3px_0_rgb(41_40_39/0.18)] max-lg:ml-[calc(var(--edge)*-1)]"
+            aria-hidden="true"
+          />
+          <motion.div {...feed(0.2)} style={{ rotate: ticketSway }} className="relative z-10 origin-top">
+            <div className="paper-slip -mt-1 rounded-b-[3px] border border-[#292827] p-5 pt-7 shadow-[5px_5px_0px_#292827] sm:p-7 sm:pt-9 xl:p-9 xl:pt-12">
+              <div className="flex items-start justify-between gap-3 border-b border-dashed border-[#292827]/30 pb-4">
+                <div>
+                  <span className="font-mono text-xs text-[#66625C]">ORD-104</span>
+                  <p className="mt-1 font-editorial text-2xl leading-tight text-[#292827] sm:text-[1.75rem]">
+                    HackNight 4.0, Main Stage
+                  </p>
                 </div>
-
-                <ul className="mt-4 space-y-2.5 text-sm">
-                  <li className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-[#292827]">
-                      <CheckCircle2 className="h-4 w-4 text-[#2F6F4E] shrink-0" />
-                      <span className="line-through text-[#66625C]">Confirm auditorium AV</span>
-                    </span>
-                    <InkStamp size="sm" rotate={-5} land whenVisible>
-                      Served
-                    </InkStamp>
-                  </li>
-                  <li className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-[#292827] font-medium">
-                      <Clock className="h-4 w-4 text-[#C83E32] shrink-0" />
-                      <span>Publish registration portal</span>
-                    </span>
-                    <span className="shrink-0 font-mono text-[11px] text-[#B03227]">IN PROGRESS</span>
-                  </li>
-                  <li className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-[#292827]">
-                      <span className="h-4 w-4 rounded-full border border-[#292827]/40 shrink-0" />
-                      <span>Print 120 crew badges</span>
-                    </span>
-                    <span className="font-mono text-[11px] text-[#66625C]">FRI 4 PM</span>
-                  </li>
-                </ul>
-
-                <div className="mt-4 pt-3 border-t border-dashed border-[#292827]/25 flex items-center justify-between font-mono text-[11px] text-[#54514C]">
-                  <span>CREW: ANANYA, RAHUL, MEERA</span>
-                  <span className="font-semibold text-[#292827]">3 ORDERS</span>
-                </div>
-              </motion.div>
-
+                <Badge variant="tomato" mono>
+                  Rush
+                </Badge>
               </div>
-
-              {/* The counter ledge */}
-              <div className="relative border-t-2 border-[#292827] bg-[#FAF6EC] px-4 py-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] font-semibold text-[#292827]">
-                    IN THE KITCHEN
+              <ul className="mt-5 space-y-3.5 text-[15px] text-[#292827] sm:text-base xl:mt-7 xl:space-y-5 xl:text-lg">
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5">
+                    <CheckCircle2 className="h-4.5 w-4.5 shrink-0 text-[#2F6F4E]" />
+                    <span className="text-[#66625C] line-through">Confirm auditorium AV</span>
                   </span>
-                  <span className="font-mono text-[11px] text-[#B03227] font-semibold">
-                    VIT TECH COLLECTIVE
+                  <InkStamp size="sm" rotate={-5} land whenVisible>
+                    Served
+                  </InkStamp>
+                </li>
+                <li className="flex items-center justify-between gap-2 font-medium">
+                  <span className="flex items-center gap-2.5">
+                    <Clock className="h-4.5 w-4.5 shrink-0 text-[#C83E32]" />
+                    Publish sign-up page
                   </span>
-                </div>
-                <p className="mt-1 text-xs text-[#54514C]">
-                  Every order tracked. Every chef accounted for.
-                </p>
-              </div>
+                  <span className="shrink-0 font-mono text-xs text-[#B03227]">Cooking</span>
+                </li>
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5">
+                    <span className="h-4.5 w-4.5 shrink-0 rounded-full border border-[#292827]/40" />
+                    Print 120 crew badges
+                  </span>
+                  <span className="shrink-0 font-mono text-xs text-[#66625C]">Fri 4 PM</span>
+                </li>
+              </ul>
+              <p className="mt-5 border-t border-dashed border-[#292827]/25 pt-4 text-sm text-[#54514C]">
+                Ananya, Rahul and Meera are on it.
+              </p>
             </div>
           </motion.div>
+
+          <div className="relative z-10 mt-5 flex items-start gap-4 sm:gap-6 lg:-mt-3 lg:pl-[8%] xl:mt-1">
+            <motion.div {...feed(0.65)} style={{ rotate: dateSway }} className="min-w-0 flex-1 origin-top lg:mt-9 xl:max-w-80">
+              <div className="paper-slip border border-[#292827] shadow-[4px_4px_0px_#292827]">
+                <p className="bg-[#C83E32] px-4 py-1.5 text-sm font-semibold text-[#FAF6EC]">January</p>
+                <div className="flex items-center gap-3.5 px-4 py-3">
+                  <span className="font-editorial text-5xl leading-none text-[#292827]">15</span>
+                  <p className="text-sm leading-snug text-[#54514C]">
+                    <span className="block font-semibold text-[#292827]">Pongal</span>
+                    Plan around it
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+            <motion.div {...feed(0.85)} style={{ rotate: codeSway }} className="w-[42%] max-w-44 origin-top lg:-mt-1 xl:ml-auto xl:max-w-52">
+              <div className="border border-[#292827] bg-[#FAF6EC] p-3 text-center shadow-[4px_4px_0px_#292827] sm:p-4">
+                <img src="/landing/sample-qr.svg" alt="" width={160} height={160} className="h-auto w-full" />
+                <p className="mt-2.5 text-sm font-semibold text-[#292827]">Scan to register</p>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>

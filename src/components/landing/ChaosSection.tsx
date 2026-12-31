@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { motion, useTransform, type MotionValue } from 'motion/react';
 import { MessageCircleWarning, HelpCircle, CalendarX2 } from 'lucide-react';
-import { Badge } from '@/components/shared/Badge';
 import { useSceneProgress } from '@/hooks/useSceneProgress';
+import { SectionMark } from './SectionMark';
 
 const CHAOS_SLIPS = [
   {
@@ -34,6 +34,13 @@ const CHAOS_SLIPS = [
   },
 ];
 
+/** Large screens: three notes thrown down the right of the page, overlapping like they would */
+const SLIP_PLACES = [
+  'lg:z-10 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:mt-28 lg:-mr-3',
+  'lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:self-start',
+  'sm:max-lg:col-span-2 lg:z-20 lg:col-span-8 lg:col-start-4 lg:row-start-2 lg:mt-1',
+];
+
 /** Blown about at different speeds, then caught on the board. */
 function ChaosSlip({
   slip,
@@ -54,16 +61,16 @@ function ChaosSlip({
   return (
     <motion.div
       style={{ x, y, rotate }}
-      className={`paper-slip rounded-[3px] border border-[#292827] p-4 shadow-[3px_3px_0px_#292827] ${className}`}
+      className={`paper-slip rounded-[3px] border border-[#292827] p-4 shadow-[3px_3px_0px_#292827] lg:p-6 lg:shadow-[5px_5px_0px_#292827] ${className}`}
     >
       <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-[#B03227] font-semibold">
+        <span className="font-mono text-xs text-[#B03227] font-medium">
           {slip.tag}
         </span>
         <Icon className="h-4 w-4 text-[#66625C]" aria-hidden="true" />
       </div>
-      <p className="text-sm font-medium text-[#292827] leading-snug">{slip.text}</p>
-      <p className="mt-3 pt-2 border-t border-dashed border-[#292827]/20 font-mono text-[11px] text-[#66625C]">
+      <p className="text-base font-medium text-[#292827] leading-snug lg:text-xl lg:leading-snug">{slip.text}</p>
+      <p className="mt-3 pt-2 border-t border-dashed border-[#292827]/20 font-mono text-xs text-[#66625C]">
         {slip.meta}
       </p>
     </motion.div>
@@ -77,23 +84,23 @@ export function ChaosSection() {
   return (
     <section
       id="product"
-      className="overflow-x-clip py-16 sm:py-24 border-b border-[#292827]/15 bg-[#FAF6EC]/60"
+      className="overflow-x-clip py-16 sm:py-24 lg:py-32 border-b border-[#292827]/15 bg-[#FAF6EC]/60"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-5">
-            <Badge variant="outline" mono className="mb-4">
-              01 / The Problem
-            </Badge>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#292827] leading-[1.08]">
+      <div className="page-x">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-4">
+          <div className="lg:col-span-7">
+            <SectionMark number="01">The problem</SectionMark>
+            <h2 className="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-balance lg:text-[clamp(3rem,4.2vw,4.75rem)] text-[#292827]">
               Every great event starts with a little chaos.
             </h2>
-            <p className="mt-4 text-base text-[#54514C] leading-relaxed">
+          </div>
+          <div className="lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:pt-8">
+            <p className="text-lg text-[#54514C] leading-relaxed">
               Club work rarely fails from a lack of effort. It slips when tasks stay buried in
               scrolling group chats, deadlines live in people&apos;s heads, and nobody sees who is
               already stretched thin.
             </p>
-            <ul className="mt-6 space-y-2.5 text-sm text-[#292827]">
+            <ul className="mt-7 divide-y divide-[#292827]/15 border-y border-[#292827]/15 text-base text-[#292827] [&>li]:py-3">
               <li className="flex items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true" />
                 <span>Responsibilities lost across chat threads</span>
@@ -109,15 +116,15 @@ export function ChaosSection() {
             </ul>
           </div>
 
-          <div className="lg:col-span-7">
-            <div ref={boardRef} className="relative grid sm:grid-cols-2 gap-4 sm:gap-5 p-4 sm:p-6 rounded-[8px] border border-dashed border-[#292827]/30 bg-[#F5EEDC]">
+          <div className="lg:col-span-7 lg:col-start-6 lg:row-start-2">
+            <div ref={boardRef} className="relative grid gap-5 sm:grid-cols-2 lg:-mt-24 lg:grid-cols-12 lg:gap-0">
               {CHAOS_SLIPS.map((slip, index) => (
                 <ChaosSlip
                   key={slip.id}
                   slip={slip}
                   progress={progress}
                   reach={reach}
-                  className={index === 2 ? 'sm:col-span-2 sm:max-w-md sm:mx-auto' : ''}
+                  className={SLIP_PLACES[index]}
                 />
               ))}
             </div>
