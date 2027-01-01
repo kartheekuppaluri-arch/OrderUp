@@ -23,9 +23,19 @@ run(`git worktree add --detach "${copy}" ${reference}`);
 try {
   run('npm ci --no-audit --no-fund', copy);
   run('npm run build', copy);
-  run('npx playwright test --project=landing --update-snapshots=all', root, {
-    PREVIEW_DIR: path.join(copy, 'dist'),
-  });
+  const locked = { PREVIEW_DIR: path.join(copy, 'dist') };
+  // A slow machine can take a picture a moment too early. A recording counts only when the locked
+  // page itself matches it, pixel for pixel
+  for (let round = 1; ; round += 1) {
+    run('npx playwright test --project=landing --update-snapshots=all', root, locked);
+    try {
+      run('npx playwright test --project=landing --repeat-each=2', root, locked);
+      break;
+    } catch (error) {
+      if (round === 4) throw error;
+      console.log(`The locked page did not match its own pictures. Recording them again, round ${round + 1}.`);
+    }
+  }
   // Kept, so a failing comparison can be tried with the locked page itself
   cpSync(path.join(copy, 'dist'), path.join(root, 'dist-reference'), { recursive: true });
 } finally {

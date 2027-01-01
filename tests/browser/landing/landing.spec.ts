@@ -61,11 +61,19 @@ async function settle(page: Page) {
           [...document.querySelectorAll('#root *')]
             .map((el) => {
               const box = el.getBoundingClientRect();
-              return `${box.x.toFixed(2)},${box.y.toFixed(2)},${getComputedStyle(el).opacity}`;
+              const { opacity, color, backgroundColor, transform } = getComputedStyle(el);
+              return [box.x.toFixed(2), box.y.toFixed(2), box.width.toFixed(2), opacity, color, backgroundColor, transform].join();
             })
             .join('|') + document.querySelector('#root')!.textContent;
         const before = look();
-        setTimeout(() => resolve(look() === before), 500);
+        // Looks several times, so something that starts late or moves and returns is noticed
+        let looks = 0;
+        const again = () => {
+          if (look() !== before) resolve(false);
+          else if ((looks += 1) === 4) resolve(true);
+          else setTimeout(again, 200);
+        };
+        setTimeout(again, 200);
       }),
     undefined,
     { polling: 100 },

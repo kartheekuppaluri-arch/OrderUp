@@ -6,7 +6,7 @@ const PORT = 4317;
  * Three suites, all against the production build:
  *  - landing: the locked landing page. Pictures, markup, links and behaviour must not change.
  *  - app: the no-login demo at /app, kept in this browser.
- *  - club: shared clubs, against a local Supabase (see docs/DEVELOPMENT.md).
+ *  - club: shared clubs, against a local Supabase (see docs/SETUP.md).
  */
 export default defineConfig({
   testDir: './tests/browser',
