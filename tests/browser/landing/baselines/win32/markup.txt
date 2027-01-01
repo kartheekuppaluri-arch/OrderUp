@@ -1,0 +1,1750 @@
+en
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F5EEDC">
+<title>ORDER UP — Your club. One busy kitchen. Zero missed orders.</title>
+<meta name="description" content="Run club events like a busy kitchen: tasks, crew, holiday-aware scheduling, venues and sign-up QR codes for student clubs and college teams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&amp;family=Instrument+Sans:wght@400..700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+bg-[#F5EEDC] text-[#292827] antialiased selection:bg-[#C83E32] selection:text-[#F5EEDC]
+<div class="paper-canvas min-h-dvh text-[#292827]">
+<header class="sticky top-0 z-50 border-b border-[#292827]/15 bg-[#F5EEDC]/97 pt-[env(safe-area-inset-top)]">
+<div class="page-x h-16 flex items-center justify-between gap-4">
+<a aria-label="ORDER UP home" class="tap inline-flex items-center" href="/" data-discover="true">
+<div class="inline-flex items-center gap-2.5 select-none">
+<span class="inline-flex items-center justify-center rounded-[4px] border transition-transform duration-150 h-9 w-9 border-[#292827] bg-[#C83E32] text-[#F5EEDC] shadow-[2px_2px_0px_#292827]" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils-crossed h-4 w-4" aria-hidden="true">
+<path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8">
+</path>
+<path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7">
+</path>
+<path d="m2.1 21.8 6.4-6.3">
+</path>
+<path d="m19 5-7 7">
+</path>
+</svg>
+</span>
+<div class="flex flex-col leading-none">
+<span class="font-editorial tracking-tight font-semibold text-xl text-[#292827]">ORDER <span class="text-[#C83E32]">UP</span>
+</span>
+</div>
+</div>
+</a>
+<nav aria-label="Primary landing navigation" class="hidden lg:flex items-center gap-6 lg:gap-9">
+<a href="#how-it-works" class="inline-flex min-h-11 items-center text-[15px] font-medium text-[#292827] decoration-[#C83E32] decoration-2 underline-offset-8 transition-colors hover:text-[#B03227] aria-[current]:underline" aria-current="true">How it works</a>
+<a href="#kitchen-preview" class="inline-flex min-h-11 items-center text-[15px] font-medium text-[#292827] decoration-[#C83E32] decoration-2 underline-offset-8 transition-colors hover:text-[#B03227] aria-[current]:underline">The kitchen</a>
+<a href="#front-of-house" class="inline-flex min-h-11 items-center text-[15px] font-medium text-[#292827] decoration-[#C83E32] decoration-2 underline-offset-8 transition-colors hover:text-[#B03227] aria-[current]:underline">Event planning</a>
+<a href="#kitchen-rush" class="inline-flex min-h-11 items-center text-[15px] font-medium text-[#292827] decoration-[#C83E32] decoration-2 underline-offset-8 transition-colors hover:text-[#B03227] aria-[current]:underline">Readiness</a>
+</nav>
+<div class="hidden lg:flex items-center gap-4">
+<a href="/app" data-discover="true">
+<button type="button" class="inline-flex items-center justify-center font-medium transition-[background-color,box-shadow,translate] duration-150 cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none bg-[#C83E32] text-[#F5EEDC] border border-[#292827] shadow-[3px_3px_0px_#292827] hover:bg-[#B03227] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[4px_4px_0px_#292827] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#292827] min-h-8 py-1 max-lg:min-h-11 max-lg:text-sm px-3 text-xs gap-1.5 rounded-[5px]">
+<span>Open Kitchen</span>
+<span class="inline-flex shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</span>
+</button>
+</a>
+</div>
+<button type="button" aria-expanded="false" aria-label="Open navigation menu" class="press lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[#292827] bg-[#FAF6EC] text-[#292827] cursor-pointer">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu h-4 w-4" aria-hidden="true">
+<path d="M4 12h16">
+</path>
+<path d="M4 18h16">
+</path>
+<path d="M4 6h16">
+</path>
+</svg>
+</button>
+</div>
+<div class="h-[2px] w-full bg-[#292827]/10 overflow-hidden" aria-hidden="true">
+<div class="h-full bg-[#C83E32] origin-left" style="transform: scaleX(0);">
+</div>
+</div>
+</header>
+<main>
+<section class="relative overflow-hidden border-b border-[#292827]/15">
+<div class="page-x grid items-center gap-x-10 lg:min-h-[clamp(36rem,calc(100svh-7.4rem),56rem)] lg:grid-cols-12 xl:gap-x-14">
+<div class="pt-10 sm:pt-16 lg:col-span-7 lg:py-16">
+<p class="flex items-center gap-3 text-base font-medium text-[#54514C]">
+<span class="h-2 w-2 shrink-0 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+<span style="transform: none;">Too many orders?</span>
+</p>
+<h1 class="mt-5 font-editorial text-[clamp(2.1rem,11.4vw,4.75rem)] leading-[0.98] tracking-[-0.035em] text-[#292827] lg:mt-7 lg:text-[clamp(4.2rem,6.6vw,8.25rem)]">
+<span class="block" style="transform: none;">Your club.</span>
+<span class="block" style="transform: none;">One busy kitchen.</span>
+<span class="block text-[#C83E32] italic" style="transform: none;">Zero missed orders.</span>
+</h1>
+<p class="mt-6 max-w-[34rem] text-lg leading-relaxed text-[#54514C] lg:mt-8 lg:text-xl lg:leading-relaxed">From chaotic group chats to perfectly organised events. Plan the work, the crew, the date, the venue and the registrations in one place.</p>
+<div class="mt-8 flex flex-wrap items-center gap-3.5 max-sm:[&amp;_button]:w-full max-sm:[&amp;&gt;a]:w-full">
+<a href="/app" data-discover="true">
+<button type="button" class="inline-flex items-center justify-center font-medium transition-[background-color,box-shadow,translate] duration-150 cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none bg-[#C83E32] text-[#F5EEDC] border border-[#292827] shadow-[3px_3px_0px_#292827] hover:bg-[#B03227] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[4px_4px_0px_#292827] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#292827] h-12 px-6 text-base gap-2.5 rounded-[6px]">
+<span>Enter the Kitchen</span>
+<span class="inline-flex shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-4 w-4" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</span>
+</button>
+</a>
+<a href="#how-it-works">
+<button type="button" class="inline-flex items-center justify-center font-medium transition-[background-color,box-shadow,translate] duration-150 cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none bg-[#FAF6EC] text-[#292827] border border-[#292827] hover:bg-[#EAE0C8] active:bg-[#DDD0B4] active:translate-y-[1px] h-12 px-6 text-base gap-2.5 rounded-[6px]">
+<span>See how it works</span>
+<span class="inline-flex shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down h-4 w-4" aria-hidden="true">
+<path d="M12 5v14">
+</path>
+<path d="m19 12-7 7-7-7">
+</path>
+</svg>
+</span>
+</button>
+</a>
+</div>
+<p class="mt-6 text-sm text-[#66625C]">For college tech societies, cultural clubs and event crews of 5 to 50.</p>
+</div>
+<div class="relative self-start pt-12 pb-12 sm:pb-16 lg:col-span-5 lg:pt-0" role="img" aria-label="Three slips on a kitchen order rail: a ticket for HackNight 4.0, a public holiday to plan around, and a sign-up QR code">
+<div class="bleed-right relative z-20 h-3 bg-[#292827] shadow-[0_3px_0_rgb(41_40_39/0.18)] max-lg:ml-[calc(var(--edge)*-1)]" aria-hidden="true">
+</div>
+<div class="relative z-10 origin-top" style="clip-path: none; transform: rotate(-2deg);">
+<div class="paper-slip -mt-1 rounded-b-[3px] border border-[#292827] p-5 pt-7 shadow-[5px_5px_0px_#292827] sm:p-7 sm:pt-9 xl:p-9 xl:pt-12">
+<div class="flex items-start justify-between gap-3 border-b border-dashed border-[#292827]/30 pb-4">
+<div>
+<span class="font-mono text-xs text-[#66625C]">ORD-104</span>
+<p class="mt-1 font-editorial text-2xl leading-tight text-[#292827] sm:text-[1.75rem]">HackNight 4.0, Main Stage</p>
+</div>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#F7E1DE] text-[#9E2A20] border-[#C83E32]/30">Rush</span>
+</div>
+<ul class="mt-5 space-y-3.5 text-[15px] text-[#292827] sm:text-base xl:mt-7 xl:space-y-5 xl:text-lg">
+<li class="flex items-center justify-between gap-2">
+<span class="flex items-center gap-2.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-4.5 w-4.5 shrink-0 text-[#2F6F4E]" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<path d="m9 12 2 2 4-4">
+</path>
+</svg>
+<span class="text-[#66625C] line-through">Confirm auditorium AV</span>
+</span>
+<span class="ink inline-flex items-center justify-center rounded-[4px] font-mono font-bold uppercase leading-tight select-none border-[#B8352A] text-[#B8352A] ink-fine px-1.5 py-px text-[11px] border-2 tracking-[0.12em]" style="transform-origin: 50% 50%; opacity: 0.92; transform: rotate(-5deg);">Served</span>
+</li>
+<li class="flex items-center justify-between gap-2 font-medium">
+<span class="flex items-center gap-2.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock h-4.5 w-4.5 shrink-0 text-[#C83E32]" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<polyline points="12 6 12 12 16 14">
+</polyline>
+</svg>Publish sign-up page</span>
+<span class="shrink-0 font-mono text-xs text-[#B03227]">Cooking</span>
+</li>
+<li class="flex items-center justify-between gap-2">
+<span class="flex items-center gap-2.5">
+<span class="h-4.5 w-4.5 shrink-0 rounded-full border border-[#292827]/40">
+</span>Print 120 crew badges</span>
+<span class="shrink-0 font-mono text-xs text-[#66625C]">Fri 4 PM</span>
+</li>
+</ul>
+<p class="mt-5 border-t border-dashed border-[#292827]/25 pt-4 text-sm text-[#54514C]">Ananya, Rahul and Meera are on it.</p>
+</div>
+</div>
+<div class="relative z-10 mt-5 flex items-start gap-4 sm:gap-6 lg:-mt-3 lg:pl-[8%] xl:mt-1">
+<div class="min-w-0 flex-1 origin-top lg:mt-9 xl:max-w-80" style="clip-path: none; transform: rotate(3deg);">
+<div class="paper-slip border border-[#292827] shadow-[4px_4px_0px_#292827]">
+<p class="bg-[#C83E32] px-4 py-1.5 text-sm font-semibold text-[#FAF6EC]">January</p>
+<div class="flex items-center gap-3.5 px-4 py-3">
+<span class="font-editorial text-5xl leading-none text-[#292827]">15</span>
+<p class="text-sm leading-snug text-[#54514C]">
+<span class="block font-semibold text-[#292827]">Pongal</span>Plan around it</p>
+</div>
+</div>
+</div>
+<div class="w-[42%] max-w-44 origin-top lg:-mt-1 xl:ml-auto xl:max-w-52" style="clip-path: none; transform: rotate(-4deg);">
+<div class="border border-[#292827] bg-[#FAF6EC] p-3 text-center shadow-[4px_4px_0px_#292827] sm:p-4">
+<img alt="" width="160" height="160" class="h-auto w-full" src="/landing/sample-qr.svg">
+<p class="mt-2.5 text-sm font-semibold text-[#292827]">Scan to register</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<div class="select-none overflow-hidden border-y border-[#292827] bg-[#292827] py-3.5">
+<div class="flex w-max" data-rail="true" style="transform: none;">
+<div class="flex">
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">PLAN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">ASSIGN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">TRACK IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">SERVE IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">GOOD EVENTS DON'T JUST HAPPEN.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">THEY GET ORGANISED.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+</div>
+<div aria-hidden="true" class="flex">
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">PLAN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">ASSIGN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">TRACK IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">SERVE IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">GOOD EVENTS DON'T JUST HAPPEN.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">THEY GET ORGANISED.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+</div>
+<div aria-hidden="true" class="flex">
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">PLAN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">ASSIGN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">TRACK IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">SERVE IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">GOOD EVENTS DON'T JUST HAPPEN.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">THEY GET ORGANISED.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+</div>
+<div aria-hidden="true" class="flex">
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">PLAN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">ASSIGN IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">TRACK IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">SERVE IT.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">GOOD EVENTS DON'T JUST HAPPEN.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+<span class="inline-flex shrink-0 items-center gap-6 pr-6">
+<span class="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#F5EEDC] sm:text-sm">THEY GET ORGANISED.</span>
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+</span>
+</div>
+</div>
+</div>
+<section id="product" class="overflow-x-clip py-16 sm:py-24 lg:py-32 border-b border-[#292827]/15 bg-[#FAF6EC]/60">
+<div class="page-x">
+<div class="grid gap-10 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-4">
+<div class="lg:col-span-7">
+<p class="mb-5 flex items-center gap-3 text-sm font-medium lg:mb-7 text-[#54514C]">
+<span class="font-mono text-xs text-[#B03227]">01</span>
+<span class="h-px w-8 bg-[#292827]/35" aria-hidden="true">
+</span>The problem</p>
+<h2 class="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-balance lg:text-[clamp(3rem,4.2vw,4.75rem)] text-[#292827]">Every great event starts with a little chaos.</h2>
+</div>
+<div class="lg:col-span-4 lg:col-start-1 lg:row-start-2 lg:pt-8">
+<p class="text-lg text-[#54514C] leading-relaxed">Club work rarely fails from a lack of effort. It slips when tasks stay buried in scrolling group chats, deadlines live in people's heads, and nobody sees who is already stretched thin.</p>
+<ul class="mt-7 divide-y divide-[#292827]/15 border-y border-[#292827]/15 text-base text-[#292827] [&amp;&gt;li]:py-3">
+<li class="flex items-center gap-2.5">
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+<span>Responsibilities lost across chat threads</span>
+</li>
+<li class="flex items-center gap-2.5">
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+<span>Deadlines noticed only the night before</span>
+</li>
+<li class="flex items-center gap-2.5">
+<span class="h-1.5 w-1.5 rounded-full bg-[#C83E32]" aria-hidden="true">
+</span>
+<span>No clear answer to “are we actually ready?”</span>
+</li>
+</ul>
+</div>
+<div class="lg:col-span-7 lg:col-start-6 lg:row-start-2">
+<div class="relative grid gap-5 sm:grid-cols-2 lg:-mt-24 lg:grid-cols-12 lg:gap-0">
+<div class="paper-slip rounded-[3px] border border-[#292827] p-4 shadow-[3px_3px_0px_#292827] lg:p-6 lg:shadow-[5px_5px_0px_#292827] lg:z-10 lg:col-span-6 lg:col-start-1 lg:row-start-1 lg:mt-28 lg:-mr-3" style="transform: rotate(-2deg);">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-xs text-[#B03227] font-medium">WhatsApp • 11:42 PM</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-circle-warning h-4 w-4 text-[#66625C]" aria-hidden="true">
+<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z">
+</path>
+<path d="M12 8v4">
+</path>
+<path d="M12 16h.01">
+</path>
+</svg>
+</div>
+<p class="text-base font-medium text-[#292827] leading-snug lg:text-xl lg:leading-snug">"Wait, did anyone book the projector for Friday or was that Siddharth?"</p>
+<p class="mt-3 pt-2 border-t border-dashed border-[#292827]/20 font-mono text-xs text-[#66625C]">Owner: Unknown</p>
+</div>
+<div class="paper-slip rounded-[3px] border border-[#292827] p-4 shadow-[3px_3px_0px_#292827] lg:p-6 lg:shadow-[5px_5px_0px_#292827] lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:self-start" style="transform: rotate(2deg);">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-xs text-[#B03227] font-medium">Sticky Note</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-x2 lucide-calendar-x-2 h-4 w-4 text-[#66625C]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8">
+</path>
+<path d="M3 10h18">
+</path>
+<path d="m17 22 5-5">
+</path>
+<path d="m17 17 5 5">
+</path>
+</svg>
+</div>
+<p class="text-base font-medium text-[#292827] leading-snug lg:text-xl lg:leading-snug">"Sponsorship deck v4 FINAL_final2 — needs edits before 5 PM!"</p>
+<p class="mt-3 pt-2 border-t border-dashed border-[#292827]/20 font-mono text-xs text-[#66625C]">Deadline: Today?</p>
+</div>
+<div class="paper-slip rounded-[3px] border border-[#292827] p-4 shadow-[3px_3px_0px_#292827] lg:p-6 lg:shadow-[5px_5px_0px_#292827] sm:max-lg:col-span-2 lg:z-20 lg:col-span-8 lg:col-start-4 lg:row-start-2 lg:mt-1" style="transform: rotate(-1deg);">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-xs text-[#B03227] font-medium">Discord #general</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-help h-4 w-4 text-[#66625C]" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3">
+</path>
+<path d="M12 17h.01">
+</path>
+</svg>
+</div>
+<p class="text-base font-medium text-[#292827] leading-snug lg:text-xl lg:leading-snug">"Can someone handle registration desk + design + speaker pickup?"</p>
+<p class="mt-3 pt-2 border-t border-dashed border-[#292827]/20 font-mono text-xs text-[#66625C]">3 tasks • 1 overloaded person</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="how-it-works" class="border-b border-[#292827]/15">
+<div class="page-x py-16 sm:py-24" data-story="stacked">
+<div>
+<p class="mb-5 flex items-center gap-3 text-sm font-medium lg:mb-7 text-[#54514C] lg:mb-4">
+<span class="font-mono text-xs text-[#B03227]">02</span>
+<span class="h-px w-8 bg-[#292827]/35" aria-hidden="true">
+</span>The story of an order</p>
+<h2 class="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-[#292827] lg:text-[clamp(2.4rem,3.2vw,3.5rem)] lg:[@media(max-height:759px)]:text-[2rem]">Follow one order, from chat to served.</h2>
+</div>
+<div class="mt-5">
+<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sample chat messages">
+<span class="mr-1 text-xs text-[#66625C]">Start from</span>
+<button type="button" aria-pressed="true" class="tap press cursor-pointer rounded-[5px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold border-[#292827] bg-[#FAF6EC] text-[#292827]">#events-core</button>
+<button type="button" aria-pressed="false" class="tap press cursor-pointer rounded-[5px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold border-[#292827]/20 text-[#54514C] hover:bg-[#EAE0C8]">#design-line</button>
+<button type="button" aria-pressed="false" class="tap press cursor-pointer rounded-[5px] border px-2.5 py-1.5 font-mono text-[11px] font-semibold border-[#292827]/20 text-[#54514C] hover:bg-[#EAE0C8]">#sponsors</button>
+</div>
+</div>
+<div class="sticky top-[calc(4rem+2px+env(safe-area-inset-top))] z-20 -mx-4 mt-6 bg-[#F5EEDC] px-4 pt-1.5 sm:mx-0 sm:px-0">
+<ol class="grid grid-cols-5" aria-label="Five stages of an order">
+<li class="relative">
+<button type="button" class="flex min-h-14 w-full cursor-pointer flex-col items-center justify-end gap-1 pb-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-2.5 sm:pb-1" aria-current="step">
+<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border font-mono text-xs transition-colors duration-300 border-[#C83E32] bg-[#C83E32] font-semibold text-[#FAF6EC]" aria-hidden="true">1</span>
+<span class="inline-flex items-center gap-0.5 text-[11px] font-semibold sm:text-sm text-[#292827]">Message<span class="hidden sm:inline-flex">
+</span>
+</span>
+</button>
+<span class="absolute inset-x-0 bottom-0 h-[3px] bg-[#292827]/15" aria-hidden="true">
+<span class="block h-full origin-left bg-[#C83E32]" style="transform: scaleX(0);">
+</span>
+</span>
+</li>
+<li class="relative">
+<button type="button" class="flex min-h-14 w-full cursor-pointer flex-col items-center justify-end gap-1 pb-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-2.5 sm:pb-1">
+<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border font-mono text-xs transition-colors duration-300 border-[#292827]/30 text-[#66625C]" aria-hidden="true">2</span>
+<span class="inline-flex items-center gap-0.5 text-[11px] font-semibold sm:text-sm text-[#66625C]">Draft<span class="hidden sm:inline-flex">
+</span>
+</span>
+</button>
+<span class="absolute inset-x-0 bottom-0 h-[3px] bg-[#292827]/15" aria-hidden="true">
+<span class="block h-full origin-left bg-[#C83E32]" style="transform: scaleX(0);">
+</span>
+</span>
+</li>
+<li class="relative">
+<button type="button" class="flex min-h-14 w-full cursor-pointer flex-col items-center justify-end gap-1 pb-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-2.5 sm:pb-1">
+<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border font-mono text-xs transition-colors duration-300 border-[#292827]/30 text-[#66625C]" aria-hidden="true">3</span>
+<span class="inline-flex items-center gap-0.5 text-[11px] font-semibold sm:text-sm text-[#66625C]">Print<span class="hidden sm:inline-flex">
+</span>
+</span>
+</button>
+<span class="absolute inset-x-0 bottom-0 h-[3px] bg-[#292827]/15" aria-hidden="true">
+<span class="block h-full origin-left bg-[#C83E32]" style="transform: scaleX(0);">
+</span>
+</span>
+</li>
+<li class="relative">
+<button type="button" class="flex min-h-14 w-full cursor-pointer flex-col items-center justify-end gap-1 pb-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-2.5 sm:pb-1">
+<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border font-mono text-xs transition-colors duration-300 border-[#292827]/30 text-[#66625C]" aria-hidden="true">4</span>
+<span class="inline-flex items-center gap-0.5 text-[11px] font-semibold sm:text-sm text-[#66625C]">Cook<span class="hidden sm:inline-flex">
+</span>
+</span>
+</button>
+<span class="absolute inset-x-0 bottom-0 h-[3px] bg-[#292827]/15" aria-hidden="true">
+<span class="block h-full origin-left bg-[#C83E32]" style="transform: scaleX(0);">
+</span>
+</span>
+</li>
+<li class="relative">
+<button type="button" class="flex min-h-14 w-full cursor-pointer flex-col items-center justify-end gap-1 pb-2.5 sm:flex-row sm:items-center sm:justify-center sm:gap-2.5 sm:pb-1">
+<span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[3px] border font-mono text-xs transition-colors duration-300 border-[#292827]/30 text-[#66625C]" aria-hidden="true">5</span>
+<span class="inline-flex items-center gap-0.5 text-[11px] font-semibold sm:text-sm text-[#66625C]">Serve<span class="hidden sm:inline-flex">
+</span>
+</span>
+</button>
+<span class="absolute inset-x-0 bottom-0 h-[3px] bg-[#292827]/15" aria-hidden="true">
+<span class="block h-full origin-left bg-[#C83E32]" style="transform: scaleX(0);">
+</span>
+</span>
+</li>
+</ol>
+</div>
+<ol>
+<li class="scroll-mt-[8.25rem] grid gap-4 border-b border-[#292827]/15 py-8 last:border-b-0 last:pb-0 md:grid-cols-2 md:items-center md:gap-10 lg:py-12">
+<div>
+<h3 class="font-editorial text-[1.65rem] leading-[1.12] text-[#292827] sm:text-3xl">It starts in the group chat.</h3>
+<p class="mt-2 text-base leading-[1.6] text-[#54514C]">Someone asks for something, forty messages follow, and by evening nobody remembers who said yes.</p>
+</div>
+<div>
+<div class="space-y-3">
+<div>
+<div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[#66625C]">
+<span class="inline-flex items-center gap-2">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square-text h-3.5 w-3.5 text-[#C83E32]" aria-hidden="true">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z">
+</path>
+<path d="M13 8H7">
+</path>
+<path d="M17 12H7">
+</path>
+</svg>#events-core</span>
+<span>Club Lead • 10:14 AM</span>
+</div>
+<div class="mt-2.5 flex items-center rounded-[8px] rounded-tl-[2px] border border-[#292827]/25 bg-[#FDFAF3] px-4 py-3 sm:px-5 lg:min-h-[5.7rem]">
+<p class="text-base leading-[1.8] text-[#292827] sm:text-lg sm:leading-[1.8]">Rahul, please confirm the TechFest venue by Friday.</p>
+</div>
+</div>
+<div class="flex flex-col gap-2" aria-hidden="true">
+<div class="self-start">
+<p class="w-fit max-w-full rounded-[8px] rounded-tl-[2px] bg-[#EAE0C8] px-3.5 py-2 text-sm text-[#54514C] lg:text-base">
+<span class="mr-2 font-semibold text-[#292827]">Kabir</span>wait is the canteen open today</p>
+</div>
+<div class="self-end">
+<p class="w-fit max-w-full rounded-[8px] rounded-tl-[2px] bg-[#EAE0C8] px-3.5 py-2 text-sm text-[#54514C] lg:text-base">
+<span class="mr-2 font-semibold text-[#292827]">Diya</span>+1</p>
+</div>
+<div class="self-start">
+<p class="w-fit max-w-full rounded-[8px] rounded-tl-[2px] bg-[#EAE0C8] px-3.5 py-2 text-sm text-[#54514C] lg:text-base">
+<span class="mr-2 font-semibold text-[#292827]">Siddharth</span>I thought someone already did this?</p>
+</div>
+</div>
+<p class="font-editorial text-2xl leading-[1.15] text-[#292827] sm:text-[1.75rem] border-t-2 border-[#292827] pt-3">No owner. No deadline. <span class="whitespace-nowrap text-[#C83E32]">No ticket.</span>
+</p>
+</div>
+</div>
+</li>
+<li class="scroll-mt-[8.25rem] grid gap-4 border-b border-[#292827]/15 py-8 last:border-b-0 last:pb-0 md:grid-cols-2 md:items-center md:gap-10 lg:py-12">
+<div>
+<h3 class="font-editorial text-[1.65rem] leading-[1.12] text-[#292827] sm:text-3xl">The Decoder marks it up.</h3>
+<p class="mt-2 text-base leading-[1.6] text-[#54514C]">It picks out the chef, the deadline and the project, and shows you the exact words it read.</p>
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#B03227] hover:text-[#9E2A20]" href="/app/decoder" data-discover="true">Try this message in the Decoder<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+<div>
+<div class="space-y-3">
+<div>
+<div>
+<div class="flex items-center justify-between gap-2 font-mono text-[11px] text-[#66625C]">
+<span class="inline-flex items-center gap-2">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square-text h-3.5 w-3.5 text-[#C83E32]" aria-hidden="true">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z">
+</path>
+<path d="M13 8H7">
+</path>
+<path d="M17 12H7">
+</path>
+</svg>#events-core</span>
+<span>Club Lead • 10:14 AM</span>
+</div>
+<div class="mt-2.5 flex items-center rounded-[8px] rounded-tl-[2px] border border-[#292827]/25 bg-[#FDFAF3] px-4 py-3 sm:px-5 lg:min-h-[5.7rem]">
+<p class="text-base leading-[1.8] text-[#292827] sm:text-lg sm:leading-[1.8]">
+<span>
+<mark class="marker font-semibold text-[#292827] [--marker:#F3CFCA]" style="animation-delay: 0ms;">Rahul<span class="ml-1 font-mono text-[10px] font-semibold uppercase not-italic tracking-wide text-[#9E2A20]">
+<span class="sr-only"> (</span>chef<span class="sr-only">)</span>
+</span>
+</mark>
+</span>
+<span>, please confirm the <mark class="marker font-semibold text-[#292827] [--marker:#CBE3D4]" style="animation-delay: 180ms;">TechFest<span class="ml-1 font-mono text-[10px] font-semibold uppercase not-italic tracking-wide text-[#22543A]">
+<span class="sr-only"> (</span>project<span class="sr-only">)</span>
+</span>
+</mark>
+</span>
+<span> venue <mark class="marker font-semibold text-[#292827] [--marker:#F6DFAE]" style="animation-delay: 360ms;">by Friday<span class="ml-1 font-mono text-[10px] font-semibold uppercase not-italic tracking-wide text-[#6F4B08]">
+<span class="sr-only"> (</span>deadline<span class="sr-only">)</span>
+</span>
+</mark>
+</span>.</p>
+</div>
+</div>
+</div>
+<dl class="paper-slip rounded-[3px] border border-dashed border-[#292827]/70 px-4 text-sm">
+<div class="flex items-baseline justify-between gap-4 border-b border-dashed border-[#292827]/20 py-2.5 last:border-b-0">
+<dt class="text-[#66625C]">Order</dt>
+<dd class="text-right font-semibold text-[#292827]">Confirm the TechFest venue</dd>
+</div>
+<div class="flex items-baseline justify-between gap-4 border-b border-dashed border-[#292827]/20 py-2.5 last:border-b-0">
+<dt class="text-[#66625C]">Chef</dt>
+<dd class="text-right font-semibold text-[#292827]">Rahul Sharma</dd>
+</div>
+<div class="flex items-baseline justify-between gap-4 border-b border-dashed border-[#292827]/20 py-2.5 last:border-b-0">
+<dt class="text-[#66625C]">Deadline</dt>
+<dd class="text-right font-semibold text-[#292827]">Jan 8</dd>
+</div>
+<div class="flex items-baseline justify-between gap-4 border-b border-dashed border-[#292827]/20 py-2.5 last:border-b-0">
+<dt class="text-[#66625C]">Project</dt>
+<dd class="text-right font-semibold text-[#292827]">TechFest '26</dd>
+</div>
+</dl>
+</div>
+</div>
+</li>
+<li class="scroll-mt-[8.25rem] grid gap-4 border-b border-[#292827]/15 py-8 last:border-b-0 last:pb-0 md:grid-cols-2 md:items-center md:gap-10 lg:py-12">
+<div>
+<h3 class="font-editorial text-[1.65rem] leading-[1.12] text-[#292827] sm:text-3xl">You approve it. It prints.</h3>
+<p class="mt-2 text-base leading-[1.6] text-[#54514C]">Nothing reaches the Kitchen without your say. Then the ticket lands in To Do, with a name on it.</p>
+</div>
+<div>
+<div>
+<div aria-hidden="true">
+<div class="grid grid-cols-3">
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#B03227]">To Do</span>
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#66625C]">In Progress</span>
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#66625C]">Served</span>
+</div>
+<div class="grid h-2 grid-cols-3 overflow-hidden rounded-[2px] bg-[#292827]">
+<span class="transition-colors duration-300 bg-[#C83E32]">
+</span>
+<span class="transition-colors duration-300">
+</span>
+<span class="transition-colors duration-300">
+</span>
+</div>
+</div>
+<div class="mr-1 overflow-x-clip px-0.5 pb-1">
+<div style="clip-path: inset(0% -4% -10% 0%); transform: none;">
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[3px_3px_0px_#292827] p-3.5">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-111</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#EAE0C8] text-[#292827] border-[#292827]/15">Normal</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug">Confirm the TechFest venue</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">TechFest '26</p>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Rahul Sharma" aria-label="Rahul Sharma" class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#292827] text-[#F5EEDC] border-[#292827]">RS</span>
+<span class="text-xs text-[#292827] truncate">Rahul Sharma</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Jan 8</span>
+</div>
+</article>
+</div>
+</div>
+<span class="sr-only">This order is now in To Do.</span>
+</div>
+</div>
+</li>
+<li class="scroll-mt-[8.25rem] grid gap-4 border-b border-[#292827]/15 py-8 last:border-b-0 last:pb-0 md:grid-cols-2 md:items-center md:gap-10 lg:py-12">
+<div>
+<h3 class="font-editorial text-[1.65rem] leading-[1.12] text-[#292827] sm:text-3xl">Everyone can see it cooking.</h3>
+<p class="mt-2 text-base leading-[1.6] text-[#54514C]">The chef moves it to In Progress. Nobody has to ask in the chat whether it is being handled.</p>
+</div>
+<div>
+<div>
+<div aria-hidden="true">
+<div class="grid grid-cols-3">
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#66625C]">To Do</span>
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#B03227]">In Progress</span>
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#66625C]">Served</span>
+</div>
+<div class="grid h-2 grid-cols-3 overflow-hidden rounded-[2px] bg-[#292827]">
+<span class="transition-colors duration-300">
+</span>
+<span class="transition-colors duration-300 bg-[#C83E32]">
+</span>
+<span class="transition-colors duration-300">
+</span>
+</div>
+</div>
+<div class="mr-1 overflow-x-clip px-0.5 pb-1">
+<div>
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[3px_3px_0px_#292827] p-3.5">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-111</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#EAE0C8] text-[#292827] border-[#292827]/15">Normal</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug">Confirm the TechFest venue</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">TechFest '26</p>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Rahul Sharma" aria-label="Rahul Sharma" class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#292827] text-[#F5EEDC] border-[#292827]">RS</span>
+<span class="text-xs text-[#292827] truncate">Rahul Sharma</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Jan 8</span>
+</div>
+</article>
+</div>
+</div>
+<span class="sr-only">This order is now In Progress.</span>
+</div>
+</div>
+</li>
+<li class="scroll-mt-[8.25rem] grid gap-4 border-b border-[#292827]/15 py-8 last:border-b-0 last:pb-0 md:grid-cols-2 md:items-center md:gap-10 lg:py-12">
+<div>
+<h3 class="font-editorial text-[1.65rem] leading-[1.12] text-[#292827] sm:text-3xl">Served.</h3>
+<p class="mt-2 text-base leading-[1.6] text-[#54514C]">Stamped, and off everyone’s mind. That is one order. Your event has fifty.</p>
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#B03227] hover:text-[#9E2A20]" href="/app/kitchen" data-discover="true">See the real Kitchen<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+<div>
+<div>
+<div aria-hidden="true">
+<div class="grid grid-cols-3">
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#66625C]">To Do</span>
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#66625C]">In Progress</span>
+<span class="py-1.5 text-center font-mono text-[11px] font-semibold uppercase tracking-wide transition-colors duration-300 text-[#B03227]">Served</span>
+</div>
+<div class="grid h-2 grid-cols-3 overflow-hidden rounded-[2px] bg-[#292827]">
+<span class="transition-colors duration-300">
+</span>
+<span class="transition-colors duration-300">
+</span>
+<span class="transition-colors duration-300 bg-[#C83E32]">
+</span>
+</div>
+</div>
+<div class="mr-1 overflow-x-clip px-0.5 pb-1">
+<div>
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[2px_2px_0px_rgba(41,40,39,0.45)] p-3.5">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-111</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#EAE0C8] text-[#292827] border-[#292827]/15">Normal</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug line-through decoration-[#C83E32]/70">Confirm the TechFest venue</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">TechFest '26</p>
+<span class="-my-2 shrink-0 translate-y-1" aria-hidden="true">
+<span class="ink inline-flex items-center justify-center rounded-[4px] font-mono font-bold uppercase leading-tight select-none border-[#B8352A] text-[#B8352A] px-2.5 py-0.5 text-base border-[3px] tracking-[0.16em]" style="transform-origin: 50% 50%; opacity: 0.92; transform: rotate(-7deg);">Served</span>
+</span>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Rahul Sharma" aria-label="Rahul Sharma" class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#EAE0C8] text-[#292827] border-[#292827]/30">RS</span>
+<span class="text-xs text-[#292827] truncate">Rahul Sharma</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Jan 8</span>
+</div>
+</article>
+</div>
+</div>
+<span class="sr-only">This order is now Served.</span>
+</div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section id="kitchen-preview" class="py-16 sm:py-24 lg:py-32 border-b border-[#292827]/15">
+<div class="page-x">
+<div class="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end">
+<div class="lg:col-span-7">
+<p class="mb-5 flex items-center gap-3 text-sm font-medium lg:mb-7 text-[#54514C]">
+<span class="font-mono text-xs text-[#B03227]">03</span>
+<span class="h-px w-8 bg-[#292827]/35" aria-hidden="true">
+</span>The kitchen</p>
+<h2 class="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-balance lg:text-[clamp(3rem,4.2vw,4.75rem)] text-[#292827]">Bring every order into one kitchen.</h2>
+</div>
+<div class="lg:col-span-4 lg:col-start-9">
+<p class="text-base text-[#54514C] leading-[1.6] lg:text-lg">Every task is an order with a clear owner, priority, and deadline. Filter by club project, move tickets across the line, or simulate a rush and see if you can keep up.</p>
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#B03227] hover:text-[#9E2A20]" href="/app/kitchen" data-discover="true">Open the real Kitchen<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+</div>
+<div class="mt-10 rounded-[6px] border-2 lg:mt-14 border-[#292827] bg-[#FAF6EC] shadow-[6px_6px_0px_#292827] overflow-hidden">
+<div class="border-b border-[#292827]/15 bg-[#EAE0C8]/65 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+<div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter preview orders by project">
+<button type="button" role="tab" aria-selected="true" class="tap relative rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer text-[#F5EEDC]">
+<span class="absolute inset-0 rounded-[5px] bg-[#292827]" aria-hidden="true" style="opacity: 1;">
+</span>
+<span class="relative z-10">All Projects</span>
+</button>
+<button type="button" role="tab" aria-selected="false" class="tap relative rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer bg-[#FAF6EC] text-[#292827] border border-[#292827]/20 hover:bg-[#F5EEDC]">
+<span class="relative z-10">TechFest '26</span>
+</button>
+<button type="button" role="tab" aria-selected="false" class="tap relative rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer bg-[#FAF6EC] text-[#292827] border border-[#292827]/20 hover:bg-[#F5EEDC]">
+<span class="relative z-10">HackNight 4.0</span>
+</button>
+<button type="button" role="tab" aria-selected="false" class="tap relative rounded-[5px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer bg-[#FAF6EC] text-[#292827] border border-[#292827]/20 hover:bg-[#F5EEDC]">
+<span class="relative z-10">Design Sprint</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-2">
+<button type="button" class="inline-flex items-center justify-center font-medium transition-[background-color,box-shadow,translate] duration-150 cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none bg-[#292827] text-[#F5EEDC] border border-[#292827] hover:bg-[#3B3937] active:bg-[#1C1B1A] active:translate-y-[1px] min-h-8 py-1 max-lg:min-h-11 max-lg:text-sm px-3 text-xs gap-1.5 rounded-[5px]">
+<span class="inline-flex shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell-ring h-3.5 w-3.5" aria-hidden="true">
+<path d="M10.268 21a2 2 0 0 0 3.464 0">
+</path>
+<path d="M22 8c0-2.3-.8-4.3-2-6">
+</path>
+<path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326">
+</path>
+<path d="M4 2C2.8 3.7 2 5.7 2 8">
+</path>
+</svg>
+</span>
+<span>Simulate a rush</span>
+</button>
+<button type="button" class="inline-flex items-center justify-center font-medium transition-[background-color,box-shadow,translate] duration-150 cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none bg-transparent text-[#292827] border border-transparent hover:bg-[#292827]/8 active:bg-[#292827]/14 min-h-8 py-1 max-lg:min-h-11 max-lg:text-sm px-3 text-xs gap-1.5 rounded-[5px]">
+<span class="inline-flex shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw h-3.5 w-3.5" aria-hidden="true">
+<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8">
+</path>
+<path d="M3 3v5h5">
+</path>
+</svg>
+</span>
+<span>Reset demo</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-2 border-b border-[#292827]/15 px-4 py-3 sm:px-6 md:flex-row md:items-center md:gap-5">
+<p class="flex items-baseline gap-2 text-sm text-[#292827]">
+<span>Sample readiness</span>
+<span class="w-9 text-right font-editorial text-2xl leading-none tabular-nums">
+<span aria-hidden="true">74</span>
+<span class="sr-only">74</span>
+</span>
+<span class="font-semibold">Needs attention</span>
+</p>
+<div class="h-2.5 w-full overflow-hidden rounded-full bg-[#EAE0C8] md:max-w-52" aria-hidden="true">
+<div class="h-full w-full rounded-full transition-colors duration-300 bg-[#C48A1E]" style="transform: translateX(-26%);">
+</div>
+</div>
+<p class="min-h-5 text-sm text-[#54514C] md:ml-auto" aria-live="polite">
+</p>
+</div>
+<div class="p-3 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 bg-[#F5EEDC]/70">
+<div class="rounded-[8px] border border-[#292827]/15 bg-[#FAF6EC]/85 p-3.5 flex flex-col">
+<div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#292827]/12">
+<span class="inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-semibold bg-[#EAE0C8] text-[#292827]">To Do</span>
+<span class="font-mono text-xs font-semibold tabular-nums text-[#54514C]">2</span>
+</div>
+<div class="space-y-3 flex-1">
+<div style="clip-path: inset(-5% -4% -10%);">
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[3px_3px_0px_#292827] hover:-translate-y-0.5 p-3">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-101</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#F7E1DE] text-[#9E2A20] border-[#C83E32]/30">Rush</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug">Confirm auditorium AV &amp; mic check</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">TechFest '26</p>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Rahul S." aria-label="Rahul S." class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#292827] text-[#F5EEDC] border-[#292827]">RS</span>
+<span class="text-xs text-[#292827] truncate">Rahul S.</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Fri, 5 PM</span>
+</div>
+<button type="button" class="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer">
+<span>Start cooking</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3 w-3" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</button>
+</article>
+</div>
+<div style="clip-path: inset(-5% -4% -10%);">
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[3px_3px_0px_#292827] hover:-translate-y-0.5 p-3">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-102</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#F9EED6] text-[#875C0C] border-[#C48A1E]/35">High</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug">Publish hackathon registration form</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">HackNight 4.0</p>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Ananya K." aria-label="Ananya K." class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#292827] text-[#F5EEDC] border-[#292827]">AK</span>
+<span class="text-xs text-[#292827] truncate">Ananya K.</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Sat, 12 PM</span>
+</div>
+<button type="button" class="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer">
+<span>Start cooking</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3 w-3" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</button>
+</article>
+</div>
+</div>
+</div>
+<div class="rounded-[8px] border border-[#292827]/15 bg-[#FAF6EC]/85 p-3.5 flex flex-col">
+<div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#292827]/12">
+<span class="inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-semibold bg-[#F9EED6] text-[#875C0C]">In Progress</span>
+<span class="font-mono text-xs font-semibold tabular-nums text-[#54514C]">2</span>
+</div>
+<div class="space-y-3 flex-1">
+<div style="clip-path: inset(-5% -4% -10%);">
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[3px_3px_0px_#292827] hover:-translate-y-0.5 p-3">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-103</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#F9EED6] text-[#875C0C] border-[#C48A1E]/35">High</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug">Design sponsor deck &amp; booth map</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">TechFest '26</p>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Meera R." aria-label="Meera R." class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#292827] text-[#F5EEDC] border-[#292827]">MR</span>
+<span class="text-xs text-[#292827] truncate">Meera R.</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Thu, 8 PM</span>
+</div>
+<button type="button" class="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer">
+<span>Mark served</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3 w-3" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</button>
+</article>
+</div>
+<div style="clip-path: inset(-5% -4% -10%);">
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[3px_3px_0px_#292827] hover:-translate-y-0.5 p-3">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-104</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#EAE0C8] text-[#292827] border-[#292827]/15">Normal</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug">Order 120 participant lanyards</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">HackNight 4.0</p>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Kabir M." aria-label="Kabir M." class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#292827] text-[#F5EEDC] border-[#292827]">KM</span>
+<span class="text-xs text-[#292827] truncate">Kabir M.</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Mon, 2 PM</span>
+</div>
+<button type="button" class="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer">
+<span>Mark served</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3 w-3" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</button>
+</article>
+</div>
+</div>
+</div>
+<div class="rounded-[8px] border border-[#292827]/15 bg-[#FAF6EC]/85 p-3.5 flex flex-col">
+<div class="flex items-center justify-between mb-3 pb-2.5 border-b border-[#292827]/12">
+<span class="inline-flex items-center rounded-[4px] px-2.5 py-0.5 text-xs font-semibold bg-[#DFEDE4] text-[#22543A]">Served</span>
+<span class="font-mono text-xs font-semibold tabular-nums text-[#54514C]">2</span>
+</div>
+<div class="space-y-3 flex-1">
+<div style="clip-path: inset(-5% -4% -10%);">
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[2px_2px_0px_rgba(41,40,39,0.45)] hover:-translate-y-0.5 p-3">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-105</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#EAE0C8] text-[#292827] border-[#292827]/15">Normal</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug line-through decoration-[#C83E32]/70">Lock keynote speaker travel dates</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">TechFest '26</p>
+<span class="-my-2 shrink-0 translate-y-1" aria-hidden="true">
+<span class="ink inline-flex items-center justify-center rounded-[4px] font-mono font-bold uppercase leading-tight select-none border-[#B8352A] text-[#B8352A] px-2.5 py-0.5 text-base border-[3px] tracking-[0.16em]" style="transform-origin: 50% 50%; opacity: 0.92; transform: rotate(-7deg);">Served</span>
+</span>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Diya P." aria-label="Diya P." class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#EAE0C8] text-[#292827] border-[#292827]/30">DP</span>
+<span class="text-xs text-[#292827] truncate">Diya P.</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Done</span>
+</div>
+<button type="button" class="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer">
+<span>Reopen order</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3 w-3" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</button>
+</article>
+</div>
+<div style="clip-path: inset(-5% -4% -10%);">
+<article class="paper-slip group relative border border-[#292827] rounded-[3px] transition-all duration-150 shadow-[2px_2px_0px_rgba(41,40,39,0.45)] hover:-translate-y-0.5 p-3">
+<div class="flex items-center justify-between gap-2 mb-2">
+<span class="font-mono text-[11px] font-semibold tracking-wider text-[#54514C]">#ORD-106</span>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#EAE0C8] text-[#292827] border-[#292827]/15">Normal</span>
+</div>
+<h4 class="text-sm font-semibold text-[#292827] leading-snug line-through decoration-[#C83E32]/70">Finalize Figma workshop starter kit</h4>
+<div class="mt-1 flex items-center justify-between gap-2">
+<p class="min-w-0 truncate text-xs font-medium text-[#66625C]">Design Sprint</p>
+<span class="-my-2 shrink-0 translate-y-1" aria-hidden="true">
+<span class="ink inline-flex items-center justify-center rounded-[4px] font-mono font-bold uppercase leading-tight select-none border-[#B8352A] text-[#B8352A] px-2.5 py-0.5 text-base border-[3px] tracking-[0.16em]" style="transform-origin: 50% 50%; opacity: 0.92; transform: rotate(-7deg);">Served</span>
+</span>
+</div>
+<div class="perforation mt-3" aria-hidden="true">
+</div>
+<div class="pt-2.5 flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span title="Meera R." aria-label="Meera R." class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-6 w-6 text-[10px] bg-[#EAE0C8] text-[#292827] border-[#292827]/30">MR</span>
+<span class="text-xs text-[#292827] truncate">Meera R.</span>
+</div>
+<span class="inline-flex items-center gap-1 font-mono text-[11px] text-[#54514C] shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar h-3 w-3 text-[#C83E32]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+</svg>Done</span>
+</div>
+<button type="button" class="tap press mt-2.5 w-full inline-flex items-center justify-between px-2.5 py-1.5 rounded-[4px] bg-[#EAE0C8]/70 hover:bg-[#C83E32] text-[#292827] hover:text-[#F5EEDC] text-xs font-medium cursor-pointer">
+<span>Reopen order</span>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3 w-3" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</button>
+</article>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="features" class="overflow-x-clip border-b border-[#292827]/15 bg-[#FAF6EC]/60 py-16 sm:py-24 lg:py-32">
+<div class="page-x grid gap-x-16 gap-y-8 lg:grid-cols-12">
+<div class="lg:col-span-5">
+<p class="mb-5 flex items-center gap-3 text-sm font-medium lg:mb-7 text-[#54514C]">
+<span class="font-mono text-xs text-[#B03227]">04</span>
+<span class="h-px w-8 bg-[#292827]/35" aria-hidden="true">
+</span>The crew</p>
+<h2 class="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-[#292827] lg:text-[clamp(2.6rem,3.6vw,4rem)]">Everyone has a role. Everyone has an order.</h2>
+<p class="mt-5 max-w-md text-base leading-[1.6] text-[#54514C] lg:text-lg">See who is carrying too much before burnout hits. Workload stays visible across every project and event.</p>
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#B03227] hover:text-[#9E2A20]" href="/app/crew" data-discover="true">Meet the demo crew<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+<ul class="border-t border-[#292827] lg:col-span-7">
+<li class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 border-b border-[#292827]/20 py-5 sm:grid-cols-[auto_1fr_13rem] sm:gap-x-6 lg:py-7" style="transform: none;">
+<span title="Rahul Sharma" aria-label="Rahul Sharma" class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-9 w-9 text-xs bg-[#292827] text-[#F5EEDC] border-[#292827]">RS</span>
+<div class="min-w-0">
+<h3 class="font-editorial text-2xl leading-tight text-[#292827] lg:text-[1.75rem]">Rahul Sharma</h3>
+<p class="mt-1 text-sm text-[#54514C] lg:text-base">Logistics Lead, on <span class="font-medium text-[#292827]">Auditorium AV &amp; stage power</span>
+</p>
+</div>
+<div class="max-sm:col-span-2">
+<div class="w-full">
+<div class="flex items-center justify-between gap-2 mb-1.5 font-mono text-[11px] tabular-nums">
+<span class="uppercase tracking-wider text-[#66625C]">Active 3 / 5</span>
+<span class="font-semibold uppercase tracking-wider text-[#292827]">BALANCED</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5 h-2" role="img" aria-label="Workload 3 out of 5, status BALANCED">
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#292827] border-[#292827]" style="animation-delay: 0ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#292827] border-[#292827]" style="animation-delay: 45ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#292827] border-[#292827]" style="animation-delay: 90ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+</div>
+</div>
+</div>
+</li>
+<li class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 border-b border-[#292827]/20 py-5 sm:grid-cols-[auto_1fr_13rem] sm:gap-x-6 lg:py-7" style="transform: none;">
+<span title="Meera Rao" aria-label="Meera Rao" class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-9 w-9 text-xs bg-[#C83E32] text-[#F5EEDC] border-[#292827]">MR</span>
+<div class="min-w-0">
+<h3 class="font-editorial text-2xl leading-tight text-[#292827] lg:text-[1.75rem]">Meera Rao</h3>
+<p class="mt-1 text-sm text-[#54514C] lg:text-base">Design Lead, on <span class="font-medium text-[#292827]">Sponsor deck &amp; wayfinding</span>
+</p>
+</div>
+<div class="max-sm:col-span-2">
+<div class="w-full">
+<div class="flex items-center justify-between gap-2 mb-1.5 font-mono text-[11px] tabular-nums">
+<span class="uppercase tracking-wider text-[#66625C]">Active 4 / 5</span>
+<span class="font-semibold uppercase tracking-wider text-[#875C0C]">HEAVY</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5 h-2" role="img" aria-label="Workload 4 out of 5, status HEAVY">
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#C48A1E] border-[#875C0C]" style="animation-delay: 0ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#C48A1E] border-[#875C0C]" style="animation-delay: 45ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#C48A1E] border-[#875C0C]" style="animation-delay: 90ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#C48A1E] border-[#875C0C]" style="animation-delay: 135ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+</div>
+</div>
+</div>
+</li>
+<li class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 border-b border-[#292827]/20 py-5 sm:grid-cols-[auto_1fr_13rem] sm:gap-x-6 lg:py-7" style="transform: none;">
+<span title="Ananya Kulkarni" aria-label="Ananya Kulkarni" class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-9 w-9 text-xs bg-[#292827] text-[#F5EEDC] border-[#292827]">AK</span>
+<div class="min-w-0">
+<h3 class="font-editorial text-2xl leading-tight text-[#292827] lg:text-[1.75rem]">Ananya Kulkarni</h3>
+<p class="mt-1 text-sm text-[#54514C] lg:text-base">Web &amp; Registrations, on <span class="font-medium text-[#292827]">Registration page &amp; poster QR code</span>
+</p>
+</div>
+<div class="max-sm:col-span-2">
+<div class="w-full">
+<div class="flex items-center justify-between gap-2 mb-1.5 font-mono text-[11px] tabular-nums">
+<span class="uppercase tracking-wider text-[#66625C]">Active 2 / 5</span>
+<span class="font-semibold uppercase tracking-wider text-[#292827]">BALANCED</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5 h-2" role="img" aria-label="Workload 2 out of 5, status BALANCED">
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#292827] border-[#292827]" style="animation-delay: 0ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#292827] border-[#292827]" style="animation-delay: 45ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+</div>
+</div>
+</div>
+</li>
+<li class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-4 border-b border-[#292827]/20 py-5 sm:grid-cols-[auto_1fr_13rem] sm:gap-x-6 lg:py-7" style="transform: none;">
+<span title="Kabir Mehta" aria-label="Kabir Mehta" class="inline-flex shrink-0 items-center justify-center rounded-full border font-mono font-semibold uppercase select-none h-9 w-9 text-xs bg-[#292827] text-[#F5EEDC] border-[#292827]">KM</span>
+<div class="min-w-0">
+<h3 class="font-editorial text-2xl leading-tight text-[#292827] lg:text-[1.75rem]">Kabir Mehta</h3>
+<p class="mt-1 text-sm text-[#54514C] lg:text-base">Operations, on <span class="font-medium text-[#292827]">Lanyards &amp; volunteer shift sheet</span>
+</p>
+</div>
+<div class="max-sm:col-span-2">
+<div class="w-full">
+<div class="flex items-center justify-between gap-2 mb-1.5 font-mono text-[11px] tabular-nums">
+<span class="uppercase tracking-wider text-[#66625C]">Active 2 / 5</span>
+<span class="font-semibold uppercase tracking-wider text-[#292827]">BALANCED</span>
+</div>
+<div class="grid grid-cols-5 gap-1.5 h-2" role="img" aria-label="Workload 2 out of 5, status BALANCED">
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#292827] border-[#292827]" style="animation-delay: 0ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 fill-in bg-[#292827] border-[#292827]" style="animation-delay: 45ms;">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+<span class="rounded-[2px] border transition-colors duration-300 bg-[#EAE0C8]/75 border-[#292827]/20">
+</span>
+</div>
+</div>
+</div>
+</li>
+</ul>
+</div>
+</section>
+<section id="front-of-house" class="overflow-x-clip border-b border-[#292827]/15 py-16 sm:py-24 lg:py-32">
+<div class="page-x">
+<div class="grid gap-x-12 gap-y-5 lg:grid-cols-12 lg:items-end">
+<div class="lg:col-span-8">
+<p class="mb-5 flex items-center gap-3 text-sm font-medium lg:mb-7 text-[#54514C]">
+<span class="font-mono text-xs text-[#B03227]">05</span>
+<span class="h-px w-8 bg-[#292827]/35" aria-hidden="true">
+</span>Front of house</p>
+<h2 class="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-[#292827] lg:text-[clamp(3rem,4.2vw,4.75rem)]">The work is half of it. Then there is the event.</h2>
+</div>
+<p class="max-w-md text-base leading-[1.6] text-[#54514C] lg:col-span-4 lg:text-lg">Every project carries its date, its place and its registrations, right beside the orders that get it ready.</p>
+</div>
+<div class="mt-12 grid items-center gap-x-16 gap-y-8 lg:mt-20 lg:grid-cols-12">
+<div class="min-w-0 lg:order-2 lg:col-span-4">
+<h3 class="font-editorial text-[1.9rem] leading-[1.05] tracking-[-0.025em] text-[#292827] lg:text-[clamp(2.1rem,2.8vw,3rem)]">Pick a day that is really free.</h3>
+<p class="mt-4 max-w-md text-base leading-[1.6] text-[#54514C] lg:text-lg">ORDER UP knows the public holidays in your state and the exam weeks you add. It warns you when a date or deadline lands on one, and never moves anything for you.</p>
+<p class="mt-4 max-w-md text-base leading-[1.6] text-[#54514C] lg:text-lg">Then put it all on your calendar: one click for the event day in Google, or a file with every deadline for any calendar app.</p>
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#B03227] hover:text-[#9E2A20]" href="/app" data-discover="true">Check the demo event's dates<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+<div class="min-w-0 lg:col-span-8">
+<div class="paper-slip border border-[#292827] shadow-[6px_6px_0px_#292827] lg:shadow-[8px_8px_0px_#292827]">
+<div class="flex items-baseline justify-between gap-3 bg-[#C83E32] px-4 py-3 text-[#FAF6EC] sm:px-6">
+<p class="shrink-0 font-editorial text-xl sm:text-2xl">January 2027</p>
+<p class="text-right text-xs sm:text-sm">Tap a day to move the event</p>
+</div>
+<div class="p-2 sm:p-5">
+<div class="grid grid-cols-7" aria-hidden="true">
+<span class="pb-2 text-center text-xs font-medium text-[#66625C] sm:text-left sm:pl-2.5">Mon</span>
+<span class="pb-2 text-center text-xs font-medium text-[#66625C] sm:text-left sm:pl-2.5">Tue</span>
+<span class="pb-2 text-center text-xs font-medium text-[#66625C] sm:text-left sm:pl-2.5">Wed</span>
+<span class="pb-2 text-center text-xs font-medium text-[#66625C] sm:text-left sm:pl-2.5">Thu</span>
+<span class="pb-2 text-center text-xs font-medium text-[#66625C] sm:text-left sm:pl-2.5">Fri</span>
+<span class="pb-2 text-center text-xs font-medium text-[#66625C] sm:text-left sm:pl-2.5">Sat</span>
+<span class="pb-2 text-center text-xs font-medium text-[#66625C] sm:text-left sm:pl-2.5">Sun</span>
+</div>
+<div role="group" aria-label="Choose a day for the sample event" class="grid grid-cols-7 border-t border-l border-[#292827]/15">
+<span class="border-r border-b border-[#292827]/15" style="grid-column: span 4;">
+</span>
+<button type="button" disabled="" aria-pressed="false" aria-label="1 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">1</span>
+</button>
+<button type="button" disabled="" aria-pressed="false" aria-label="2 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">2</span>
+</button>
+<button type="button" disabled="" aria-pressed="false" aria-label="3 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">3</span>
+</button>
+<button type="button" disabled="" aria-pressed="false" aria-label="4 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">4</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="5 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">5</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="6 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">6</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="7 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">7</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="8 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">8</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="9 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">9</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="10 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">10</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="11 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">11</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="12 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">12</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="13 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">13</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="14 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">14</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="15 January, Pongal" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F7E1DE]">
+<span class="text-sm tabular-nums sm:text-base">15</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#9E2A20]">Pongal</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C83E32]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="16 January, Thiruvalluvar Day" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F7E1DE]">
+<span class="text-sm tabular-nums sm:text-base">16</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#9E2A20]">Thiruvalluvar Day</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C83E32]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="17 January, Uzhavar Thirunal" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F7E1DE]">
+<span class="text-sm tabular-nums sm:text-base">17</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#9E2A20]">Uzhavar Thirunal</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C83E32]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="18 January, Exam week" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F9EED6]">
+<span class="text-sm tabular-nums sm:text-base">18</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#875C0C]">Exam week</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C48A1E]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="19 January, Exam week" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F9EED6]">
+<span class="text-sm tabular-nums sm:text-base">19</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#875C0C]">Exam week</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C48A1E]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="20 January, Exam week" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F9EED6]">
+<span class="text-sm tabular-nums sm:text-base">20</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#875C0C]">Exam week</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C48A1E]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="21 January, Exam week" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F9EED6]">
+<span class="text-sm tabular-nums sm:text-base">21</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#875C0C]">Exam week</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C48A1E]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="22 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">22</span>
+</button>
+<button type="button" aria-pressed="true" aria-label="23 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="absolute -inset-px z-10 border-[3px] border-[#292827]" aria-hidden="true" style="opacity: 1;">
+</span>
+<span class="text-sm tabular-nums sm:text-base font-bold">23</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="24 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">24</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="25 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">25</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="26 January, Republic Day" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem] bg-[#F7E1DE]">
+<span class="text-sm tabular-nums sm:text-base">26</span>
+<span class="mt-1 hidden max-w-full truncate pr-1 text-xs sm:block text-[#9E2A20]">Republic Day</span>
+<span class="mt-1 h-1.5 w-1.5 rounded-full sm:hidden bg-[#C83E32]" aria-hidden="true">
+</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="27 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">27</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="28 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">28</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="29 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">29</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="30 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">30</span>
+</button>
+<button type="button" aria-pressed="false" aria-label="31 January" class="relative flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-start border-r border-b border-[#292827]/15 pt-2 text-[#292827] transition-colors hover:bg-[#EAE0C8] disabled:cursor-default disabled:text-[#292827]/35 disabled:hover:bg-transparent sm:min-h-[4.6rem] sm:items-start sm:pt-2.5 sm:pl-2.5 xl:min-h-[5.2rem]">
+<span class="text-sm tabular-nums sm:text-base">31</span>
+</button>
+</div>
+<div role="status" class="flex min-h-[7.25rem] items-start gap-3 px-2 pt-4 pb-2 sm:min-h-[4.75rem] sm:px-1">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-check mt-0.5 h-5 w-5 shrink-0 text-[#2F6F4E]" aria-hidden="true">
+<path d="M8 2v4">
+</path>
+<path d="M16 2v4">
+</path>
+<rect width="18" height="18" x="3" y="4" rx="2">
+</rect>
+<path d="M3 10h18">
+</path>
+<path d="m9 16 2 2 4-4">
+</path>
+</svg>
+<p class="text-base leading-snug text-[#54514C]">
+<span class="font-semibold text-[#292827]">23 January is clear.</span> 19 days away, 10 of them working.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-16 grid gap-x-16 gap-y-12 lg:mt-32 lg:grid-cols-12">
+<div class="lg:col-span-4 lg:pt-6">
+<h3 class="font-editorial text-[1.9rem] leading-[1.05] tracking-[-0.025em] text-[#292827] lg:text-[clamp(2.1rem,2.8vw,3rem)]">One link in. A poster out.</h3>
+<p class="mt-4 max-w-md text-base leading-[1.6] text-[#54514C] lg:text-lg">Paste your sign-up form once. ORDER UP makes a QR code, checks that it scans, and lays out a poster with the event name and instructions, ready to print.</p>
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#B03227] hover:text-[#9E2A20]" href="/app" data-discover="true">Make a code for the demo event<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+<div class="relative z-10 mx-auto mt-10 max-w-[19rem] origin-top border border-[#292827] bg-[#FAF6EC] px-6 pt-9 pb-6 text-center shadow-[6px_6px_0px_#292827] lg:ml-0 lg:max-w-[21rem] xl:ml-10" style="transform: rotate(-2deg);">
+<span class="absolute top-3 left-1/2 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-[#292827] bg-[#C83E32]" aria-hidden="true">
+</span>
+<p class="font-editorial text-4xl leading-none text-[#292827]">TechFest '26</p>
+<p class="mt-2 text-sm text-[#54514C]">23 January, Anna Auditorium</p>
+<img alt="Sample QR code. It opens a short note, not a real form." width="220" height="220" loading="lazy" class="mx-auto mt-5 h-auto w-[78%]" src="/landing/sample-qr.svg">
+<p class="mt-5 text-lg font-semibold text-[#292827]">Scan to register</p>
+<p class="text-sm text-[#54514C]">Bring your college ID.</p>
+</div>
+</div>
+<div class="min-w-0 lg:col-span-8">
+<div class="bleed-right relative border-y border-l border-[#292827] max-lg:ml-[calc(var(--edge)*-1)]">
+<div class="overflow-hidden">
+<img alt="Map of the VIT Vellore campus with a pin on Anna Auditorium" width="1000" height="495" loading="lazy" class="h-auto w-full max-sm:w-[160%] max-sm:max-w-none" src="/landing/venue-map.svg">
+</div>
+<span class="absolute top-[48.1%] left-[36.6%] -mt-10 -ml-5 max-sm:left-[58.5%]" aria-hidden="true" style="opacity: 1; transform: none;">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-10 w-10 fill-[#C83E32] text-[#292827]" aria-hidden="true">
+<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0">
+</path>
+<circle cx="12" cy="10" r="3">
+</circle>
+</svg>
+</span>
+</div>
+<div class="mt-3 flex flex-wrap items-start justify-between gap-x-10 gap-y-3 text-sm text-[#54514C]">
+<p class="flex items-center gap-2 text-base text-[#292827]">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cloud-sun h-5 w-5 text-[#C48A1E]" aria-hidden="true">
+<path d="M12 2v2">
+</path>
+<path d="m4.93 4.93 1.41 1.41">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="m19.07 4.93-1.41 1.41">
+</path>
+<path d="M15.947 12.65a4 4 0 0 0-5.925-4.128">
+</path>
+<path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z">
+</path>
+</svg>Example forecast: 19 to 31°C, 6% chance of rain</p>
+<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="tap underline">© OpenStreetMap contributors</a>
+</div>
+<div class="mt-8 lg:mt-10 lg:max-w-lg">
+<h3 class="font-editorial text-[1.9rem] leading-[1.05] tracking-[-0.025em] text-[#292827] lg:text-[clamp(2.1rem,2.8vw,3rem)]">Know the place before you get there.</h3>
+<p class="mt-4 max-w-md text-base leading-[1.6] text-[#54514C] lg:text-lg">Search for the campus or hall and pin it to the event. The address, the map and the event-day weather stay together, for everyone on the crew.</p>
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#B03227] hover:text-[#9E2A20]" href="/app" data-discover="true">Find a venue in the demo<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="kitchen-rush" class="py-16 sm:py-24 lg:py-32 bg-[#292827] text-[#F5EEDC] border-b border-[#292827]">
+<div class="page-x">
+<div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-x-16">
+<div class="lg:order-2 lg:col-span-5">
+<p class="mb-5 flex items-center gap-3 text-sm font-medium lg:mb-7 text-[#F5EEDC]/75">
+<span class="font-mono text-xs text-[#F3B0A8]">06</span>
+<span class="h-px w-8 bg-[#F5EEDC]/35" aria-hidden="true">
+</span>Kitchen rush</p>
+<h2 class="font-editorial text-[clamp(2.1rem,9vw,3rem)] leading-[1.02] tracking-[-0.03em] text-[#F5EEDC] lg:text-[clamp(2.6rem,3.6vw,4rem)]">
+<span class="block">Before the big day, know where you stand.</span>
+</h2>
+<p class="mt-5 text-base text-[#F5EEDC]/80 leading-[1.6] max-w-xl lg:text-lg">Kitchen Rush turns your real orders, owners, and deadlines into an explainable readiness check, so club leads never walk into event morning guessing what is left.</p>
+<div class="mt-7 grid gap-x-8 gap-y-5 border-t border-[#F5EEDC]/20 pt-6 text-base sm:grid-cols-2">
+<div>
+<p class="font-semibold text-[#F5EEDC]">Clear blockers</p>
+<p class="mt-1 text-sm text-[#F5EEDC]/75 leading-relaxed">Spot unassigned orders and overdue deliverables before they cascade.</p>
+</div>
+<div>
+<p class="font-semibold text-[#F5EEDC]">Explainable score</p>
+<p class="mt-1 text-sm text-[#F5EEDC]/75 leading-relaxed">Every readiness indicator traces directly back to actual tasks on your board.</p>
+</div>
+</div>
+<div class="mt-4">
+<a class="group inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline decoration-1 underline-offset-4 text-[#F5EEDC] hover:text-[#F3B0A8]" href="/app/intelligence" data-discover="true">See how the demo event scores<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</a>
+</div>
+</div>
+<div class="lg:order-1 lg:col-span-7">
+<div class="rounded-[8px] border border-[#F5EEDC]/25 bg-[#FAF6EC] text-[#292827] p-4 sm:p-7 shadow-[6px_6px_0px_#C83E32] lg:p-10">
+<div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-dashed border-[#292827]/25">
+<div class="flex items-center gap-2">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flame h-4 w-4 text-[#C83E32]" aria-hidden="true">
+<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z">
+</path>
+</svg>
+<span class="text-sm font-semibold text-[#292827]">Sample readiness check</span>
+</div>
+</div>
+<div class="mt-5 flex flex-wrap items-end justify-between gap-4">
+<div>
+<p class="mb-3 text-sm text-[#66625C]">TechFest '26, 48h to kickoff</p>
+<p class="mt-1 font-editorial text-6xl leading-none text-[#292827] tabular-nums lg:text-8xl">
+<span aria-hidden="true">78</span>
+<span class="sr-only">78</span>
+<span class="text-3xl text-[#66625C]">%</span>
+</p>
+</div>
+<span class="inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 text-[11px] font-medium leading-tight tracking-wide font-mono uppercase bg-[#F9EED6] text-[#875C0C] border-[#C48A1E]/35">2 Items Need Attention</span>
+</div>
+<div class="h-2.5 w-full overflow-hidden rounded-full bg-[#EAE0C8] mt-4" aria-hidden="true">
+<div class="h-full w-full rounded-full transition-colors duration-300 bg-[#C48A1E]" style="transform: translateX(-22%);">
+</div>
+</div>
+<div class="mt-7 grid grid-cols-2 gap-2.5 sm:gap-3.5 text-sm">
+<div class="rounded-[6px] border border-[#292827]/15 bg-[#F5EEDC] p-3.5">
+<div class="flex items-center gap-1.5 text-[#2F6F4E] font-semibold">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check h-3.5 w-3.5" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<path d="m9 12 2 2 4-4">
+</path>
+</svg>
+<span>14 Orders Served</span>
+</div>
+<p class="mt-1 text-[#54514C]">Stage, speakers &amp; passes locked</p>
+</div>
+<div class="rounded-[6px] border border-[#292827]/15 bg-[#F5EEDC] p-3.5">
+<div class="flex items-center gap-1.5 text-[#292827] font-semibold">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-clock h-3.5 w-3.5 text-[#C48A1E]" aria-hidden="true">
+<path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5">
+</path>
+<path d="M16 2v4">
+</path>
+<path d="M8 2v4">
+</path>
+<path d="M3 10h5">
+</path>
+<path d="M17.5 17.5 16 16.3V14">
+</path>
+<circle cx="16" cy="16" r="6">
+</circle>
+</svg>
+<span>4 Outstanding</span>
+</div>
+<p class="mt-1 text-[#54514C]">Due within next 36 hours</p>
+</div>
+</div>
+<div class="mt-5 rounded-[6px] border border-[#C83E32]/30 bg-[#F7E1DE]/70 px-4 py-3 flex items-start gap-2.5 text-sm text-[#292827]">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-triangle-alert h-4 w-4 text-[#C83E32] shrink-0 mt-0.5" aria-hidden="true">
+<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3">
+</path>
+<path d="M12 9v4">
+</path>
+<path d="M12 17h.01">
+</path>
+</svg>
+<span>
+<strong>Attention:</strong> “Confirm backup mic battery pack” has no assigned chef yet.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="relative overflow-hidden border-b border-[#292827]/15 bg-[#EAE0C8]/75 py-20 sm:py-28 lg:py-36">
+<div class="pointer-events-none absolute inset-3 text-[#292827]/35 sm:inset-5" aria-hidden="true">
+<svg viewBox="0 0 24 24" class="absolute h-5 w-5 left-0 top-0" fill="none">
+<path d="M8 0v24M0 8h24" stroke="currentColor" stroke-width="1">
+</path>
+<circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1">
+</circle>
+</svg>
+<svg viewBox="0 0 24 24" class="absolute h-5 w-5 right-0 top-0 rotate-90" fill="none">
+<path d="M8 0v24M0 8h24" stroke="currentColor" stroke-width="1">
+</path>
+<circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1">
+</circle>
+</svg>
+<svg viewBox="0 0 24 24" class="absolute h-5 w-5 right-0 bottom-0 rotate-180" fill="none">
+<path d="M8 0v24M0 8h24" stroke="currentColor" stroke-width="1">
+</path>
+<circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1">
+</circle>
+</svg>
+<svg viewBox="0 0 24 24" class="absolute h-5 w-5 left-0 bottom-0 -rotate-90" fill="none">
+<path d="M8 0v24M0 8h24" stroke="currentColor" stroke-width="1">
+</path>
+<circle cx="8" cy="8" r="4" stroke="currentColor" stroke-width="1">
+</circle>
+</svg>
+</div>
+<div class="page-x relative grid items-end gap-x-12 gap-y-6 lg:grid-cols-12">
+<h2 class="font-editorial text-[clamp(2.7rem,12vw,4rem)] leading-[0.98] tracking-[-0.035em] text-[#292827] lg:col-span-8 lg:text-[clamp(4.5rem,6.6vw,8rem)]">Ready to run a tighter kitchen?</h2>
+<div class="lg:col-span-4 lg:pb-3">
+<span class="ink inline-flex items-center justify-center rounded-[4px] font-mono font-bold uppercase leading-tight select-none border-[#B8352A] text-[#B8352A] px-5 py-1.5 text-2xl sm:text-3xl border-4 tracking-[0.18em] max-lg:hidden" style="transform-origin: 50% 50%; opacity: 0.92; transform: rotate(-5deg);">Order up!</span>
+<p class="max-w-md text-lg leading-relaxed text-[#54514C] lg:mt-8">Step inside a working kitchen for student clubs, technical societies and college event teams. No login needed.</p>
+<a class="mt-7 inline-block max-sm:w-full max-sm:[&amp;&gt;button]:w-full" href="/app" data-discover="true">
+<button type="button" class="inline-flex items-center justify-center font-medium transition-[background-color,box-shadow,translate] duration-150 cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none bg-[#C83E32] text-[#F5EEDC] border border-[#292827] shadow-[3px_3px_0px_#292827] hover:bg-[#B03227] hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[4px_4px_0px_#292827] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#292827] h-12 px-6 text-base gap-2.5 rounded-[6px]">
+<span>Enter ORDER UP</span>
+<span class="inline-flex shrink-0">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right h-4 w-4" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="m12 5 7 7-7 7">
+</path>
+</svg>
+</span>
+</button>
+</a>
+</div>
+</div>
+</section>
+</main>
+<footer class="bg-[#292827] text-[#F5EEDC] pt-12 pb-[max(3rem,env(safe-area-inset-bottom))]">
+<div class="page-x">
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-[#F5EEDC]/15">
+<div class="sm:col-span-2">
+<div class="inline-flex items-center gap-2.5 select-none">
+<span class="inline-flex items-center justify-center rounded-[4px] border transition-transform duration-150 h-9 w-9 border-[#F5EEDC]/30 bg-[#C83E32] text-[#F5EEDC]" aria-hidden="true">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-utensils-crossed h-4 w-4" aria-hidden="true">
+<path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8">
+</path>
+<path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7">
+</path>
+<path d="m2.1 21.8 6.4-6.3">
+</path>
+<path d="m19 5-7 7">
+</path>
+</svg>
+</span>
+<div class="flex flex-col leading-none">
+<span class="font-editorial tracking-tight font-semibold text-xl text-[#F5EEDC]">ORDER <span class="text-[#C83E32]">UP</span>
+</span>
+<span class="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F5EEDC]/65">Club Kitchen OS</span>
+</div>
+</div>
+<p class="mt-3 text-sm text-[#F5EEDC]/75 max-w-md leading-relaxed">Tasks, crew, dates, venues and sign-ups for student clubs, technical societies and college event teams, run like a good kitchen.</p>
+</div>
+<div>
+<p class="text-sm font-semibold text-[#F5EEDC]/70 mb-3">Navigation</p>
+<ul class="lg:space-y-2 text-sm text-[#F5EEDC]/85">
+<li>
+<a href="#kitchen-preview" class="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors">Kitchen</a>
+</li>
+<li>
+<a href="#how-it-works" class="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors">How it works</a>
+</li>
+<li>
+<a href="#front-of-house" class="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors">Event planning</a>
+</li>
+<li>
+<a class="inline-flex items-center max-lg:min-h-11 hover:text-[#E8685C] transition-colors" href="/app" data-discover="true">Open Kitchen</a>
+</li>
+</ul>
+</div>
+<div>
+<p class="text-sm font-semibold text-[#F5EEDC]/70 mb-3">About</p>
+<ul class="space-y-2 text-sm text-[#F5EEDC]/80">
+<li>Runs in your browser, no login needed</li>
+<li>Demo Workspace: VIT Tech Collective</li>
+<li>Built with React, TypeScript &amp; Motion</li>
+<li>Campus map © <a href="https://www.openstreetmap.org/copyright" class="underline hover:text-[#E8685C]">OpenStreetMap contributors</a>
+</li>
+</ul>
+</div>
+</div>
+<div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#F5EEDC]/60">
+<p>© 2027 ORDER UP. Built for student organisations.</p>
+<p class="font-mono">PLAN IT. ASSIGN IT. TRACK IT. SERVE IT.</p>
+</div>
+</div>
+</footer>
+</div>
+<section aria-label="Notifications alt+T" tabindex="-1" aria-live="polite" aria-relevant="additions text" aria-atomic="false" data-react-aria-top-layer="true">
+</section>

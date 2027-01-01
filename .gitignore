@@ -31,3 +31,11 @@ Desktop.ini
 *.suo
 
 advert/
+
+# Browser test output
+test-results/
+playwright-report/
+
+# Recorded fresh on each machine by npm run landing:reference (only the Windows set is kept here)
+tests/browser/**/baselines/linux/
+tests/browser/**/baselines/darwin/
