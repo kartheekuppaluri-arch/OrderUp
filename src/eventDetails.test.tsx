@@ -1,13 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { readFileSync } from 'node:fs';
-import { AppRoutes } from './App';
+import { AppRoutes, DemoKitchen } from './App';
 import { useHolidayStore } from '@/store/useHolidayStore';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { clearWeatherCache } from '@/services/weatherService';
 import { addDaysToIsoDate } from '@/utils/dateUtils';
+
+// The kitchen is downloaded separately; have it here before each test looks at it
+beforeAll(() => DemoKitchen.preload());
 
 const kitchen = () => useKitchenStore.getState();
 const techfest = () => kitchen().projects[0];

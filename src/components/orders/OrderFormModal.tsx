@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Sparkles, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Order, OrderPriority } from '@/types';
@@ -7,6 +7,7 @@ import { Button } from '@/components/shared/Button';
 import { DateNote } from '@/components/shared/DateNote';
 import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { changedFields } from '@/utils/changedFields';
 import { recommendChefsForOrder } from '@/utils/smartAssignment';
 import { orderFormSchema } from '@/utils/validation';
 
@@ -45,7 +46,12 @@ export function OrderFormModal({
   const [showRecommendations, setShowRecommendations] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Filled in once per opening. A change made elsewhere meanwhile must not wipe what is being typed.
+  const filledFor = useRef<string | null>(null);
   useEffect(() => {
+    const opening = open ? (order?.id ?? 'new') : null;
+    if (filledFor.current === opening) return;
+    filledFor.current = opening;
     if (!open) return;
     if (order) {
       setTitle(order.title);
@@ -107,7 +113,7 @@ export function OrderFormModal({
 
     try {
       if (order) {
-        updateOrder(order.id, parsed.data);
+        updateOrder(order.id, changedFields(order, parsed.data));
         toast.success(`Updated ${order.ticketNumber}.`);
       } else {
         const created = createOrder(parsed.data);

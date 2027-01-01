@@ -5,6 +5,7 @@ import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
 import { DateNote } from '@/components/shared/DateNote';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { changedFields } from '@/utils/changedFields';
 import { addDaysToIsoDate, getTodayIsoDate } from '@/utils/dateUtils';
 import { projectFormSchema } from '@/utils/validation';
 
@@ -85,7 +86,7 @@ export function ProjectFormModal({ open, onClose, project, onSetUpEvent }: Proje
     }
 
     if (project) {
-      updateProject(project.id, parsed.data);
+      updateProject(project.id, changedFields(project, parsed.data));
       toast.success(`Updated project "${parsed.data.name}".`);
     } else {
       const created = createProject(parsed.data);

@@ -6,6 +6,7 @@ import { paper } from '@/utils/motion';
 import { Sidebar } from './Sidebar';
 import { BottomNavigation } from './BottomNavigation';
 import { RecoveryNotice } from './RecoveryNotice';
+import { SaveProblemNotice } from './SaveProblemNotice';
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -23,6 +24,7 @@ export function AppShell() {
       <main className="flex-1 min-w-0">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 lg:pt-10 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10">
           <RecoveryNotice />
+          <SaveProblemNotice />
           <motion.div
             key={pathname}
             initial={hasNavigated.current ? { opacity: 0, y: 8 } : false}

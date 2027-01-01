@@ -39,7 +39,7 @@ export default defineConfig({
     { name: 'club', testMatch: 'club/**/*.spec.ts', fullyParallel: false },
   ],
   webServer: {
-    command: `node ./node_modules/vite/bin/vite.js preview --port ${PORT} --strictPort`,
+    command: `node ./node_modules/vite/bin/vite.js preview --port ${PORT} --strictPort --outDir "${process.env.PREVIEW_DIR ?? 'dist'}"`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
   },

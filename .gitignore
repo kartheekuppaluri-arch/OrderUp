@@ -34,6 +34,7 @@ advert/
 
 # Browser test output
 test-results/
+.landing-reference/
 playwright-report/
 
 # Recorded fresh on each machine by npm run landing:reference (only the Windows set is kept here)

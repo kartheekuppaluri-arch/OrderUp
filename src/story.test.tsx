@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { MemoryRouter } from 'react-router-dom';
-import { AppRoutes } from './App';
+import { AppRoutes, DemoKitchen } from './App';
 import { createDemoKitchenData } from '@/data/demoWorkspaceData';
 import {
   REST_AT,
@@ -16,6 +16,9 @@ import { STORY_MESSAGES } from '@/data/landingDemoData';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { parseConversationToOrders } from '@/utils/messageDecoder';
 import { persistedKitchenDataSchema } from '@/utils/validation';
+
+// The kitchen is downloaded separately; have it here before each test looks at it
+beforeAll(() => DemoKitchen.preload());
 
 const { crew, projects } = createDemoKitchenData();
 const marks = (text: string) => {

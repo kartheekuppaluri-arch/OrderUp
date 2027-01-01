@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "node ./node_modules/typescript/bin/tsc -b && node ./node_modules/vite/bin/vite.js build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "test:landing": "playwright test --project=landing",
+    "landing:reference": "node scripts/landing-reference.mjs",
+    "test:app": "playwright test --project=app"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

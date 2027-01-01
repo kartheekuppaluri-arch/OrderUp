@@ -1,4 +1,6 @@
-import { create } from 'zustand';
+import { createContext, useContext } from 'react';
+import { useStore } from 'zustand';
+import { createStore, type StateCreator, type StoreApi } from 'zustand/vanilla';
 import type {
   ActivityActionType,
   ActivityEntityType,
@@ -21,27 +23,10 @@ import { createDemoKitchenData } from '@/data/demoWorkspaceData';
 import { createStarterTemplates, withStarterTemplates } from '@/data/starterTemplates';
 import { addDaysToIsoDate } from '@/utils/dateUtils';
 import { clearOrderMoments, markServed, queuePrint } from './orderMoments';
-import {
-  clearStoredRecovery,
-  enforceReferences,
-  preserveDamagedSave,
-  readStoredRecovery,
-  recoverKitchenData,
-  type DataRecovery,
-} from '@/utils/recovery';
-import {
-  persistedKitchenDataSchema,
-  STORAGE_KEY,
-  STORAGE_VERSION,
-  type PersistedKitchenData,
-} from '@/utils/validation';
-
-function generateId(prefix: string): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
-  }
-  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-}
+import { clearStoredRecovery } from '@/utils/recovery';
+import type { PersistedKitchenData } from '@/utils/validation';
+import type { KitchenKeeper, KitchenSnapshot, SaveProblem } from './kitchenKeeper';
+import { createLocalKeeper, hydrateKitchenData } from './localKeeper';
 
 function createActivity(
   actionType: ActivityActionType,
@@ -50,7 +35,7 @@ function createActivity(
   description: string,
 ): ActivityEntry {
   return {
-    id: generateId('act'),
+    id: `act-${crypto.randomUUID().slice(0, 8)}`,
     actionType,
     entityType,
     entityId,
@@ -59,71 +44,10 @@ function createActivity(
   };
 }
 
-/**
- * Reads the saved workspace. If anything in it is damaged, the raw payload is copied to a separate
- * recovery key first, then every readable record is loaded. The live key is not written here.
- */
-export function hydrateKitchenData(): {
-  data: PersistedKitchenData;
-  recovery: DataRecovery | null;
-} {
-  let raw: string | null = null;
-  let storedRecovery: DataRecovery | null = null;
-  try {
-    raw = window.localStorage.getItem(STORAGE_KEY);
-    storedRecovery = readStoredRecovery();
-  } catch {
-    // Storage is unavailable (server, private mode): nothing to read or protect
-  }
-  if (!raw) return { data: createDemoKitchenData(), recovery: storedRecovery };
-
-  let parsedJson: unknown;
-  try {
-    parsedJson = JSON.parse(raw);
-  } catch {
-    return {
-      data: createDemoKitchenData(),
-      recovery: preserveDamagedSave(raw, 'unreadable', ['The saved file is not valid JSON.']),
-    };
-  }
-
-  const validated = persistedKitchenDataSchema.safeParse(parsedJson);
-  const salvaged = validated.success
-    ? { data: validated.data, issues: [] }
-    : recoverKitchenData(parsedJson, raw);
-  if (!salvaged.data) {
-    return {
-      data: createDemoKitchenData(),
-      recovery: preserveDamagedSave(raw, 'unreadable', salvaged.issues),
-    };
-  }
-
-  const checked = enforceReferences(salvaged.data);
-  const issues = [...salvaged.issues, ...checked.issues];
-  if (salvaged.data.version > STORAGE_VERSION) {
-    issues.push('This workspace was saved by a newer version of ORDER UP; some details may be missing.');
-  }
-  return {
-    data: {
-      ...checked.data,
-      version: STORAGE_VERSION,
-      templates: withStarterTemplates(checked.data.templates),
-    },
-    recovery: issues.length > 0 ? preserveDamagedSave(raw, 'partial', issues) : storedRecovery,
-  };
-}
+export { hydrateKitchenData };
 
 export function loadPersistedKitchenData(): PersistedKitchenData {
   return hydrateKitchenData().data;
-}
-
-function savePersistedKitchenData(data: PersistedKitchenData): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // Ignore quota / private mode errors gracefully
-  }
 }
 
 export interface CreateProjectInput {
@@ -184,16 +108,13 @@ export interface ApplyTemplateInput {
   }>;
 }
 
-interface KitchenState {
-  workspace: Workspace;
-  projects: Project[];
-  orders: Order[];
-  crew: CrewMember[];
-  activity: ActivityEntry[];
-  templates: ProjectTemplate[];
-  nextTicketNumber: number;
-  selectedProjectId: string;
-  recovery: DataRecovery | null;
+export interface KitchenState extends KitchenSnapshot {
+  /** Set while changes are not reaching storage. They exist only in this tab until it clears. */
+  saveProblem: SaveProblem | null;
+  /** Takes in changes made elsewhere, such as in another tab. */
+  catchUp: () => void;
+  /** Tries again to save what is on screen. */
+  retrySave: () => void;
 
   // Workspace
   updateWorkspace: (updates: { name: string; description: string }) => void;
@@ -251,23 +172,12 @@ interface KitchenState {
   applyTemplate: (templateId: string, input: ApplyTemplateInput) => Project | null;
 }
 
-const { data: initialData, recovery: initialRecovery } = hydrateKitchenData();
-
-function persistFromState(state: KitchenState): void {
-  // The live key still holds the only copy of a damaged save: never overwrite it
-  if (state.recovery && !state.recovery.preserved) return;
-  savePersistedKitchenData({
-    version: STORAGE_VERSION,
-    workspace: state.workspace,
-    projects: state.projects,
-    orders: state.orders,
-    crew: state.crew,
-    activity: state.activity,
-    templates: state.templates,
-    nextTicketNumber: state.nextTicketNumber,
-    selectedProjectId: state.selectedProjectId,
-  });
-}
+const NOT_BLOCKED = {
+  isBlocked: false,
+  blockedReason: undefined,
+  blockedNote: undefined,
+  blockedAt: undefined,
+} satisfies Partial<Order>;
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
   todo: 'To Do',
@@ -275,17 +185,58 @@ const STATUS_LABEL: Record<OrderStatus, string> = {
   served: 'Served',
 };
 
-export const useKitchenStore = create<KitchenState>((set, get) => ({
-  workspace: initialData.workspace,
-  projects: initialData.projects,
-  orders: initialData.orders,
-  crew: initialData.crew,
-  activity: initialData.activity as ActivityEntry[],
-  templates: initialData.templates ?? createStarterTemplates(),
-  nextTicketNumber: initialData.nextTicketNumber,
-  selectedProjectId: initialData.selectedProjectId,
-  recovery: initialRecovery,
+const buildKitchen = (keeper: KitchenKeeper): StateCreator<KitchenState> => (set, get) => {
+  const { data: initialData, recovery: initialRecovery } = keeper.load();
+  const save = () => {
+    const saveProblem = keeper.save(get());
+    if (saveProblem !== get().saveProblem) set({ saveProblem });
+  };
+  const catchUp = () => {
+    const changes = keeper.catchUp(get());
+    if (changes) set(changes);
+  };
+  const actions = kitchenActions(set, get, save, keeper.newId);
+  // Every change starts from the newest kitchen, whoever changed it last
+  for (const [name, action] of Object.entries(actions)) {
+    (actions as Record<string, unknown>)[name] = (...args: unknown[]) => {
+      catchUp();
+      return (action as (...given: unknown[]) => unknown)(...args);
+    };
+  }
+  return {
+    workspace: initialData.workspace,
+    projects: initialData.projects,
+    orders: initialData.orders,
+    crew: initialData.crew,
+    activity: initialData.activity as ActivityEntry[],
+    templates: initialData.templates ?? createStarterTemplates(),
+    nextTicketNumber: initialData.nextTicketNumber,
+    selectedProjectId: initialData.selectedProjectId,
+    recovery: initialRecovery,
+    saveProblem: null,
+    catchUp,
+    retrySave: save,
+    ...actions,
+  };
+};
 
+export function createKitchenStore(keeper: KitchenKeeper): StoreApi<KitchenState> {
+  const store = createStore<KitchenState>(buildKitchen(keeper));
+  keeper.watch(() => store.getState().catchUp());
+  return store;
+}
+
+type KitchenActions = Omit<
+  KitchenState,
+  keyof KitchenSnapshot | 'saveProblem' | 'catchUp' | 'retrySave'
+>;
+
+const kitchenActions = (
+  set: StoreApi<KitchenState>['setState'],
+  get: () => KitchenState,
+  save: () => void,
+  newId: (prefix: string) => string,
+): KitchenActions => ({
   updateWorkspace: (updates) => {
     const now = new Date().toISOString();
     set((state) => {
@@ -306,7 +257,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       ].slice(0, 60);
       return { workspace: nextWorkspace, activity: nextActivity };
     });
-    persistFromState(get());
+    save();
   },
 
   setHolidayPlace: (countryCode, regionCode) => {
@@ -318,7 +269,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         updatedAt: new Date().toISOString(),
       },
     }));
-    persistFromState(get());
+    save();
   },
 
   saveClosedDates: (entries) => {
@@ -342,7 +293,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         ].slice(0, 60),
       };
     });
-    persistFromState(get());
+    save();
   },
 
   removeClosedDate: (id) => {
@@ -353,12 +304,12 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         updatedAt: new Date().toISOString(),
       },
     }));
-    persistFromState(get());
+    save();
   },
 
   setSelectedProjectId: (projectId) => {
     set({ selectedProjectId: projectId });
-    persistFromState(get());
+    save();
   },
 
   resetDemoData: () => {
@@ -375,7 +326,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       nextTicketNumber: fresh.nextTicketNumber,
       selectedProjectId: fresh.selectedProjectId,
     });
-    persistFromState(get());
+    save();
   },
 
   importKitchenData: (data) => {
@@ -392,19 +343,19 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       nextTicketNumber: data.nextTicketNumber,
       selectedProjectId: data.selectedProjectId,
     });
-    persistFromState(get());
+    save();
   },
 
   discardRecovery: () => {
     clearStoredRecovery();
     set({ recovery: null });
-    persistFromState(get());
+    save();
   },
 
   createProject: (input) => {
     const now = new Date().toISOString();
     const project: Project = {
-      id: generateId('proj'),
+      id: newId('proj'),
       name: input.name.trim(),
       description: input.description.trim(),
       category: input.category.trim(),
@@ -432,7 +383,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
     return project;
   },
 
@@ -446,8 +397,8 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       const keepsPin = Boolean(existing.venue) && !('venue' in updates);
       const locationChanged =
         !keepsPin &&
-        updates.location !== undefined &&
-        updates.location.trim().toLowerCase() !== (existing.location ?? '').toLowerCase();
+        'location' in updates &&
+        (updates.location ?? '').trim().toLowerCase() !== (existing.location ?? '').toLowerCase();
 
       const updated: Project = {
         ...existing,
@@ -459,7 +410,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
           updates.description !== undefined ? updates.description.trim() : existing.description,
         category: updates.category !== undefined ? updates.category.trim() : existing.category,
         location:
-          updates.location !== undefined ? updates.location.trim() || undefined : existing.location,
+          'location' in updates ? updates.location?.trim() || undefined : existing.location,
         updatedAt: now,
       };
 
@@ -482,7 +433,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   deleteProject: (projectId) => {
@@ -510,7 +461,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   createOrder: (input) => {
@@ -527,7 +478,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         : null;
 
     const order: Order = {
-      id: generateId('ord'),
+      id: newId('ord'),
       ticketNumber,
       title: input.title.trim(),
       description: input.description.trim(),
@@ -565,7 +516,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
     return order;
   },
 
@@ -607,6 +558,9 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
               ? updates.dueDate
               : null
             : existing.dueDate,
+        // Served means nothing is in its way any more, so reopening it must not revive the blocker.
+        // Checked when leaving Served too, for orders served before this rule existed.
+        ...(existing.status === 'served' || updates.status === 'served' ? NOT_BLOCKED : {}),
         updatedAt: now,
       };
 
@@ -674,7 +628,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: [...newActivities, ...state.activity].slice(0, 60),
       };
     });
-    persistFromState(get());
+    save();
   },
 
   moveOrder: (orderId, status) => {
@@ -687,7 +641,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
     const now = new Date().toISOString();
     set((state) => {
       const existing = state.orders.find((o) => o.id === orderId);
-      if (!existing) return state;
+      if (!existing || existing.status === 'served') return state;
 
       const updated: Order = {
         ...existing,
@@ -713,7 +667,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   unblockOrder: (orderId) => {
@@ -724,10 +678,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
 
       const updated: Order = {
         ...existing,
-        isBlocked: false,
-        blockedReason: undefined,
-        blockedNote: undefined,
-        blockedAt: undefined,
+        ...NOT_BLOCKED,
         updatedAt: now,
       };
 
@@ -746,7 +697,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   deleteOrder: (orderId) => {
@@ -769,13 +720,13 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   createCrewMember: (input) => {
     const now = new Date().toISOString();
     const member: CrewMember = {
-      id: generateId('crew'),
+      id: newId('crew'),
       name: input.name.trim(),
       role: input.role.trim(),
       specialty: input.specialty.trim(),
@@ -795,7 +746,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
     return member;
   },
 
@@ -833,7 +784,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   deleteCrewMember: (memberId) => {
@@ -869,7 +820,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   setCrewAvailability: (memberId, isAvailable, reason) => {
@@ -902,20 +853,20 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
         activity: nextActivity,
       };
     });
-    persistFromState(get());
+    save();
   },
 
   createTemplate: (input) => {
     const now = new Date().toISOString();
     const template: ProjectTemplate = {
-      id: generateId('tpl'),
+      id: newId('tpl'),
       name: input.name.trim(),
       description: input.description.trim(),
       category: input.category.trim(),
       isStarter: false,
       orders: input.orders.map((o) => ({
         ...o,
-        id: generateId('tord'),
+        id: newId('tord'),
         title: o.title.trim(),
         description: o.description.trim(),
       })),
@@ -923,7 +874,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       updatedAt: now,
     };
     set((state) => ({ templates: [...state.templates, template] }));
-    persistFromState(get());
+    save();
     return template;
   },
 
@@ -976,14 +927,14 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
           : tpl,
       ),
     }));
-    persistFromState(get());
+    save();
   },
 
   deleteTemplate: (templateId) => {
     set((state) => ({
       templates: state.templates.filter((t) => t.id !== templateId),
     }));
-    persistFromState(get());
+    save();
   },
 
   applyTemplate: (templateId, input) => {
@@ -993,7 +944,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
 
     const now = new Date().toISOString();
     const project: Project = {
-      id: generateId('proj'),
+      id: newId('proj'),
       name: input.projectName.trim(),
       description: input.description.trim(),
       category: input.category.trim(),
@@ -1011,7 +962,7 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       const ticketNumber = `ORD-${nextNum}`;
       nextNum += 1;
       return {
-        id: generateId('ord'),
+        id: newId('ord'),
         ticketNumber,
         title: ord.title.trim(),
         description: ord.description.trim(),
@@ -1042,10 +993,23 @@ export const useKitchenStore = create<KitchenState>((set, get) => ({
       nextTicketNumber: nextNum,
       activity: nextActivity,
     }));
-    persistFromState(get());
+    save();
     return project;
   },
-}));
+});
+
+/** The demo at /app: no login, kept in this browser only. */
+export const demoKitchen = createKitchenStore(createLocalKeeper());
+
+/** Which kitchen the screens below are showing. The demo, unless a club says otherwise. */
+export const KitchenContext = createContext(demoKitchen);
+
+function useCurrentKitchen<T>(selector: (state: KitchenState) => T): T {
+  return useStore(useContext(KitchenContext), selector);
+}
+
+/** Reads the kitchen on screen. The functions attached to it always mean the demo. */
+export const useKitchenStore = Object.assign(useCurrentKitchen, demoKitchen);
 
 export function computeTemplateRelativeDate(startDateIso: string, relativeDays: number): string {
   const [y, m, d] = startDateIso.split('-').map(Number);

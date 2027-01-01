@@ -1,9 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
-import { AppRoutes } from './App';
+import { AppRoutes, DemoKitchen } from './App';
 import { useKitchenStore } from '@/store/useKitchenStore';
+
+// The kitchen is downloaded separately; have it here before each test looks at it
+beforeAll(() => DemoKitchen.preload());
 
 function renderAt(initialRoute: string) {
   return render(

@@ -1,13 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { useState } from 'react';
-import { AppRoutes } from './App';
+import { AppRoutes, DemoKitchen } from './App';
 import { Modal } from '@/components/shared/Modal';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { finishPrinting, usePrintQueue, wasJustServed } from '@/store/orderMoments';
 import { STORAGE_KEY } from '@/utils/validation';
+
+// The kitchen is downloaded separately; have it here before each test looks at it
+beforeAll(() => DemoKitchen.preload());
 
 const kitchen = () => useKitchenStore.getState();
 const queue = () => usePrintQueue.getState().printQueue;

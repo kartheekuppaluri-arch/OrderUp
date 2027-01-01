@@ -4,6 +4,7 @@ import type { CrewMember } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Button } from '@/components/shared/Button';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { changedFields } from '@/utils/changedFields';
 import { crewFormSchema } from '@/utils/validation';
 
 interface CrewFormModalProps {
@@ -67,7 +68,7 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
     }
 
     if (member) {
-      updateCrewMember(member.id, parsed.data);
+      updateCrewMember(member.id, changedFields(member, parsed.data));
       toast.success(`Updated ${parsed.data.name}.`);
     } else {
       createCrewMember(parsed.data);

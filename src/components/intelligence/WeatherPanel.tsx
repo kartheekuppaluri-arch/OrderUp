@@ -6,14 +6,12 @@ import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { fetchEventWeather, type WeatherFetchResult } from '@/services/weatherService';
 import { formatShortDate } from '@/utils/dateUtils';
-import { useKitchenStore } from '@/store/useKitchenStore';
 
 interface WeatherPanelProps {
   project: Project;
 }
 
 export function WeatherPanel({ project }: WeatherPanelProps) {
-  const updateProject = useKitchenStore((state) => state.updateProject);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<WeatherFetchResult | null>(null);
   const [retryToken, setRetryToken] = useState(0);
@@ -35,16 +33,6 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
         });
         if (!signal.aborted) {
           setResult(res);
-          // Cache resolved coordinates on the project if newly geocoded
-          if (
-            res.status === 'ok' &&
-            (project.latitude === undefined || project.longitude === undefined)
-          ) {
-            updateProject(project.id, {
-              latitude: res.forecast.latitude,
-              longitude: res.forecast.longitude,
-            });
-          }
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
@@ -65,7 +53,6 @@ export function WeatherPanel({ project }: WeatherPanelProps) {
       project.latitude,
       project.longitude,
       project.deadline,
-      updateProject,
     ],
   );
 

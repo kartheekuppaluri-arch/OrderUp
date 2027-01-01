@@ -1,29 +1,21 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { Toaster } from 'sonner';
-import { AppShell } from '@/components/layout/AppShell';
 import { ScrollManager } from '@/components/layout/ScrollManager';
 import { LandingPage } from '@/pages/LandingPage';
-import { OverviewPage } from '@/pages/app/OverviewPage';
-import { KitchenPage } from '@/pages/app/KitchenPage';
-import { CrewPage } from '@/pages/app/CrewPage';
-import { IntelligencePage } from '@/pages/app/IntelligencePage';
-import { DecoderPage } from '@/pages/app/DecoderPage';
-import { SettingsPage } from '@/pages/app/SettingsPage';
 import { useIsCompact } from '@/hooks/useMediaQuery';
+import { loadLater, usePreloadOnIntent } from '@/utils/loadLater';
+
+/** Everything behind the front door. Visitors who only read the landing page never download it. */
+export const DemoKitchen = loadLater(() =>
+  import('@/pages/app/DemoKitchen').then((module) => module.DemoKitchen),
+);
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/app" element={<AppShell />}>
-        <Route index element={<OverviewPage />} />
-        <Route path="kitchen" element={<KitchenPage />} />
-        <Route path="crew" element={<CrewPage />} />
-        <Route path="intelligence" element={<IntelligencePage />} />
-        <Route path="decoder" element={<DecoderPage />} />
-        <Route path="settings" element={<SettingsPage />} />
-      </Route>
+      <Route path="/app/*" element={<DemoKitchen />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
@@ -31,6 +23,7 @@ export function AppRoutes() {
 
 export default function App() {
   const compact = useIsCompact();
+  usePreloadOnIntent('/app', DemoKitchen.preload);
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
