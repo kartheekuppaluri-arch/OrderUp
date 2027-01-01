@@ -73,8 +73,17 @@ export interface Workspace {
   /** ISO 3166-2 code of a state in that country, like IN-TN. Unset means the whole country. */
   holidayRegion?: string;
   closedDates?: ClosedDate[];
+  /** Teams within a club, such as Stage or Food. Only in a shared club. */
+  stations?: Station[];
+  /** Whether people may promise something in case their order burns. Off unless switched on. */
+  promisesOn?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface Station {
+  id: string;
+  name: string;
 }
 
 /** A place picked from OpenStreetMap. Its coordinates live on the project, where weather reads them. */
@@ -108,6 +117,18 @@ export interface Project {
   updatedAt: string;
 }
 
+export interface OrderCheck {
+  id: string;
+  text: string;
+  done: boolean;
+}
+
+/** One order that has to be served before this one can go on. */
+export interface OrderWait {
+  id: string;
+  orderId: string;
+}
+
 export interface Order {
   id: string;
   ticketNumber: string;
@@ -126,6 +147,17 @@ export interface Order {
   isOffered?: boolean;
   /** The crew member who wrote it. Only known in a shared club. */
   createdBy?: string;
+  // The rest is for running an event together, and only in a shared club
+  stationId?: string;
+  /** Finished is not enough: someone who runs the event looks at it on The Pass first. */
+  needsCheck?: boolean;
+  atPass?: boolean;
+  /** 86'd before its deadline, so it is held up rather than burnt. The server decides this. */
+  excused?: boolean;
+  /** What its chef says they will do if it burns. Theirs to make and to drop. */
+  promise?: string;
+  checks?: OrderCheck[];
+  waitsFor?: OrderWait[];
   createdAt: string;
   updatedAt: string;
 }
@@ -204,6 +236,8 @@ export interface OrderFiltersState {
   priority: OrderPriority | 'all';
   status: OrderStatus | 'all';
   overdueOnly: boolean;
+  /** A team, in clubs that have them. */
+  stationId?: string;
   sortBy: OrderSortOption;
 }
 

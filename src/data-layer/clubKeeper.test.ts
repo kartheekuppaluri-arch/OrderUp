@@ -6,16 +6,16 @@ import type { Change, KitchenRecord } from './records';
 
 const at = '2027-01-01T10:00:00Z';
 const record = (): KitchenRecord => ({
-  club: { id: 'club', slug: 'robots', name: 'Robotics', description: '', holiday_country: null, holiday_region: null, closed_dates: [], created_at: at, updated_at: at },
+  club: { id: 'club', slug: 'robots', name: 'Robotics', description: '', holiday_country: null, holiday_region: null, closed_dates: [], promises_on: false, created_at: at, updated_at: at },
   me: { id: 'me', role: 'admin', keys: [], leads: [] },
   members: ['me', 'maya'].map((id) => ({ id, user_id: id, name: id, title: '', specialty: '', skills: [], description: '', is_available: true, unavailability_reason: null, role: id === 'me' ? 'admin' : 'member', status: 'active', created_at: at })),
   keys: [],
   leads: [],
   projects: [{ id: 'p1', name: 'HackNight', description: '', category: 'Event', status: 'active', start_date: '2027-02-01', deadline: '2027-02-10', location: null, latitude: null, longitude: null, venue: null, registration: null, is_outdoor_event: false, created_at: at, updated_at: at }],
-  orders: [{ id: 'o1', number: 1, title: 'Book the hall', description: '', project_id: 'p1', assignee_id: 'maya', status: 'todo', priority: 'medium', due_date: null, is_offered: false, is_blocked: false, blocked_reason: null, blocked_note: null, blocked_at: null, created_by: 'me', created_at: at, updated_at: at }],
+  orders: [{ id: 'o1', number: 1, title: 'Book the hall', description: '', project_id: 'p1', assignee_id: 'maya', status: 'todo', priority: 'medium', due_date: null, is_offered: false, station_id: null, needs_check: false, at_pass: false, excused: false, promise: null, is_blocked: false, blocked_reason: null, blocked_note: null, blocked_at: null, created_by: 'me', created_at: at, updated_at: at }],
   templates: [],
   activity: [],
-  notices: [],
+  notices: [], stations: [], checks: [], links: [],
 });
 
 /** Lets everything that is already on its way finish. */

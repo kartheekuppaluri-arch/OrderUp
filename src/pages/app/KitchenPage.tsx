@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { CalendarDays, ChefHat, FileText, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Order, OrderFiltersState, OrderStatus } from '@/types';
@@ -8,7 +9,11 @@ import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { OrderBoard } from '@/components/kitchen/OrderBoard';
 import { EightySixedBoard } from '@/components/kitchen/EightySixedBoard';
+import { RescueRail } from '@/components/kitchen/RescueRail';
+import { ThePass } from '@/components/kitchen/ThePass';
 import { BlockOrderModal } from '@/components/kitchen/BlockOrderModal';
+import { Comments } from '@/components/club/order/Comments';
+import { OrderWork } from '@/components/club/order/OrderWork';
 import { OrderFilters } from '@/components/orders/OrderFilters';
 import { OrderFormModal } from '@/components/orders/OrderFormModal';
 import { OrderDetailModal } from '@/components/orders/OrderDetailModal';
@@ -17,6 +22,7 @@ import { ZReportModal } from '@/components/reports/ZReportModal';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { useRights } from '@/store/clubContext';
 import { filterAndSortOrders } from '@/utils/calculations';
+import { openWaits } from '@/utils/eventWork';
 
 const DEFAULT_FILTERS: Omit<OrderFiltersState, 'projectId'> = {
   search: '',
@@ -42,7 +48,10 @@ export function KitchenPage() {
   const [localFilters, setLocalFilters] = useState(DEFAULT_FILTERS);
   const [formOpen, setFormOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState<Order | null>(null);
-  const [inspectingOrderId, setInspectingOrderId] = useState<string | null>(null);
+  // The open order is in the address, so a notice or a friend can point straight at it
+  const [params, setParams] = useSearchParams();
+  const inspectingOrderId = params.get('order');
+  const setInspectingOrderId = (id: string | null) => setParams(id ? { order: id } : {}, { replace: true });
   const [blockingOrder, setBlockingOrder] = useState<Order | null>(null);
   const [deletingOrder, setDeletingOrder] = useState<Order | null>(null);
   const [zReportOpen, setZReportOpen] = useState(false);
@@ -60,6 +69,23 @@ export function KitchenPage() {
     () => filterAndSortOrders(orders, filters, projects, crew),
     [orders, filters, projects, crew],
   );
+
+  const inClub = rights.me !== null;
+  const stations = useKitchenStore((state) => state.workspace.stations);
+  const onPass = filteredOrders.filter((order) => order.atPass);
+  const factsOf = (order: Order): string[] => {
+    const checks = order.checks ?? [];
+    const waits = openWaits(order, orders);
+    return [
+      stations?.find((station) => station.id === order.stationId)?.name ?? '',
+      checks.length > 0 ? `${checks.filter((check) => check.done).length} of ${checks.length} done` : '',
+      waits.length === 1 ? `Waits for ${waits[0].title}` : waits.length > 1 ? `Waits for ${waits.length} orders` : '',
+    ].filter(Boolean);
+  };
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
   const blockedOrders = useMemo(() => {
     return orders.filter(
@@ -93,6 +119,7 @@ export function KitchenPage() {
       priority: next.priority,
       status: next.status,
       overdueOnly: next.overdueOnly,
+      stationId: next.stationId,
       sortBy: next.sortBy,
     });
   };
@@ -105,6 +132,11 @@ export function KitchenPage() {
   const handleMoveOrder = (orderId: string, status: OrderStatus) => {
     const target = orders.find((o) => o.id === orderId);
     if (!target || target.status === status) return;
+    if (status === 'served' && target.needsCheck && !rights.runs(target.projectId)) {
+      updateOrder(orderId, { status: 'in-progress', atPass: true });
+      toast.success(`${target.ticketNumber} is on The Pass for a second look.`);
+      return;
+    }
     moveOrder(orderId, status);
     const label = status === 'todo' ? 'To Do' : status === 'in-progress' ? 'In Progress' : 'Served';
     toast.success(`Moved ${target.ticketNumber} to ${label}.`);
@@ -173,6 +205,15 @@ export function KitchenPage() {
             onReset={handleResetFilters}
           />
 
+          {inClub && (
+            <ThePass
+              orders={onPass}
+              projects={projects}
+              crew={crew}
+              onInspect={(order) => setInspectingOrderId(order.id)}
+            />
+          )}
+
           {filteredOrders.length === 0 ? (
             <EmptyState
               icon={<ChefHat className="h-5 w-5" />}
@@ -198,13 +239,24 @@ export function KitchenPage() {
             />
           ) : (
             <OrderBoard
-              orders={filteredOrders}
+              orders={onPass.length > 0 ? filteredOrders.filter((order) => !order.atPass) : filteredOrders}
               projects={projects}
               crew={crew}
               onMoveOrder={handleMoveOrder}
               onInspectOrder={(order) => setInspectingOrderId(order.id)}
               onTakeOrder={rights.me ? (order) => handleAssign(order, rights.me) : undefined}
+              factsOf={inClub ? factsOf : undefined}
               focusStatus={filters.status}
+            />
+          )}
+
+          {inClub && (
+            <RescueRail
+              orders={filteredOrders}
+              projects={projects}
+              crew={crew}
+              onInspect={(order) => setInspectingOrderId(order.id)}
+              onBlock={setBlockingOrder}
             />
           )}
 
@@ -260,7 +312,14 @@ export function KitchenPage() {
           unblockOrder(orderId);
           toast.success('Order unblocked and restored to the active line.');
         }}
-      />
+      >
+        {inClub && inspectingOrder && (
+          <>
+            <OrderWork order={inspectingOrder} onOpen={setInspectingOrderId} />
+            <Comments key={inspectingOrder.id} orderId={inspectingOrder.id} />
+          </>
+        )}
+      </OrderDetailModal>
 
       <BlockOrderModal order={blockingOrder} onClose={() => setBlockingOrder(null)} />
 

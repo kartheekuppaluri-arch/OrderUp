@@ -13,6 +13,7 @@ interface OrderColumnProps {
   onInspectOrder: (order: Order) => void;
   onMoveOrder: (orderId: string, status: OrderStatus) => void;
   onTakeOrder?: (order: Order) => void;
+  factsOf?: (order: Order) => string[];
   /** IDs coming out of the printer right now, first one first. */
   printing: string[];
   /** Phones show one column at a time and drop onto the selector above it instead. */
@@ -59,6 +60,7 @@ export function OrderColumn({
   onInspectOrder,
   onMoveOrder,
   onTakeOrder,
+  factsOf,
   printing,
   compact,
 }: OrderColumnProps) {
@@ -115,6 +117,7 @@ export function OrderColumn({
               onInspect={onInspectOrder}
               onMoveStatus={onMoveOrder}
               onTake={onTakeOrder}
+              facts={factsOf?.(order)}
               printIndex={printing.indexOf(order.id)}
             />
           ))

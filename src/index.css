@@ -21,6 +21,10 @@
 
   --color-herb: #2F6F4E;
   --color-herb-soft: #DFEDE4;
+  /* The Pass: brushed steel. Charcoal on it has a contrast of 9 to 1 */
+  --color-steel: #C6CBCD;
+  --color-steel-dark: #596266;
+
   --color-mustard: #C48A1E;
   --color-mustard-soft: #F9EED6;
 }

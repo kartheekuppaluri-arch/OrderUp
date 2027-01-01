@@ -36,6 +36,8 @@ interface OrderBoardProps {
   onInspectOrder: (order: Order) => void;
   /** Takes a free or offered order. Only in a shared club. */
   onTakeOrder?: (order: Order) => void;
+  /** What a ticket says about the work around it. Only in a shared club. */
+  factsOf?: (order: Order) => string[];
   /** The status filter in use: phones open that column. */
   focusStatus?: OrderStatus | 'all';
 }
@@ -73,6 +75,7 @@ export function OrderBoard({
   onMoveOrder,
   onInspectOrder,
   onTakeOrder,
+  factsOf,
   focusStatus = 'all',
 }: OrderBoardProps) {
   const compact = useIsCompact();
@@ -216,6 +219,7 @@ export function OrderBoard({
             onInspectOrder={onInspectOrder}
             onMoveOrder={handleMoveOrder}
             onTakeOrder={onTakeOrder}
+            factsOf={factsOf}
             printing={printing}
             compact={compact}
           />

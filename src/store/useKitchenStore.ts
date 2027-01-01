@@ -9,8 +9,10 @@ import type {
   ClosedDate,
   CrewMember,
   Order,
+  OrderCheck,
   OrderPriority,
   OrderStatus,
+  OrderWait,
   Project,
   ProjectRegistration,
   ProjectStatus,
@@ -72,6 +74,8 @@ export interface CreateOrderInput {
   assigneeId: string | null;
   priority: OrderPriority;
   dueDate: string | null;
+  stationId?: string;
+  needsCheck?: boolean;
 }
 
 export interface UpdateOrderInput {
@@ -83,6 +87,14 @@ export interface UpdateOrderInput {
   dueDate?: string | null;
   status?: OrderStatus;
   isOffered?: boolean;
+  /** Empty means no station. */
+  stationId?: string;
+  needsCheck?: boolean;
+  atPass?: boolean;
+  /** Empty drops the promise. */
+  promise?: string;
+  checks?: OrderCheck[];
+  waitsFor?: OrderWait[];
 }
 
 export interface CreateCrewInput {
@@ -119,6 +131,8 @@ export interface KitchenState extends KitchenSnapshot {
 
   // Workspace
   updateWorkspace: (updates: { name: string; description: string }) => void;
+  /** Teams and promises, which only shared clubs have. */
+  updateClub: (updates: Pick<Workspace, 'stations' | 'promisesOn'>) => void;
   /** A state belongs to its country, so choosing a country alone clears it. */
   setHolidayPlace: (countryCode: string, regionCode?: string) => void;
   /** Adds the dates, or replaces the entry that has the same id. */
@@ -245,6 +259,11 @@ const kitchenActions = (
   newId: (prefix: string) => string,
   ticketLabel: (next: number) => string,
 ): KitchenActions => ({
+  updateClub: (updates) => {
+    set((state) => ({ workspace: { ...state.workspace, ...updates } }));
+    save();
+  },
+
   updateWorkspace: (updates) => {
     const now = new Date().toISOString();
     set((state) => {
@@ -495,6 +514,8 @@ const kitchenActions = (
       status: 'todo',
       priority: input.priority,
       dueDate: input.dueDate && input.dueDate.trim() !== '' ? input.dueDate : null,
+      stationId: input.stationId || undefined,
+      needsCheck: input.needsCheck || undefined,
       createdAt: now,
       updatedAt: now,
     };
@@ -561,6 +582,12 @@ const kitchenActions = (
         priority: updates.priority ?? existing.priority,
         status: updates.status ?? existing.status,
         isOffered: updates.isOffered ?? existing.isOffered,
+        stationId: (updates.stationId ?? existing.stationId) || undefined,
+        needsCheck: updates.needsCheck ?? existing.needsCheck,
+        promise:
+          nextAssigneeId === existing.assigneeId ? (updates.promise ?? existing.promise) || undefined : undefined,
+        checks: updates.checks ?? existing.checks,
+        waitsFor: updates.waitsFor ?? existing.waitsFor,
         dueDate:
           updates.dueDate !== undefined
             ? updates.dueDate && updates.dueDate.trim() !== ''
@@ -572,6 +599,13 @@ const kitchenActions = (
         ...(existing.status === 'served' || updates.status === 'served' ? NOT_BLOCKED : {}),
         updatedAt: now,
       };
+
+      // The same rule as in the database: only unfinished work that asks for a second look waits there
+      nextOrder.atPass =
+        (nextOrder.needsCheck &&
+          nextOrder.status === 'in-progress' &&
+          (updates.atPass ?? existing.atPass)) ||
+        undefined;
 
       const newActivities: ActivityEntry[] = [];
       if (updates.status && updates.status !== existing.status) {

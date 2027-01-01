@@ -160,6 +160,10 @@ export function filterAndSortOrders(
       return false;
     }
 
+    if (filters.stationId && order.stationId !== filters.stationId) {
+      return false;
+    }
+
     if (filters.overdueOnly && !isOrderOverdue(order, todayIso)) {
       return false;
     }

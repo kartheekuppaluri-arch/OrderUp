@@ -132,6 +132,34 @@ export const addLead = (club: string, member: string, project: string) =>
 export const removeLead = (member: string, project: string) =>
   answer(supabase().from('project_leads').delete().eq('member_id', member).eq('project_id', project));
 
+// Comments are read per order, when someone opens it
+
+export interface OrderComment {
+  id: string;
+  author_id: string | null;
+  body: string;
+  created_at: string;
+}
+
+export const orderComments = (order: string) =>
+  answer(
+    supabase()
+      .from('comments')
+      .select('id, author_id, body, created_at')
+      .eq('order_id', order)
+      .is('deleted_at', null)
+      .order('created_at'),
+  ) as Promise<OrderComment[]>;
+/** The id is chosen here, so sending the same comment twice cannot post it twice. */
+export const addComment = (club: string, order: string, body: string, id: string) =>
+  answer(
+    supabase()
+      .from('comments')
+      .upsert({ id, club_id: club, order_id: order, body }, { onConflict: 'id', ignoreDuplicates: true }),
+  );
+export const deleteComment = (id: string) =>
+  answer(supabase().from('comments').update({ deleted_at: new Date().toISOString() }).eq('id', id));
+
 // Moving in
 
 export const importKitchen = (club: string, importId: string, data: PersistedKitchenData) =>

@@ -11,6 +11,7 @@ import type {
 import { Button } from '@/components/shared/Button';
 import { Badge } from '@/components/shared/Badge';
 import { useRights } from '@/store/clubContext';
+import { useKitchenStore } from '@/store/useKitchenStore';
 import { cn } from '@/utils/cn';
 
 interface OrderFiltersProps {
@@ -30,6 +31,7 @@ export function OrderFilters({
 }: OrderFiltersProps) {
   // Phones and tablets keep the selectors folded away so the tickets stay in view
   const { me } = useRights();
+  const stations = useKitchenStore((state) => state.workspace.stations) ?? [];
   const [expanded, setExpanded] = useState(false);
   const foldable = !expanded && 'max-lg:hidden';
 
@@ -39,6 +41,7 @@ export function OrderFilters({
     (filters.assigneeId !== 'all' ? 1 : 0) +
     (filters.priority !== 'all' ? 1 : 0) +
     (filters.status !== 'all' ? 1 : 0) +
+    (filters.stationId ? 1 : 0) +
     (filters.overdueOnly ? 1 : 0);
 
   return (
@@ -201,6 +204,22 @@ export function OrderFilters({
             />
             <span>Overdue only</span>
           </label>
+
+          {stations.length > 0 && (
+            <select
+              aria-label="Filter by station"
+              value={filters.stationId ?? ''}
+              onChange={(e) => onChange({ ...filters, stationId: e.target.value || undefined })}
+              className="rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2 py-1 text-xs text-[#292827] focus:border-[#C83E32]"
+            >
+              <option value="">All stations</option>
+              {stations.map((station) => (
+                <option key={station.id} value={station.id}>
+                  {station.name}
+                </option>
+              ))}
+            </select>
+          )}
 
           {me && (
             <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2.5 py-1 text-xs font-medium text-[#292827] cursor-pointer select-none max-lg:min-h-11">

@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import type { StoreApi } from 'zustand/vanilla';
 import { ClubNotice } from '@/components/club/ClubNotice';
 import { Door, DoorWaiting, Problem } from '@/components/club/Door';
+import { EventSettings } from '@/components/club/EventSettings';
 import { MoveInCard } from '@/components/club/MoveInCard';
 import { AppShell } from '@/components/layout/AppShell';
 import { KitchenBase } from '@/components/layout/kitchenPath';
@@ -141,7 +142,7 @@ function ClubScreens({ signedIn, slug }: { signedIn: boolean; slug: string }) {
         <Route path="intelligence" element={<IntelligencePage />} />
         <Route path="decoder" element={<DecoderPage />} />
         <Route path="people" element={<PeoplePage />} />
-        <Route path="settings" element={<SettingsPage extra={<MoveInCard />} />} />
+        <Route path="settings" element={<SettingsPage extra={<><EventSettings /><MoveInCard /></>} />} />
       </Route>
       <Route path="*" element={<Navigate to={`/k/${slug}`} replace />} />
     </Routes>

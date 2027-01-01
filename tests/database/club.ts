@@ -21,6 +21,9 @@ export interface Kitchen {
   projects: Row[];
   orders: Row[];
   templates: Row[];
+  stations: Row[];
+  checks: Row[];
+  links: Row[];
   notices: Array<Row & { kind: string; actor_id: string | null; order_id: string | null }>;
   activity: Array<Row & { summary: string; action: string; actor_id: string | null }>;
 }

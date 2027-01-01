@@ -27,6 +27,13 @@ beforeAll(async () => {
   await ok(owner.db.rpc('import_kitchen', {
     p_club: club.id, p_import: crypto.randomUUID(), p_data: { crew: [], projects: [], orders: [] },
   }));
+  const second = order(event.id);
+  await ok(change(owner, club.id, [second,
+    { entity: 'station', id: crypto.randomUUID(), op: 'create', set: { name: 'Stage' } },
+    { entity: 'check', id: crypto.randomUUID(), op: 'create', set: { order_id: task.id, text: 'Call them' } },
+    { entity: 'link', id: crypto.randomUUID(), op: 'create', set: { order_id: second.id, waits_for: task.id } },
+  ]));
+  await ok(owner.db.from('comments').insert({ club_id: club.id, order_id: task.id, body: 'Secret' }));
   // Gives the owner a notice, so there is one to steal
   const { token } = await invite(owner, club.id, { p_needs_approval: true, p_max_uses: 2 });
   const hopeful = await person('Hana');

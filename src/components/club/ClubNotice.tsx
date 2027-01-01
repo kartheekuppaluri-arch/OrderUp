@@ -35,6 +35,13 @@ const FIELD: Record<string, string> = {
   unavailability_reason: 'Away because',
   orders: 'Template orders',
   closed_dates: 'Closed dates',
+  station_id: 'Station',
+  needs_check: 'Needs a second look',
+  at_pass: 'On The Pass',
+  promise: 'Promise',
+  text: 'Checklist line',
+  done: 'Ticked',
+  promises_on: 'Promises allowed',
   holiday_country: 'Holiday country',
   holiday_region: 'Holiday state',
 };

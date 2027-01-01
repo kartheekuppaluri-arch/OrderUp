@@ -13,6 +13,7 @@ import type {
   ProjectStatus,
   ProjectTemplate,
   ProjectVenue,
+  Station,
   TemplateOrderDef,
   Workspace,
 } from '@/types';
@@ -29,6 +30,7 @@ export interface KitchenRecord {
     holiday_country: string | null;
     holiday_region: string | null;
     closed_dates: ClosedDate[];
+    promises_on: boolean;
     created_at: string;
     updated_at: string;
   };
@@ -82,9 +84,17 @@ export interface KitchenRecord {
     blocked_note: string | null;
     blocked_at: string | null;
     created_by: string | null;
+    station_id: string | null;
+    needs_check: boolean;
+    at_pass: boolean;
+    excused: boolean;
+    promise: string | null;
     created_at: string;
     updated_at: string;
   }>;
+  stations: Station[];
+  checks: Array<{ id: string; order_id: string; text: string; done: boolean }>;
+  links: Array<{ id: string; order_id: string; waits_for: string }>;
   templates: Array<{
     id: string;
     name: string;
@@ -118,9 +128,17 @@ export interface KitchenRecord {
 /** Shown for people who joined by themselves and have no title yet. Stored as an empty title. */
 const NO_TITLE = 'Crew member';
 
+function groupBy<T>(items: T[], key: (item: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const item of items) groups.set(key(item), [...(groups.get(key(item)) ?? []), item]);
+  return groups;
+}
+
 export function toSnapshot(record: KitchenRecord, selectedProjectId: string): KitchenSnapshot {
   const { club } = record;
   const names = new Map(record.members.map((member) => [member.id, member.name]));
+  const checks = groupBy(record.checks, (check) => check.order_id);
+  const links = groupBy(record.links, (link) => link.order_id);
   return {
     workspace: {
       id: club.id,
@@ -129,6 +147,8 @@ export function toSnapshot(record: KitchenRecord, selectedProjectId: string): Ki
       holidayCountry: club.holiday_country ?? undefined,
       holidayRegion: club.holiday_region ?? undefined,
       closedDates: club.closed_dates,
+      stations: record.stations,
+      promisesOn: club.promises_on,
       createdAt: club.created_at,
       updatedAt: club.updated_at,
     },
@@ -178,6 +198,13 @@ export function toSnapshot(record: KitchenRecord, selectedProjectId: string): Ki
       blockedNote: order.blocked_note ?? undefined,
       blockedAt: order.blocked_at ?? undefined,
       createdBy: order.created_by ?? undefined,
+      stationId: order.station_id ?? undefined,
+      needsCheck: order.needs_check || undefined,
+      atPass: order.at_pass || undefined,
+      excused: order.excused || undefined,
+      promise: order.promise ?? undefined,
+      checks: checks.get(order.id)?.map(({ id, text, done }) => ({ id, text, done })),
+      waitsFor: links.get(order.id)?.map((link) => ({ id: link.id, orderId: link.waits_for })),
       createdAt: order.created_at,
       updatedAt: order.updated_at,
     })),
@@ -209,7 +236,7 @@ export function toSnapshot(record: KitchenRecord, selectedProjectId: string): Ki
   };
 }
 
-export type Entity = 'club' | 'member' | 'project' | 'order' | 'template';
+export type Entity = 'club' | 'member' | 'project' | 'order' | 'template' | 'station' | 'check' | 'link';
 type Row = Record<string, unknown>;
 
 export interface Change {
@@ -226,7 +253,9 @@ const clubRow = (w: Workspace): Row => ({
   holiday_country: w.holidayCountry ?? null,
   holiday_region: w.holidayRegion ?? null,
   closed_dates: w.closedDates ?? [],
+  promises_on: w.promisesOn ?? false,
 });
+const stationRow = (s: Station): Row => ({ name: s.name });
 const memberRow = (m: CrewMember): Row => ({
   name: m.name,
   title: m.role === NO_TITLE ? '' : m.role,
@@ -263,7 +292,18 @@ const orderRow = (o: Order): Row => ({
   is_blocked: o.isBlocked ?? false,
   blocked_reason: o.blockedReason ?? null,
   blocked_note: o.blockedNote ?? null,
+  station_id: o.stationId ?? null,
+  needs_check: o.needsCheck ?? false,
+  at_pass: o.atPass ?? false,
+  promise: o.promise ?? null,
 });
+/** Checklist lines and links live inside their order here, and in tables of their own on the server. */
+const checksOf = (orders: Order[]) =>
+  orders.flatMap((o) => (o.checks ?? []).map((check) => ({ ...check, order: o.id })));
+const waitsOf = (orders: Order[]) =>
+  orders.flatMap((o) => (o.waitsFor ?? []).map((wait) => ({ ...wait, order: o.id })));
+const checkRow = (c: ReturnType<typeof checksOf>[number]): Row => ({ order_id: c.order, text: c.text, done: c.done });
+const waitRow = (w: ReturnType<typeof waitsOf>[number]): Row => ({ order_id: w.order, waits_for: w.orderId });
 const templateRow = (t: ProjectTemplate): Row => ({
   name: t.name,
   description: t.description,
@@ -306,6 +346,12 @@ export function changesBetween(before: KitchenSnapshot, after: KitchenSnapshot):
   const members = compare('member', before.crew, after.crew, memberRow);
   const projects = compare('project', before.projects, after.projects, projectRow);
   const orders = compare('order', before.orders, after.orders, orderRow);
+  // What belonged to a deleted order went with it
+  const left = new Set(after.orders.map((order) => order.id));
+  const stillThere = before.orders.filter((order) => left.has(order.id));
+  const stations = compare('station', before.workspace.stations ?? [], after.workspace.stations ?? [], stationRow);
+  const checks = compare('check', checksOf(stillThere), checksOf(after.orders), checkRow);
+  const waits = compare('link', waitsOf(stillThere), waitsOf(after.orders), waitRow);
   const templates = compare('template', before.templates, after.templates, templateRow);
 
   // The server hands back the work of someone who leaves, and removes the orders of a deleted
@@ -323,12 +369,15 @@ export function changesBetween(before: KitchenSnapshot, after: KitchenSnapshot):
     ...(before.workspace === after.workspace
       ? []
       : update('club', after.workspace.id, clubRow(before.workspace), clubRow(after.workspace))),
+    ...stations.kept,
     ...members.kept,
     ...projects.kept,
     ...orderChanges,
+    ...[checks, waits].flatMap((list) => [...list.removed, ...list.kept]),
     ...templates.kept,
     ...templates.removed,
     ...projects.removed,
     ...members.removed,
+    ...stations.removed,
   ];
 }

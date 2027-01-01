@@ -22,6 +22,14 @@ export function ForYou() {
     </Button>
   );
 
+  const link = (to: string, label: string) => (
+    <Link to={path(to)} className="inline-flex min-h-9 items-center text-sm font-semibold text-[#B03227] underline">
+      {label}
+    </Link>
+  );
+  const open = (order: string) => link(`/app/kitchen?order=${order}`, 'Open');
+  const toPass = link('/app/kitchen#the-pass', 'Look at it');
+
   const tell = (notice: Notice): { text: ReactNode; detail?: string; actions: ReactNode } | null => {
     const who = nameOf(notice.actorId);
     const order = orders.find((one) => one.id === notice.orderId);
@@ -57,6 +65,33 @@ export function ForYou() {
           text: <>{who} took {title} off your hands</>,
           detail: order.assigneeId ? `${nameOf(order.assigneeId)} has it now.` : 'Nobody has it now.',
           actions: close(notice),
+        };
+      case 'at_pass':
+        if (!order?.atPass) return null;
+        return {
+          text: <>{title} is finished and waits for a second look</>,
+          detail: [project?.name, order.assigneeId && `by ${nameOf(order.assigneeId)}`].filter(Boolean).join(', '),
+          actions: toPass,
+        };
+      case 'sent_back':
+        if (!order) return null;
+        return {
+          text: <>{who} sent {title} back from The Pass</>,
+          detail: 'Open it to read why.',
+          actions: <>{open(order.id)}{close(notice)}</>,
+        };
+      case 'order_released':
+        if (!order || order.status === 'served') return null;
+        return {
+          text: <>Nothing holds up {title} any more</>,
+          detail: 'Everything it waited for is served.',
+          actions: <>{open(order.id)}{close(notice)}</>,
+        };
+      case 'commented':
+        if (!order) return null;
+        return {
+          text: <>{who} said something about {title}</>,
+          actions: <>{open(order.id)}{close(notice)}</>,
         };
       case 'asked_to_join':
         return {

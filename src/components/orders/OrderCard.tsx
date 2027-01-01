@@ -33,6 +33,8 @@ interface OrderCardProps {
   /** Takes a free order, or says yes to an offered one. Only in a shared club. */
   onTake?: (order: Order) => void;
   isDragOverlay?: boolean;
+  /** What else the crew should see at a glance, such as its station or what it waits for. */
+  facts?: string[];
   /** Place in the printer queue while this ticket is being printed, otherwise -1. */
   printIndex?: number;
 }
@@ -67,6 +69,7 @@ export function OrderCard({
   onMoveStatus,
   onTake,
   isDragOverlay = false,
+  facts = [],
   printIndex = -1,
 }: OrderCardProps) {
   const calm = useCalmMotion();
@@ -112,7 +115,13 @@ export function OrderCard({
       ? undefined
       : getDateFlags(order.dueDate, schedule).find((flag) => flag.strong);
   const isBlocked = Boolean(order.isBlocked) && !isServed;
-  const nextStep = NEXT_STEP[order.status];
+  // Finished work that asks for a second look goes to The Pass, unless this person gives those looks
+  const viaPass = Boolean(order.needsCheck) && !rights.runs(order.projectId);
+  const nextStep =
+    viaPass && order.status === 'in-progress'
+      ? { status: 'served' as const, label: 'To The Pass' }
+      : NEXT_STEP[order.status];
+  const isHeldUp = overdue && Boolean(order.excused);
   const isPrinted = arrival.printIndex >= 0;
 
   const enterFrom = isDragOverlay
@@ -157,7 +166,7 @@ export function OrderCard({
           ? 'border-[#292827] shadow-[8px_9px_0px_rgba(41,40,39,0.85)] cursor-grabbing'
           : isBlocked
             ? 'border-[#292827] shadow-[3px_3px_0px_rgba(41,40,39,0.45)]'
-            : overdue
+            : overdue && !isHeldUp
               ? 'border-[#C83E32] shadow-[3px_3px_0px_#C83E32]'
               : isServed
                 ? 'border-[#292827]/60 shadow-[2px_2px_0px_rgba(41,40,39,0.35)]'
@@ -191,7 +200,13 @@ export function OrderCard({
             )}
           </AnimatePresence>
 
-          {overdue && (
+          {isHeldUp && (
+            <span className="inline-flex items-center rounded-[2px] border border-[#875C0C] bg-[#F9EED6] px-1.5 py-0.5 font-mono text-[11px] font-bold tracking-[0.12em] text-[#875C0C] uppercase">
+              Held up
+            </span>
+          )}
+
+          {overdue && !isHeldUp && (
             <span
               className="inline-flex items-center -rotate-2 rounded-[2px] border border-[#C83E32] bg-[#F7E1DE] px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#9E2A20]"
               aria-label="Overdue order"
@@ -240,6 +255,10 @@ export function OrderCard({
           </span>
         )}
       </div>
+
+      {facts.length > 0 && !isServed && (
+        <p className="mt-1.5 text-[11px] leading-relaxed text-[#54514C]">{facts.join(' · ')}</p>
+      )}
 
       {isBlocked && order.blockedReason && (
         <p className="mt-1.5 rounded-[3px] border border-dashed border-[#292827]/25 bg-[#EAE0C8]/75 px-2 py-1 text-[11px] font-medium text-[#292827]">
@@ -353,7 +372,7 @@ export function OrderCard({
           >
             {STATUS_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                Move: {opt.label}
+                Move: {viaPass && opt.value === 'served' ? 'The Pass' : opt.label}
               </option>
             ))}
           </select>

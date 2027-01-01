@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Ban, Calendar, FolderKanban, Pencil, Trash2, Unlock, User } from 'lucide-react';
 import type { CrewMember, Order, OrderStatus, Project } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
@@ -20,6 +21,8 @@ interface OrderDetailModalProps {
   onUnblock: (orderId: string) => void;
   /** Takes the order or says yes to an offer, or gives it back with null. Only in a shared club. */
   onAssign?: (order: Order, memberId: string | null) => void;
+  /** Shown below the order, such as its checklist and comments in a shared club. */
+  children?: ReactNode;
 }
 
 const STATUS_BUTTONS: Array<{ value: OrderStatus; label: string }> = [
@@ -39,6 +42,7 @@ export function OrderDetailModal({
   onBlock,
   onUnblock,
   onAssign,
+  children,
 }: OrderDetailModalProps) {
   const rights = useRights();
   const order = useRetained(current);
@@ -46,6 +50,8 @@ export function OrderDetailModal({
 
   const mayWork = rights.work(order);
   const overdue = isOrderOverdue(order);
+  const isHeldUp = overdue && Boolean(order.excused);
+  const viaPass = Boolean(order.needsCheck) && !rights.runs(order.projectId);
   const isBlocked = Boolean(order.isBlocked) && order.status !== 'served';
 
   return (
@@ -68,7 +74,17 @@ export function OrderDetailModal({
               86&apos;D / Blocked
             </Badge>
           )}
-          {overdue && (
+          {isHeldUp && (
+            <Badge variant="mustard" mono>
+              Held up
+            </Badge>
+          )}
+          {order.atPass && (
+            <Badge variant="outline" mono>
+              On The Pass
+            </Badge>
+          )}
+          {overdue && !isHeldUp && (
             <span className="-rotate-2 inline-flex items-center rounded-[2px] border border-[#C83E32] bg-[#F7E1DE] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#9E2A20]">
               LATE
             </span>
@@ -145,11 +161,16 @@ export function OrderDetailModal({
                       : 'bg-[#F5EEDC] text-[#292827] border-[#292827]/25 hover:bg-[#EAE0C8]'
                   }`}
                 >
-                  {btn.label}
+                  {viaPass && btn.value === 'served' && !active ? 'The Pass' : btn.label}
                 </button>
               );
             })}
           </div>
+          {isHeldUp && (
+            <p className="mt-2 text-xs text-[#54514C]">
+              Someone said in time that something was missing, so this is held up, not burnt.
+            </p>
+          )}
           {!mayWork && (
             <p className="mt-2 text-xs text-[#54514C]">
               {order.assigneeId
@@ -158,6 +179,8 @@ export function OrderDetailModal({
             </p>
           )}
         </div>
+
+        {children}
 
         <DialogActions className="justify-between">
           <div className="flex flex-wrap items-center gap-2">
