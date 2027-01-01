@@ -95,7 +95,7 @@ The free plan makes **no backups**. Make one every week, and before every databa
 ```powershell
 $env:DATABASE_URL = "<Session pooler address>"
 $env:BACKUP_PASSPHRASE = "<a long passphrase, kept in your password manager>"
-npm run backup
+npm run backup    # with receipts: also set SUPABASE_URL and SUPABASE_SECRET_KEY first
 npm run backup:check -- backups/<the file>
 ```
 

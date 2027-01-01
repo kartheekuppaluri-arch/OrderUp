@@ -27,6 +27,7 @@ export interface Notice {
   orderId: string | null;
   projectId: string | null;
   aboutId: string | null;
+  expenseId: string | null;
   at: string;
 }
 

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PrepSheet } from '@/components/club/event/PrepSheet';
 import { TasteTest, useTasteTest } from '@/components/club/event/TasteTest';
+import { useTill } from '@/components/club/till/useTill';
 import { EventDesk } from '@/components/events/EventDesk';
 import { EventDetailsModal, type EventTab } from '@/components/events/EventDetailsModal';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -16,6 +17,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { useClub, useRights } from '@/store/clubContext';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import type { Project } from '@/types';
+import { budgets, formatPaise } from '@/utils/till';
 
 export function EventPage() {
   const { event } = useParams();
@@ -100,6 +102,7 @@ function Event({ project }: { project: Project }) {
           </h2>
           <TasteTest project={project} tastes={tastes} onOpen={setTab} />
         </section>
+        <Money project={project} />
         {rights.organiser && (
           <Button variant="ghost" size="sm" leftIcon={<Trash2 className="h-3.5 w-3.5" />} onClick={() => setOpen('delete')}>
             Delete this event
@@ -123,5 +126,35 @@ function Event({ project }: { project: Project }) {
         confirmLabel="Delete event"
       />
     </>
+  );
+}
+
+/** Amounts are for people with the Till key. Everyone else can only send something in. */
+function Money({ project }: { project: Project }) {
+  const path = useKitchenPath();
+  const holder = useClub()!.me.keys.includes('till');
+  const { till } = useTill(holder);
+  const group = till?.holder ? budgets(till).find((one) => one.project === project.id) : undefined;
+  const link = 'tap font-semibold text-[#B03227] underline';
+  return (
+    <section aria-labelledby="money-heading">
+      <h2 id="money-heading" className="mb-1 font-editorial text-2xl">
+        Money
+      </h2>
+      {holder && till && (
+        <p className="text-sm">
+          {group
+            ? `${formatPaise(group.spent)} spent of ${formatPaise(group.planned)} planned.${group.waiting > 0 ? ` ${formatPaise(group.waiting)} waits for approval.` : ''}`
+            : 'No budget and no expenses yet.'}{' '}
+          <Link to={path('/app/till?view=budget')} className={link}>Budget</Link>
+        </p>
+      )}
+      <p className="mt-1 text-sm text-[#54514C]">
+        Paid for something yourself?{' '}
+        <Link to={path(`/app/till?new=${project.id}`)} className={link}>
+          Add an expense
+        </Link>
+      </p>
+    </section>
   );
 }

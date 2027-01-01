@@ -6,6 +6,12 @@ import { formatRelativeTimestamp, formatShortDate } from '@/utils/dateUtils';
 import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 
+const EXPENSE_NEWS = {
+  expense_approved: 'approved your expense',
+  expense_rejected: 'rejected your expense',
+  expense_repaid: 'wrote down that your expense was paid back',
+};
+
 /** What happened that concerns this person, each with what they can do about it. Gone once dealt with. */
 export function ForYou() {
   const club = useClub();
@@ -102,6 +108,19 @@ export function ForYou() {
           text: <>{who} made you lead of <strong className="font-semibold">{project.name}</strong></>,
           detail: 'You can hand out its orders and set its dates.',
           actions: close(notice),
+        };
+      case 'expense_submitted':
+        if (!club.me.keys.includes('till')) return null;
+        return {
+          text: <>{who} sent in an expense</>,
+          actions: link(`/app/till?expense=${notice.expenseId}`, 'Look at it'),
+        };
+      case 'expense_approved':
+      case 'expense_rejected':
+      case 'expense_repaid':
+        return {
+          text: <>{who} {EXPENSE_NEWS[notice.kind]}</>,
+          actions: <>{link(`/app/till?expense=${notice.expenseId}`, 'Open')}{close(notice)}</>,
         };
       default:
         return null;

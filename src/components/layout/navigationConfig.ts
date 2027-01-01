@@ -8,6 +8,7 @@ import {
   Settings,
   KeyRound,
   CalendarDays,
+  ReceiptIndianRupee,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -88,6 +89,14 @@ const EVENTS: AppNavItem = {
   icon: CalendarDays,
 };
 
+const TILL: AppNavItem = {
+  id: 'till',
+  label: 'The Till',
+  path: '/app/till',
+  description: 'Expenses, budgets and the ledger',
+  icon: ReceiptIndianRupee,
+};
+
 /**
  * A club opens on its line-up, and its events have pages of their own. What the demo calls Kitchen
  * Intelligence is answered there per event, so it is linked from Events instead of listed here.
@@ -97,7 +106,7 @@ function clubItems(): AppNavItem[] {
     if (item.id === 'overview') return [{ ...item, label: 'Today', description: 'Your orders, news and the week' }];
     if (item.id === 'kitchen') return [item, EVENTS];
     if (item.id === 'intelligence') return [];
-    return item.id === 'settings' ? [PEOPLE, item] : [item];
+    return item.id === 'settings' ? [TILL, PEOPLE, item] : [item];
   });
 }
 

@@ -76,6 +76,27 @@ point at records and never repeat their contents.
   database, so two people ticking different lines never collide.
 - **The demo has none of this.** It stays as it was, in one browser for one person.
 
+## Money
+
+- **It records money and never moves it.** No payments, no bank details, ever.
+- **Three tables nobody writes to directly**: `budget_lines`, `expenses`, `ledger_entries`. Every change is a
+  database function that takes the club's Till lock, so two people cannot settle the same thing twice.
+- **The ledger is only added to.** A trigger refuses changes and deletions from everyone, the database
+  owner included. A mistake is reversed by an opposite entry. All totals are sums over it, worked out in one
+  place (`utils/till.ts`), in whole paise.
+- **Nobody settles their own expense**: not approving, rejecting, paying back or reversing, whether they paid
+  or only sent it in. The one exception is a club whose only keyholder is its owner, switched on by the owner,
+  refused as soon as a second person has the key, and marked on every expense it is used for.
+- **An approval names the version that was looked at**, so an amount cannot be changed in between.
+- **Without the Till key there are no amounts**, apart from someone's own expenses. Row rules do this, not the
+  screens. Notices and log sentences never contain an amount, even for keyholders.
+- **Receipts have no links.** The app reads them with the reader's own sign-in. A signed-in person who may see a
+  receipt could still make a temporary link by hand, just as they could pass on a screenshot.
+- **Photos are redrawn smaller before sending.** That fits the free gigabyte, and drops hidden data such as the
+  place a photo was taken.
+- **Money waits for its answer.** Unlike the board, nothing is shown as done before the club has it. New records
+  get their id on the device, so sending again after a lost reply records them once.
+
 ## History
 
 `activity` is written by the database, with the real author, and nobody can edit it. Imported entries

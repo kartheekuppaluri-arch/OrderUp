@@ -105,3 +105,24 @@ readiness, The Pass, stations, checklists, comments, waiting orders, burnt order
 
 - Pulling a ticket sideways as a quiet signal. Comments and 86 cover the need for now.
 - Attachments on orders (file storage comes with Phase 4), mentions in comments, repeating orders, and custom board stages.
+
+## Phase 4: the Till
+
+Implemented and locally tested, including receipt storage in a local Supabase. Not externally configured or
+production-verified.
+
+| Done when | How it is checked |
+| --- | --- |
+| Totals on every screen and export match the ledger to the paisa | `till.test.ts` (unit) compares running balance, debts, budgets and both spreadsheets with the same sums |
+| Nobody can approve their own expense by any route | `till.test.ts` (database): through every function, by writing to the tables, by changing payer or amount afterwards |
+| A receipt link stops working soon, and never works for outsiders | The app makes no links at all. A one-second link made by hand is tested to expire; other members, outsiders and visitors can neither open a receipt nor make a link |
+| Without the Till key no amount appears anywhere | A secret amount is searched for in everything an ordinary member and an organiser can read, and in two browsers |
+
+- Backups now include receipts, each encrypted. A full wipe and restore was done locally with them.
+- Receipts need about 0.1 to 0.3 MB each, so the free gigabyte holds several thousand.
+
+### Not built, on purpose or not yet
+
+- Payments, bank details, several currencies, and limits above which two approvals are needed.
+- Files nobody attached in the end stay in storage, private, until someone cleans them up.
+- An expense sent in by someone else for a person without an account can only be corrected by who sent it.

@@ -6,10 +6,12 @@
 //
 // DATABASE_URL says which database (the local one when unset). BACKUP_PASSPHRASE locks the file:
 // it holds names, email addresses and club records, and without the passphrase it is unreadable.
+// Receipts are files, not rows: they go into a folder next to the backup, each one encrypted.
+// For an online project they need SUPABASE_URL and SUPABASE_SECRET_KEY as well.
 // Needs Docker with the local Supabase running, for its copy of the PostgreSQL tools.
 import { spawnSync } from 'node:child_process';
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 
 const CONTAINER = 'supabase_db_OrderUp';
@@ -43,11 +45,11 @@ const passphrase = () => {
   return value;
 };
 
-function lock(text) {
+function lock(data) {
   const salt = randomBytes(16);
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', scryptSync(passphrase(), salt, 32), iv);
-  const body = Buffer.concat([cipher.update(gzipSync(text)), cipher.final()]);
+  const body = Buffer.concat([cipher.update(gzipSync(data)), cipher.final()]);
   return Buffer.concat([MAGIC, salt, iv, cipher.getAuthTag(), body]);
 }
 
@@ -57,11 +59,60 @@ function unlock(path) {
   const decipher = createDecipheriv('aes-256-gcm', scryptSync(passphrase(), data.subarray(8, 24), 32), data.subarray(24, 36));
   decipher.setAuthTag(data.subarray(36, 52));
   try {
-    return gunzipSync(Buffer.concat([decipher.update(data.subarray(52)), decipher.final()])).toString();
+    return gunzipSync(Buffer.concat([decipher.update(data.subarray(52)), decipher.final()]));
   } catch {
     return stop('The passphrase is wrong, or the file is damaged.');
   }
 }
+
+/** Where files are kept. The key never reaches a log. */
+function storage() {
+  let url = process.env.SUPABASE_URL;
+  let key = process.env.SUPABASE_SECRET_KEY;
+  if (!process.env.DATABASE_URL) {
+    const told = spawnSync('npx supabase status -o json', { shell: true }).stdout.toString();
+    const local = JSON.parse(told.slice(told.indexOf('{'), told.lastIndexOf('}') + 1));
+    [url, key] = [local.API_URL, local.SECRET_KEY];
+  }
+  if (!url || !key) stop('There are receipts. Set SUPABASE_URL and SUPABASE_SECRET_KEY, so they are included.');
+  return (path, options = {}) =>
+    fetch(`${url}/storage/v1/object/receipts/${path}`, { ...options, headers: { apikey: key, Authorization: `Bearer ${key}`, ...options.headers } });
+}
+
+const receiptsOf = (path) => path.replace(/\.backup$/, '.receipts');
+const TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' };
+
+async function saveReceipts(path) {
+  const names = query(database, "select name from storage.objects where bucket_id = 'receipts' order by name").split('\n').filter(Boolean);
+  if (names.length === 0) return 0;
+  const ask = storage();
+  const folder = receiptsOf(path);
+  mkdirSync(folder, { recursive: true });
+  for (const [index, name] of names.entries()) {
+    const reply = await ask(name);
+    if (!reply.ok) stop(`A receipt could not be read (${reply.status}). This backup is incomplete.`);
+    const body = Buffer.from(await reply.arrayBuffer());
+    writeFileSync(`${folder}/${String(index + 1).padStart(6, '0')}`, lock(Buffer.concat([Buffer.from(`${name}\n`), body])));
+  }
+  return names.length;
+}
+
+/** Every receipt in the backup, one at a time: its name and its contents. */
+function* receiptsIn(path) {
+  const folder = receiptsOf(path);
+  if (!existsSync(folder)) return;
+  for (const file of readdirSync(folder).sort()) {
+    const data = unlock(`${folder}/${file}`);
+    const end = data.indexOf('\n');
+    yield { name: data.subarray(0, end).toString(), body: data.subarray(end + 1) };
+  }
+}
+
+/** The receipts that expenses in the backup point at. */
+const neededReceipts = (dump) => {
+  const table = dump.match(/^COPY public\.expenses \([\s\S]*?^\\\.$/m)?.[0] ?? '';
+  return new Set(table.match(/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(?:jpg|png|webp|pdf)/g) ?? []);
+};
 
 /** Every table in the backup with its number of rows, counted from the file itself. */
 function rowsIn(dump) {
@@ -100,10 +151,11 @@ if (action === 'save') {
   mkdirSync('backups', { recursive: true });
   const path = `backups/orderup-${new Date().toISOString().replaceAll(':', '-').slice(0, 19)}.backup`;
   writeFileSync(path, lock(dump));
-  console.log(`Saved ${path}: ${counts.get('public.clubs')} clubs, ${counts.get('auth.users')} people, ${counts.get('public.orders')} orders.`);
+  const receipts = await saveReceipts(path);
+  console.log(`Saved ${path}: ${counts.get('public.clubs')} clubs, ${counts.get('auth.users')} people, ${counts.get('public.orders')} orders, ${receipts} receipts.`);
   console.log(`Now prove it can be restored: npm run backup:check -- ${path}`);
 } else if (action === 'check' && file) {
-  const dump = unlock(file);
+  const dump = unlock(file).toString();
   const scratch = LOCAL.replace(/postgres$/, 'orderup_restore_check').replace('postgres:postgres', 'supabase_admin:postgres');
   const admin = LOCAL.replace('postgres:postgres', 'supabase_admin:postgres');
   query(admin, 'drop database if exists orderup_restore_check');
@@ -124,18 +176,33 @@ if (action === 'save') {
       console.log(`${good ? 'same ' : 'WRONG'} ${table}: ${expected} rows`);
     }
     if (wrong > 0) stop(`${wrong} tables did not come back as they were. Do not rely on this backup.`);
-    console.log(`All ${counts.size} tables came back.`);
+    const needed = neededReceipts(dump);
+    let receipts = 0;
+    for (const { name, body } of receiptsIn(file)) {
+      if (body.length === 0) stop('A receipt in the backup is empty.');
+      needed.delete(name);
+      receipts += 1;
+    }
+    if (needed.size > 0) stop(`${needed.size} receipts that expenses point at are missing. Keep the .receipts folder next to the backup.`);
+    console.log(`All ${counts.size} tables came back, and ${receipts} receipts can be opened.`);
   } finally {
     query(admin, 'drop database if exists orderup_restore_check');
   }
 } else if (action === 'restore' && file) {
   if (!process.env.DATABASE_URL) stop('Set DATABASE_URL to the empty project to restore into.');
-  const dump = unlock(file);
+  const dump = unlock(file).toString();
+  const files = existsSync(receiptsOf(file));
+  if (!files && neededReceipts(dump).size > 0) stop('The .receipts folder of this backup is missing.');
+  const ask = files ? storage() : null;
   const found = query(database, 'select (select count(*) from auth.users) + (select count(*) from public.clubs)');
   if (found !== '0') stop('That project already holds people or clubs. A restore only goes into an empty one.');
   load(database, dump);
   for (const [table, expected] of rowsIn(dump)) {
     if (Number(query(database, `select count(*) from ${table}`)) !== expected) stop(`${table} is incomplete.`);
+  }
+  for (const { name, body } of receiptsIn(file)) {
+    const reply = await ask(name, { method: 'POST', body, headers: { 'Content-Type': TYPES[name.split('.').pop()], 'x-upsert': 'true' } });
+    if (!reply.ok) stop(`A receipt could not be put back (${reply.status}).`);
   }
   console.log('Restored. Everyone has to sign in again.');
 } else {

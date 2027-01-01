@@ -112,6 +112,7 @@ export interface KitchenRecord {
     order_id: string | null;
     project_id: string | null;
     about_id: string | null;
+    expense_id: string | null;
     created_at: string;
   }>;
   activity: Array<{

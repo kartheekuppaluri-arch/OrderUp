@@ -83,6 +83,7 @@ function peopleOf(record: KitchenRecord): { me: ClubPerson; people: ClubPerson[]
     orderId: notice.order_id,
     projectId: notice.project_id,
     aboutId: notice.about_id,
+    expenseId: notice.expense_id,
     at: notice.created_at,
   }));
   return { me: { ...me, keys: record.me.keys }, people, notices };

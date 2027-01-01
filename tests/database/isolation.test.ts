@@ -10,6 +10,7 @@ let club: { id: string; slug: string };
 let event: ReturnType<typeof project>;
 let task: ReturnType<typeof order>;
 let tables: string[];
+let expense: string;
 
 beforeAll(async () => {
   await database.connect();
@@ -34,6 +35,12 @@ beforeAll(async () => {
     { entity: 'link', id: crypto.randomUUID(), op: 'create', set: { order_id: second.id, waits_for: task.id } },
   ]));
   await ok(owner.db.from('comments').insert({ club_id: club.id, order_id: task.id, body: 'Secret' }));
+  // Money of every kind
+  const spent = crypto.randomUUID();
+  await ok(owner.db.rpc('save_budget_line', { p_club: club.id, p_id: crypto.randomUUID(), p_name: 'Food', p_planned_paise: 100 }));
+  await ok(chef.db.rpc('save_expense', { p_club: club.id, p_id: spent, p_data: { amount_paise: 100, spent_on: '2026-12-01', description: 'Tape' } }));
+  await ok(owner.db.rpc('decide_expense', { p_expense: spent, p_revision: 1, p_approve: true }));
+  expense = spent;
   // Gives the owner a notice, so there is one to steal
   const { token } = await invite(owner, club.id, { p_needs_approval: true, p_max_uses: 2 });
   const hopeful = await person('Hana');
@@ -106,6 +113,19 @@ describe('every function', () => {
     await refused(db.rpc('undo_import', { p_import: imports[0].id }), 'PT404');
     await ok(db.rpc('read_notices', { p_club: club.id, p_notices: kitchen.notices.map((notice) => notice.id) }));
     expect((await look(owner, club.slug)).notices).toHaveLength(kitchen.notices.length);
+    const at = crypto.randomUUID();
+    const [entry] = (await ok(owner.db.from('ledger_entries').select('id').eq('club_id', club.id))) as Array<{ id: string }>;
+    const [line] = (await ok(owner.db.from('budget_lines').select('id').eq('club_id', club.id))) as Array<{ id: string }>;
+    await refused(db.rpc('get_till', { p_club: club.id }), 'PT404');
+    await refused(db.rpc('save_expense', { p_club: club.id, p_id: at, p_data: {} }), 'PT404');
+    await refused(db.rpc('withdraw_expense', { p_expense: expense }), 'PT404');
+    await refused(db.rpc('decide_expense', { p_expense: expense, p_revision: 2, p_approve: true }), 'PT404');
+    await refused(db.rpc('record_repayment', { p_expense: expense, p_id: at, p_amount_paise: 1, p_on: '2026-12-01' }), 'PT404');
+    await refused(db.rpc('record_income', { p_club: club.id, p_id: at, p_amount_paise: 1, p_on: '2026-12-01', p_text: 'x' }), 'PT404');
+    await refused(db.rpc('reverse_entry', { p_entry: entry.id, p_id: at, p_reason: 'x' }), 'PT404');
+    await refused(db.rpc('save_budget_line', { p_club: club.id, p_id: at, p_name: 'x', p_planned_paise: 1 }), 'PT404');
+    await refused(db.rpc('remove_budget_line', { p_line: line.id }), 'PT404');
+    await refused(db.rpc('set_own_approval', { p_club: club.id, p_on: true }), 'PT403');
     await refused(db.rpc('join_requests', { p_club: club.id }), 'PT403');
     expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
   });
