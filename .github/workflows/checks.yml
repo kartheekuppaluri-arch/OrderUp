@@ -39,6 +39,9 @@ jobs:
       - run: npm run build
       - name: Compare the current code with it
         run: npm run test:landing
+      - name: How large are the differences?
+        if: failure()
+        run: node scripts/landing-differences.mjs
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: landing-differences, path: test-results, retention-days: 7 }
