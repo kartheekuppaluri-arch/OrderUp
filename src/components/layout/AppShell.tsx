@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useHolidayLoader } from '@/hooks/useSchedule';
@@ -8,7 +8,8 @@ import { BottomNavigation } from './BottomNavigation';
 import { RecoveryNotice } from './RecoveryNotice';
 import { SaveProblemNotice } from './SaveProblemNotice';
 
-export function AppShell() {
+/** `notice` is what the place around the kitchen has to say, such as a club that went offline. */
+export function AppShell({ notice }: { notice?: ReactNode }) {
   const { pathname } = useLocation();
   useHolidayLoader();
   // Pages slide in when moving between stations, not on the first load
@@ -25,6 +26,7 @@ export function AppShell() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10 pt-5 sm:pt-8 lg:pt-10 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-10">
           <RecoveryNotice />
           <SaveProblemNotice />
+          {notice}
           <motion.div
             key={pathname}
             initial={hasNavigated.current ? { opacity: 0, y: 8 } : false}

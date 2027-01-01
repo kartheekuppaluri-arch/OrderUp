@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowLeft, FileText, MoreHorizontal } from 'lucide-react';
+import { sharedKitchensOn } from '@/data-layer/config';
 import { BrandMark } from '@/components/shared/BrandMark';
 import { Modal } from '@/components/shared/Modal';
 import { ZReportModal } from '@/components/reports/ZReportModal';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useClub } from '@/store/clubContext';
 import { cn } from '@/utils/cn';
-import { APP_NAV_ITEMS } from './navigationConfig';
+import { useNavItems } from './navigationConfig';
 
 const TAB_LABELS: Record<string, string> = {
   overview: 'Overview',
@@ -15,8 +17,6 @@ const TAB_LABELS: Record<string, string> = {
   crew: 'Crew',
   decoder: 'Decoder',
 };
-const TABS = APP_NAV_ITEMS.filter((item) => item.id in TAB_LABELS);
-const MORE = APP_NAV_ITEMS.filter((item) => !(item.id in TAB_LABELS));
 
 const tabClass = (active: boolean) =>
   cn(
@@ -33,6 +33,10 @@ export function BottomNavigation() {
   const { mobileNavOpen, setMobileNavOpen } = useWorkspaceStore();
   const workspace = useKitchenStore((state) => state.workspace);
   const { pathname } = useLocation();
+  const inClub = useClub() !== null;
+  const items = useNavItems();
+  const TABS = items.filter((item) => item.id in TAB_LABELS);
+  const MORE = items.filter((item) => !(item.id in TAB_LABELS));
   const [reportOpen, setReportOpen] = useState(false);
   const moreActive = MORE.some((item) => pathname.startsWith(item.path));
 
@@ -133,6 +137,14 @@ export function BottomNavigation() {
               <span className="block text-xs opacity-80">Shift summary for every project</span>
             </span>
           </button>
+          {(inClub || sharedKitchensOn) && (
+            <Link
+              to="/clubs"
+              className="flex min-h-12 items-center justify-center text-sm font-medium text-[#B03227]"
+            >
+              {inClub ? 'Your clubs and account' : 'Open your own club'}
+            </Link>
+          )}
           <Link
             to="/"
             className="flex min-h-12 items-center justify-center gap-1.5 text-sm font-medium text-[#292827]"

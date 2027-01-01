@@ -10,6 +10,11 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:database": "vitest run --config tests/database/vitest.config.ts",
+    "backup": "node scripts/backup.mjs save",
+    "backup:check": "node scripts/backup.mjs check",
+    "backup:restore": "node scripts/backup.mjs restore",
+    "build:club": "node scripts/build-club.mjs",
+    "test:club": "node scripts/build-club.mjs --test",
     "test:landing": "playwright test --project=landing",
     "landing:reference": "node scripts/landing-reference.mjs",
     "test:app": "playwright test --project=app"

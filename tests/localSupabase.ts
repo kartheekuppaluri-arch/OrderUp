@@ -14,7 +14,8 @@ let known: LocalSupabase | null = null;
 /** Addresses and keys of the local copy only. They are the same on every computer, so not secret. */
 export function localSupabase(): LocalSupabase {
   if (!known) {
-    const text = execSync('npx supabase status -o json', { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+    // Asking takes seconds, so whoever starts the tests asks once and passes the answer on
+    const text = process.env.LOCAL_SUPABASE ?? execSync('npx supabase status -o json', { stdio: ['ignore', 'pipe', 'ignore'] }).toString();
     known = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as LocalSupabase;
     if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(known.API_URL)) {
       throw new Error('These tests create and delete people. They only run against a local Supabase.');

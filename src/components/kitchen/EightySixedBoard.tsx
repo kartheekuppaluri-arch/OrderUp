@@ -5,6 +5,7 @@ import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { Card } from '@/components/shared/Card';
 import { InkStamp } from '@/components/shared/InkStamp';
+import { useRights } from '@/store/clubContext';
 import { formatRelativeTimestamp } from '@/utils/dateUtils';
 import { paper } from '@/utils/motion';
 
@@ -23,6 +24,7 @@ export function EightySixedBoard({
   onUnblock,
   onInspectOrder,
 }: EightySixedBoardProps) {
+  const rights = useRights();
   const projectMap = new Map(projects.map((p) => [p.id, p]));
   const crewMap = new Map(crew.map((c) => [c.id, c]));
 
@@ -108,6 +110,7 @@ export function EightySixedBoard({
                       )}
                     </div>
 
+                    {rights.work(order) && (
                     <Button
                       variant="outline"
                       size="sm"
@@ -116,6 +119,7 @@ export function EightySixedBoard({
                     >
                       Unblock
                     </Button>
+                    )}
                   </div>
                 </motion.div>
               );

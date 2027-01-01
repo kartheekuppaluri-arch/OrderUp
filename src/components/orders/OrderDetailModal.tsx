@@ -4,6 +4,7 @@ import { DialogActions, Modal } from '@/components/shared/Modal';
 import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { DateNote } from '@/components/shared/DateNote';
+import { useRights } from '@/store/clubContext';
 import { useRetained } from '@/hooks/useRetained';
 import { formatShortDate, isOrderOverdue } from '@/utils/dateUtils';
 
@@ -17,6 +18,8 @@ interface OrderDetailModalProps {
   onMoveStatus: (orderId: string, status: OrderStatus) => void;
   onBlock: (order: Order) => void;
   onUnblock: (orderId: string) => void;
+  /** Takes the order, or gives it back with null. Only in a shared club. */
+  onAssign?: (order: Order, memberId: string | null) => void;
 }
 
 const STATUS_BUTTONS: Array<{ value: OrderStatus; label: string }> = [
@@ -35,10 +38,13 @@ export function OrderDetailModal({
   onMoveStatus,
   onBlock,
   onUnblock,
+  onAssign,
 }: OrderDetailModalProps) {
+  const rights = useRights();
   const order = useRetained(current);
   if (!order) return null;
 
+  const mayWork = rights.work(order);
   const overdue = isOrderOverdue(order);
   const isBlocked = Boolean(order.isBlocked) && order.status !== 'served';
 
@@ -128,8 +134,9 @@ export function OrderDetailModal({
                   key={btn.value}
                   type="button"
                   aria-pressed={active}
+                  disabled={!mayWork}
                   onClick={() => onMoveStatus(order.id, btn.value)}
-                  className={`press min-h-11 rounded-[5px] border px-2 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`press min-h-11 rounded-[5px] border px-2 py-2 text-xs font-semibold transition-colors ${mayWork ? 'cursor-pointer' : 'cursor-not-allowed'} ${
                     active
                       ? 'bg-[#292827] text-[#F5EEDC] border-[#292827]'
                       : 'bg-[#F5EEDC] text-[#292827] border-[#292827]/25 hover:bg-[#EAE0C8]'
@@ -140,10 +147,18 @@ export function OrderDetailModal({
               );
             })}
           </div>
+          {!mayWork && (
+            <p className="mt-2 text-xs text-[#54514C]">
+              {order.assigneeId
+                ? `This is ${assignee?.name ?? 'someone else'}'s order. They, the event lead or an organiser can change it.`
+                : 'Nobody has this yet. Take it, then you can move it.'}
+            </p>
+          )}
         </div>
 
         <DialogActions className="justify-between">
           <div className="flex flex-wrap items-center gap-2">
+            {rights.runs(order.projectId) && (
             <Button
               variant="destructive"
               size="sm"
@@ -152,8 +167,9 @@ export function OrderDetailModal({
             >
               Delete
             </Button>
+            )}
 
-            {order.status !== 'served' && (
+            {mayWork && order.status !== 'served' && (
               isBlocked ? (
                 <Button
                   variant="outline"
@@ -176,6 +192,22 @@ export function OrderDetailModal({
             )}
           </div>
 
+          <div className="flex flex-wrap items-center gap-2">
+          {onAssign && rights.me && order.status !== 'served' && order.assigneeId === null && (
+            <Button
+              variant={mayWork ? 'outline' : 'primary'}
+              size="sm"
+              onClick={() => onAssign(order, rights.me)}
+            >
+              I&apos;ll take it
+            </Button>
+          )}
+          {onAssign && rights.me && order.status !== 'served' && order.assigneeId === rights.me && (
+            <Button variant="outline" size="sm" onClick={() => onAssign(order, null)}>
+              Give it back
+            </Button>
+          )}
+          {mayWork && (
           <Button
             variant="primary"
             size="sm"
@@ -184,6 +216,8 @@ export function OrderDetailModal({
           >
             Edit Order
           </Button>
+          )}
+          </div>
         </DialogActions>
       </div>
     </Modal>

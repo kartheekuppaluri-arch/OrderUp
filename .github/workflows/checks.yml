@@ -43,6 +43,29 @@ jobs:
         if: failure()
         with: { name: landing-differences, path: test-results, retention-days: 7 }
 
+  clubs:
+    name: Shared clubs, database and two people
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx supabase start
+      - run: npm run test:database
+      - run: npm run test:club
+      - name: A backup can be restored
+        run: |
+          npm run backup
+          npm run backup:check -- backups/*.backup
+        env:
+          BACKUP_PASSPHRASE: only-for-this-throwaway-database
+          BACKUP_COMPARE: '1'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: club-failures, path: test-results, retention-days: 7 }
+
   demo:
     name: Demo journeys in a browser
     runs-on: ubuntu-24.04

@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Download, RotateCcw, Save, Settings, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/shared/Card';
+import { useClub, useRights } from '@/store/clubContext';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
 import { CalendarCard } from '@/components/settings/CalendarCard';
 import { ClosedDatesCard } from '@/components/settings/ClosedDatesCard';
@@ -14,7 +16,11 @@ import { downloadTextFile } from '@/utils/download';
 import { buildWorkspaceExportJson, parseAndValidateImportJson } from '@/utils/exportImport';
 import { STORAGE_VERSION, workspaceFormSchema, type PersistedKitchenData } from '@/utils/validation';
 
-export function SettingsPage() {
+/** `extra` is where a shared club puts its own way of moving in and its account. */
+export function SettingsPage({ extra }: { extra?: ReactNode }) {
+  const path = useKitchenPath();
+  const inClub = useClub() !== null;
+  const { organiser } = useRights();
   const workspace = useKitchenStore((state) => state.workspace);
   const projects = useKitchenStore((state) => state.projects);
   const orders = useKitchenStore((state) => state.orders);
@@ -112,6 +118,9 @@ export function SettingsPage() {
             <h2 className="font-editorial text-xl text-[#292827]">Workspace Identity</h2>
           </div>
 
+          {!organiser && (
+            <p className="mt-4 text-sm text-[#54514C]">Only an organiser changes the name and description.</p>
+          )}
           <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
               <label
@@ -124,6 +133,7 @@ export function SettingsPage() {
                 id="ws-name"
                 type="text"
                 value={name}
+                readOnly={!organiser}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
               />
@@ -141,6 +151,7 @@ export function SettingsPage() {
                 id="ws-description"
                 rows={3}
                 value={description}
+                readOnly={!organiser}
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
               />
@@ -149,6 +160,7 @@ export function SettingsPage() {
               )}
             </div>
 
+            {organiser && (
             <div className="pt-2 flex justify-end">
               <Button
                 type="submit"
@@ -159,6 +171,7 @@ export function SettingsPage() {
                 Save Workspace
               </Button>
             </div>
+            )}
           </form>
         </Card>
 
@@ -166,21 +179,28 @@ export function SettingsPage() {
           <h2 className="font-editorial text-2xl text-[#292827]">Event planning</h2>
           <p className="mt-1 text-sm leading-relaxed text-[#54514C]">
             These apply to every project. An event&apos;s own date, venue and sign-ups are on its card in{' '}
-            <Link to="/app" className="font-semibold text-[#B03227] underline">
+            <Link to={path('/app')} className="font-semibold text-[#B03227] underline">
               Overview
             </Link>
             .
           </p>
         </div>
-        <ClosedDatesCard />
+        <fieldset disabled={!organiser} className="min-w-0">
+          {!organiser && (
+            <legend className="mb-2 text-sm text-[#54514C]">Only an organiser changes the closed dates.</legend>
+          )}
+          <ClosedDatesCard />
+        </fieldset>
         <CalendarCard />
         <QrCodeCard />
 
         <Card variant="editorial" className="p-4 sm:p-6">
-          <h2 className="font-editorial text-xl text-[#292827]">Export &amp; Import Workspace</h2>
+          <h2 className="font-editorial text-xl text-[#292827]">{inClub ? 'Take a copy' : <>Export &amp; Import Workspace</>}
+          </h2>
           <p className="mt-1.5 text-sm text-[#54514C] leading-relaxed">
-            Download a versioned JSON backup of your workspace, projects, orders, crew,
-            custom templates, and activity history—or import a previously exported file.
+            {inClub
+              ? 'Download this club as a file: its projects, orders, crew, templates and latest activity. It opens in the demo kitchen, or in another club.'
+              : 'Download a versioned JSON backup of your workspace, projects, orders, crew, custom templates, and activity history—or import a previously exported file.'}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3 max-sm:[&>button]:w-full">
@@ -193,6 +213,8 @@ export function SettingsPage() {
               Export Workspace JSON
             </Button>
 
+            {!inClub && (
+            <>
             <input
               ref={fileInputRef}
               type="file"
@@ -209,6 +231,8 @@ export function SettingsPage() {
             >
               Import Workspace JSON
             </Button>
+            </>
+            )}
           </div>
 
           {importError && (
@@ -218,6 +242,9 @@ export function SettingsPage() {
           )}
         </Card>
 
+        {extra}
+
+        {!inClub && (
         <Card variant="surface" className="p-4 sm:p-6">
           <h2 className="font-editorial text-xl text-[#292827]">Demo Workspace Data</h2>
           <p className="mt-1.5 text-sm text-[#54514C] leading-relaxed">
@@ -235,6 +262,7 @@ export function SettingsPage() {
             </Button>
           </div>
         </Card>
+        )}
       </div>
 
       <ConfirmationDialog

@@ -9,10 +9,11 @@ import { normaliseWebLink, registrationSchema } from '@/utils/validation';
 
 interface RegistrationTabProps {
   project: Project;
+  canEdit: boolean;
   onGenerate: () => void;
 }
 
-export function RegistrationTab({ project, onGenerate }: RegistrationTabProps) {
+export function RegistrationTab({ project, canEdit, onGenerate }: RegistrationTabProps) {
   const updateProject = useKitchenStore((state) => state.updateProject);
   const saved = project.registration;
   const [url, setUrl] = useState(saved?.url ?? '');
@@ -49,11 +50,14 @@ export function RegistrationTab({ project, onGenerate }: RegistrationTabProps) {
       setErrors({ url: 'Add the registration link first.' });
       return;
     }
-    if (save()) onGenerate();
+    if (!canEdit || save()) onGenerate();
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {!canEdit && (
+        <p className="text-sm text-[#54514C]">The event lead or an organiser changes these.</p>
+      )}
       <div>
         <label htmlFor="registration-url" className={LABEL_CLASS}>
           Registration link
@@ -63,6 +67,7 @@ export function RegistrationTab({ project, onGenerate }: RegistrationTabProps) {
           type="url"
           inputMode="url"
           value={url}
+          readOnly={!canEdit}
           onChange={(event) => setUrl(event.target.value)}
           placeholder="https://forms.gle/your-form"
           aria-invalid={Boolean(errors.url)}
@@ -82,6 +87,7 @@ export function RegistrationTab({ project, onGenerate }: RegistrationTabProps) {
           id="registration-instructions"
           rows={2}
           value={instructions}
+          readOnly={!canEdit}
           onChange={(event) => setInstructions(event.target.value)}
           placeholder="e.g. Register before Friday. Bring your college ID."
           aria-invalid={Boolean(errors.instructions)}
@@ -94,9 +100,11 @@ export function RegistrationTab({ project, onGenerate }: RegistrationTabProps) {
         <Button leftIcon={<QrCode className="h-4 w-4" />} onClick={handleGenerate}>
           Generate QR Code
         </Button>
-        <Button type="submit" variant="outline">
-          Save
-        </Button>
+        {canEdit && (
+          <Button type="submit" variant="outline">
+            Save
+          </Button>
+        )}
         {saved && (
           <a
             href={saved.url}

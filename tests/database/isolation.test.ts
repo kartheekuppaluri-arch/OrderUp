@@ -93,6 +93,7 @@ describe('every function', () => {
     await refused(db.rpc('import_kitchen', { p_club: club.id, p_import: crypto.randomUUID(), p_data: {} }), 'PT403');
     const imports = (await ok(owner.db.from('imports').select('id').eq('club_id', club.id))) as Array<{ id: string }>;
     await refused(db.rpc('undo_import', { p_import: imports[0].id }), 'PT404');
+    await refused(db.rpc('join_requests', { p_club: club.id }), 'PT403');
     expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
   });
 

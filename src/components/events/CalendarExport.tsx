@@ -4,6 +4,7 @@ import { CalendarPlus, Download, ExternalLink, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Project } from '@/types';
 import { Badge } from '@/components/shared/Badge';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
 import { ERROR_CLASS, FIELD_CLASS, LABEL_CLASS } from '@/components/shared/fieldStyles';
 import { getGoogleClientId, loadGoogleSignIn } from '@/services/googleCalendarService';
@@ -24,6 +25,7 @@ interface CalendarExportProps {
 }
 
 export function CalendarExport({ project, onLeave }: CalendarExportProps) {
+  const path = useKitchenPath();
   const orders = useKitchenStore((state) => state.orders);
   const crew = useKitchenStore((state) => state.crew);
   const { status, error, calendars, calendarId, lastSent, connect, send } = useCalendarStore();
@@ -154,7 +156,7 @@ export function CalendarExport({ project, onLeave }: CalendarExportProps) {
               <>
                 {' '}
                 <Link
-                  to="/app/settings#calendar"
+                  to={path('/app/settings#calendar')}
                   onClick={onLeave}
                   className="font-semibold text-[#B03227] underline"
                 >

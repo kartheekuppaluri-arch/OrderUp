@@ -282,6 +282,17 @@
       //   "sender_name": "Admin"
       // },
 
+      // New people get "confirmation", returning ones "magic_link". Both are the same sign-in to us
+      "template": {
+        "confirmation": {
+          "subject": "Sign in to ORDER UP",
+          "content_path": "./supabase/templates/sign-in.html",
+        },
+        "magic_link": {
+          "subject": "Sign in to ORDER UP",
+          "content_path": "./supabase/templates/sign-in.html",
+        },
+      },
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

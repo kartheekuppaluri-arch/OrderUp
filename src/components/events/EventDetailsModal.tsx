@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { Modal } from '@/components/shared/Modal';
 import { useRetained } from '@/hooks/useRetained';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useRights } from '@/store/clubContext';
 import { cn } from '@/utils/cn';
 import { CalendarExport } from './CalendarExport';
 import { QrCodeModal } from './QrCodeModal';
@@ -29,6 +30,7 @@ interface EventDetailsModalProps {
 export function EventDetailsModal({ projectId, initialTab = 'schedule', onClose }: EventDetailsModalProps) {
   const current = useKitchenStore((state) => state.projects.find((p) => p.id === projectId) ?? null);
   const project = useRetained(current);
+  const rights = useRights();
   const [tab, setTab] = useState<EventTab>(initialTab);
   const [openedFor, setOpenedFor] = useState(projectId);
   const [qrOpen, setQrOpen] = useState(false);
@@ -91,9 +93,16 @@ export function EventDetailsModal({ projectId, initialTab = 'schedule', onClose 
           {tab === 'calendar' && (
             <CalendarExport key={project.id} project={project} onLeave={onClose} />
           )}
-          {tab === 'venue' && <VenueTab key={project.id} project={project} />}
+          {tab === 'venue' && (
+            <VenueTab key={project.id} project={project} canEdit={rights.runs(project.id)} />
+          )}
           {tab === 'registration' && (
-            <RegistrationTab key={project.id} project={project} onGenerate={() => setQrOpen(true)} />
+            <RegistrationTab
+              key={project.id}
+              project={project}
+              canEdit={rights.runs(project.id)}
+              onGenerate={() => setQrOpen(true)}
+            />
           )}
         </div>
       </Modal>

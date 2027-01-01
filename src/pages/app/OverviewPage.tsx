@@ -27,6 +27,8 @@ import { ProjectFormModal } from '@/components/projects/ProjectFormModal';
 import { SpecialsModal } from '@/components/projects/SpecialsModal';
 import { ZReportModal } from '@/components/reports/ZReportModal';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
+import { useRights } from '@/store/clubContext';
 import {
   calculateChefWorkload,
   calculateOverviewMetrics,
@@ -41,6 +43,8 @@ import {
 
 export function OverviewPage() {
   const navigate = useNavigate();
+  const path = useKitchenPath();
+  const rights = useRights();
   const workspace = useKitchenStore((state) => state.workspace);
   const projects = useKitchenStore((state) => state.projects);
   const orders = useKitchenStore((state) => state.orders);
@@ -68,7 +72,7 @@ export function OverviewPage() {
   );
   const closeDetails = () => {
     setDetails(null);
-    if (linkState?.eventTab) navigate('/app', { replace: true, state: null });
+    if (linkState?.eventTab) navigate(path('/app'), { replace: true, state: null });
   };
   const [specialsOpen, setSpecialsOpen] = useState(false);
   const [zReportProjectId, setZReportProjectId] = useState<string | null | undefined>(undefined);
@@ -107,7 +111,7 @@ export function OverviewPage() {
 
   const handleOpenProjectInKitchen = (projectId: string) => {
     setSelectedProjectId(projectId);
-    navigate('/app/kitchen');
+    navigate(path('/app/kitchen'));
   };
 
   return (
@@ -134,6 +138,7 @@ export function OverviewPage() {
             >
               Z-Report
             </Button>
+            {rights.organiser && (
             <Button
               variant="outline"
               size="md"
@@ -145,7 +150,8 @@ export function OverviewPage() {
             >
               New Project
             </Button>
-            <Link to="/app/kitchen">
+            )}
+            <Link to={path('/app/kitchen')}>
               <Button variant="primary" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
                 Open Kitchen
               </Button>
@@ -229,7 +235,7 @@ export function OverviewPage() {
             <h2 className="font-editorial text-xl text-[#292827]">Kitchen Line Status</h2>
           </div>
           <Link
-            to="/app/kitchen"
+            to={path('/app/kitchen')}
             className="tap inline-flex items-center gap-1 text-xs font-semibold text-[#B03227] hover:underline"
           >
             <span>Go to Kitchen Board</span>
@@ -271,6 +277,7 @@ export function OverviewPage() {
           <h2 id="projects-heading" className="font-editorial text-2xl text-[#292827]">
             Projects ({projects.length})
           </h2>
+          {rights.organiser && (
           <Button
             variant="outline"
             size="sm"
@@ -282,14 +289,20 @@ export function OverviewPage() {
           >
             Add Project
           </Button>
+          )}
         </div>
 
         {projectSummaries.length === 0 ? (
           <EmptyState
             icon={<FolderPlus className="h-5 w-5" />}
             title="No projects yet"
-            description="Create a project for your club's next event, workshop, or recruitment drive."
+            description={
+              rights.organiser
+                ? "Create a project for your club's next event, workshop, or recruitment drive."
+                : 'An organiser creates the first project. It will appear here.'
+            }
             action={
+              rights.organiser && (
               <Button
                 variant="primary"
                 size="sm"
@@ -300,6 +313,7 @@ export function OverviewPage() {
               >
                 Create First Project
               </Button>
+              )
             }
           />
         ) : (
@@ -331,7 +345,7 @@ export function OverviewPage() {
               Crew Workload
             </h2>
             <Link
-              to="/app/crew"
+              to={path('/app/crew')}
               className="tap inline-flex items-center justify-end text-xs font-semibold text-[#B03227] hover:underline"
             >
               Manage Crew
@@ -457,7 +471,12 @@ export function OverviewPage() {
                       key={entry.id}
                       className="flex items-start justify-between gap-3 text-xs border-b border-dashed border-[#292827]/12 pb-2 last:border-b-0 last:pb-0"
                     >
-                      <span className="min-w-0 break-words text-[#292827]">{entry.description}</span>
+                      <span className="min-w-0 break-words text-[#292827]">
+                        {entry.description}
+                        {entry.actorName && (
+                          <span className="text-[#66625C]"> By {entry.actorName}.</span>
+                        )}
+                      </span>
                       <span className="font-mono text-[11px] text-[#66625C] shrink-0">
                         {formatRelativeTimestamp(entry.timestamp)}
                       </span>

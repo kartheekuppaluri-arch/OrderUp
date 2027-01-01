@@ -122,6 +122,8 @@ export interface Order {
   blockedReason?: BlockedReason;
   blockedNote?: string;
   blockedAt?: string;
+  /** The crew member who wrote it. Only known in a shared club. */
+  createdBy?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -188,6 +190,8 @@ export interface ActivityEntry {
   entityType: ActivityEntityType;
   entityId: string;
   description: string;
+  /** Who did it. Only known in a shared club. */
+  actorName?: string;
   timestamp: string;
 }
 

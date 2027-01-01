@@ -406,7 +406,7 @@ begin
       row_number() over (partition by o ->> 'ticketNumber' order by place) as copy
     from jsonb_array_elements(p_data -> 'orders') with ordinality as list (o, place)
   ), fresh as (
-    select *, (empty_board and old_number > 0 and copy = 1) as keeps from incoming i
+    select *, (empty_board and coalesce(old_number, 0) > 0 and copy = 1) as keeps from incoming i
     where not exists (select 1 from public.orders x where x.id = i.id)
   ), base as (
     select greatest((select next_number from private.ticket_counters where club_id = p_club),
@@ -508,3 +508,14 @@ grant execute on function public.my_clubs, public.create_club, public.get_kitche
   public.create_invitation, public.revoke_invitation, public.accept_invitation, public.decide_request,
   public.hand_over_club, public.import_kitchen, public.undo_import, public.peek_invitation to authenticated;
 grant execute on function public.peek_invitation to anon;
+
+-- A typed name proves nothing, so whoever approves a request also sees the address behind it
+create function public.join_requests(p_club uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform private.need_admin(p_club);
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', m.id, 'name', m.name, 'email', u.email) order by m.created_at), '[]')
+    from public.members m join auth.users u on u.id = m.user_id where m.club_id = p_club and m.status = 'pending');
+end $$;
+revoke all on function public.join_requests from public, anon;
+grant execute on function public.join_requests to authenticated;

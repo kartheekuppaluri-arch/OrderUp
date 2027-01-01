@@ -11,11 +11,20 @@ export const DemoKitchen = loadLater(() =>
   import('@/pages/app/DemoKitchen').then((module) => module.DemoKitchen),
 );
 
+/** Sign-in, invitations and shared clubs. Also downloaded only when someone goes there. */
+export const SharedKitchens = loadLater(() =>
+  import('@/pages/club/SharedKitchens').then((module) => module.SharedKitchens),
+);
+const CLUB_PATHS = ['/sign-in', '/auth/confirm', '/join/:token', '/clubs', '/k/:slug/*'];
+
 export function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/app/*" element={<DemoKitchen />} />
+      {CLUB_PATHS.map((path) => (
+        <Route key={path} path={path} element={<SharedKitchens />} />
+      ))}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

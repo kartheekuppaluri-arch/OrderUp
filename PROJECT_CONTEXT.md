@@ -2,6 +2,8 @@
 
 > Continuity record across all development phases and the later reliability pass (section 8). This document reflects what actually exists in the repository.
 
+> **Since January 2027:** shared clubs, accounts and the database are described in [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md), and current progress in [docs/PROGRESS.md](./docs/PROGRESS.md). The sections below describe the demo app, which still works as written.
+
 ---
 
 ## 1. Product

@@ -1,11 +1,13 @@
 import { Link, NavLink } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
+import { sharedKitchensOn } from '@/data-layer/config';
 import { BrandMark } from '@/components/shared/BrandMark';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useClub } from '@/store/clubContext';
 import { cn } from '@/utils/cn';
 import { settle } from '@/utils/motion';
-import { APP_NAV_ITEMS } from './navigationConfig';
+import { useNavItems } from './navigationConfig';
 
 /** Slides between menu items, so the eye can follow where you went. */
 function ActiveMarker() {
@@ -22,8 +24,11 @@ function ActiveMarker() {
 export function Sidebar() {
   const workspace = useKitchenStore((state) => state.workspace);
 
-  const primaryItems = APP_NAV_ITEMS.filter((item) => item.id !== 'settings');
-  const settingsItem = APP_NAV_ITEMS.find((item) => item.id === 'settings');
+  const inClub = useClub() !== null;
+
+  const items = useNavItems();
+  const primaryItems = items.filter((item) => item.id !== 'settings');
+  const settingsItem = items.find((item) => item.id === 'settings');
 
   return (
     // layoutRoot: the bar is pinned, so page scroll must not count as movement
@@ -52,6 +57,11 @@ export function Sidebar() {
               Active Kitchen
             </p>
             <p className="truncate text-sm font-semibold text-[#292827]">{workspace.name}</p>
+            {(inClub || sharedKitchensOn) && (
+              <Link to="/clubs" className="text-xs font-medium text-[#B03227] hover:underline">
+                {inClub ? 'Your clubs and account' : 'Open your own club'}
+              </Link>
+            )}
           </div>
         </div>
       </div>

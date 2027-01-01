@@ -13,7 +13,12 @@ import {
   STORAGE_VERSION,
   type PersistedKitchenData,
 } from '@/utils/validation';
-import type { KitchenKeeper, KitchenSnapshot, SaveProblem } from './kitchenKeeper';
+import {
+  reuseUnchanged,
+  type KitchenKeeper,
+  type KitchenSnapshot,
+  type SaveProblem,
+} from './kitchenKeeper';
 
 /**
  * Reads the saved workspace. If anything in it is damaged, the raw payload is copied to a separate
@@ -75,17 +80,6 @@ function readRaw(): string | null {
   } catch {
     return null;
   }
-}
-
-/** Keeps the objects that did not change, so an open form or card is not disturbed by a sync. */
-function reuseUnchanged<T extends { id: string }>(next: T[], current: T[]): T[] {
-  const known = new Map(current.map((item) => [item.id, item]));
-  const merged = next.map((item) => {
-    const before = known.get(item.id);
-    return before && JSON.stringify(before) === JSON.stringify(item) ? before : item;
-  });
-  const same = merged.length === current.length && merged.every((item, i) => item === current[i]);
-  return same ? current : merged;
 }
 
 /**

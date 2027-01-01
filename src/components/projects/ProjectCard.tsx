@@ -14,6 +14,7 @@ import type { ProjectSummary, ProjectStatus } from '@/types';
 import { Badge, type BadgeVariant } from '@/components/shared/Badge';
 import { Card } from '@/components/shared/Card';
 import { ProgressBar } from '@/components/shared/ProgressBar';
+import { useRights } from '@/store/clubContext';
 import { useSchedule } from '@/hooks/useSchedule';
 import { formatShortDate } from '@/utils/dateUtils';
 import { getDateFlags } from '@/utils/schedule';
@@ -43,6 +44,7 @@ export function ProjectCard({
   onOpenZReport,
 }: ProjectCardProps) {
   const { project, totalOrders, servedOrders, overdueOrders, completionPercentage } = summary;
+  const rights = useRights();
   const badge = STATUS_BADGE[project.status];
   const dateFlag = getDateFlags(project.deadline, useSchedule()).find((flag) => flag.strong);
 
@@ -76,6 +78,7 @@ export function ProjectCard({
             <Badge variant={badge.variant} mono>
               {badge.label}
             </Badge>
+            {rights.runs(project.id) && (
             <button
               type="button"
               onClick={() => onEdit(summary)}
@@ -84,6 +87,8 @@ export function ProjectCard({
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+            )}
+            {rights.organiser && (
             <button
               type="button"
               onClick={() => onDelete(summary)}
@@ -92,6 +97,7 @@ export function ProjectCard({
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
+            )}
           </div>
         </div>
 

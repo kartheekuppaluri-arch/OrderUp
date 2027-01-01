@@ -1,6 +1,11 @@
 # Dependencies and build output
 node_modules/
 dist/
+dist-club/
+
+# Backups hold personal details. Keep them somewhere private, never here
+backups/
+*.backup
 coverage/
 *.tsbuildinfo
 *.local

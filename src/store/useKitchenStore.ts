@@ -195,7 +195,13 @@ const buildKitchen = (keeper: KitchenKeeper): StateCreator<KitchenState> => (set
     const changes = keeper.catchUp(get());
     if (changes) set(changes);
   };
-  const actions = kitchenActions(set, get, save, keeper.newId);
+  const actions = kitchenActions(
+    set,
+    get,
+    save,
+    keeper.newId,
+    keeper.ticketLabel ?? ((next) => `ORD-${next}`),
+  );
   // Every change starts from the newest kitchen, whoever changed it last
   for (const [name, action] of Object.entries(actions)) {
     (actions as Record<string, unknown>)[name] = (...args: unknown[]) => {
@@ -236,6 +242,7 @@ const kitchenActions = (
   get: () => KitchenState,
   save: () => void,
   newId: (prefix: string) => string,
+  ticketLabel: (next: number) => string,
 ): KitchenActions => ({
   updateWorkspace: (updates) => {
     const now = new Date().toISOString();
@@ -467,7 +474,7 @@ const kitchenActions = (
   createOrder: (input) => {
     const now = new Date().toISOString();
     const stateSnapshot = get();
-    const ticketNumber = `ORD-${stateSnapshot.nextTicketNumber}`;
+    const ticketNumber = ticketLabel(stateSnapshot.nextTicketNumber);
     const validProject = stateSnapshot.projects.some((p) => p.id === input.projectId);
     if (!validProject) {
       throw new Error('Cannot create an order without a valid project.');
@@ -959,7 +966,7 @@ const kitchenActions = (
 
     let nextNum = state.nextTicketNumber;
     const newOrders: Order[] = input.orders.map((ord) => {
-      const ticketNumber = `ORD-${nextNum}`;
+      const ticketNumber = ticketLabel(nextNum);
       nextNum += 1;
       return {
         id: newId('ord'),

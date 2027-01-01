@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import type { Project, ProjectStatus } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
+import { ChangedMeanwhile } from '@/components/shared/ChangedMeanwhile';
 import { Button } from '@/components/shared/Button';
 import { DateNote } from '@/components/shared/DateNote';
 import { useKitchenStore } from '@/store/useKitchenStore';
@@ -25,6 +26,7 @@ const STATUS_OPTIONS: Array<{ value: ProjectStatus; label: string }> = [
 ];
 
 export function ProjectFormModal({ open, onClose, project, onSetUpEvent }: ProjectFormModalProps) {
+  const projects = useKitchenStore((state) => state.projects);
   const createProject = useKitchenStore((state) => state.createProject);
   const updateProject = useKitchenStore((state) => state.updateProject);
 
@@ -108,6 +110,20 @@ export function ProjectFormModal({ open, onClose, project, onSetUpEvent }: Proje
       subtitle="Projects group orders around a club event, workshop, or initiative."
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <ChangedMeanwhile
+          before={project}
+          now={projects.find((p) => p.id === project?.id)}
+          labels={{
+            name: 'name',
+            description: 'description',
+            category: 'category',
+            status: 'status',
+            startDate: 'start date',
+            deadline: 'deadline',
+            location: 'location',
+            isOutdoorEvent: 'outdoor setting',
+          }}
+        />
         <div>
           <label htmlFor="project-name" className="block text-xs font-semibold uppercase tracking-wider text-[#292827] mb-1">
             Project Name <span className="text-[#C83E32]">*</span>

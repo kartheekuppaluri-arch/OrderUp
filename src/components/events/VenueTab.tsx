@@ -35,7 +35,7 @@ function Attribution() {
   );
 }
 
-export function VenueTab({ project }: { project: Project }) {
+export function VenueTab({ project, canEdit }: { project: Project; canEdit: boolean }) {
   const updateProject = useKitchenStore((state) => state.updateProject);
   const { venue, latitude, longitude } = project;
   const [query, setQuery] = useState(venue ? '' : project.location ?? '');
@@ -111,18 +111,28 @@ export function VenueTab({ project }: { project: Project }) {
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               Open the full map
             </a>
-            <Button variant="ghost" size="sm" className="max-sm:-ml-3" onClick={() => setReplacing((value) => !value)} aria-expanded={replacing}>
-              Change venue
-            </Button>
-            <Button variant="ghost" size="sm" onClick={handleRemove}>
-              Remove
-            </Button>
+            {canEdit && (
+              <>
+                <Button variant="ghost" size="sm" className="max-sm:-ml-3" onClick={() => setReplacing((value) => !value)} aria-expanded={replacing}>
+                  Change venue
+                </Button>
+                <Button variant="ghost" size="sm" onClick={handleRemove}>
+                  Remove
+                </Button>
+              </>
+            )}
           </div>
           <Attribution />
         </motion.section>
       )}
 
-      {(!venue || replacing) && (
+      {!venue && !canEdit && (
+        <p className="text-sm text-[#54514C]">
+          No venue on the map yet. The event lead or an organiser sets it.
+        </p>
+      )}
+
+      {canEdit && (!venue || replacing) && (
         <section aria-label="Find a venue" className="space-y-3">
           <form onSubmit={(event) => void handleSearch(event)}>
             <label htmlFor="venue-search" className={LABEL_CLASS}>

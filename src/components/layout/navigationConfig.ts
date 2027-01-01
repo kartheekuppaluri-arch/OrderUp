@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   LayoutDashboard,
   ChefHat,
@@ -5,8 +6,12 @@ import {
   Flame,
   MessageSquareText,
   Settings,
+  KeyRound,
   type LucideIcon,
 } from 'lucide-react';
+
+import { useClub } from '@/store/clubContext';
+import { useKitchenPath } from './kitchenPath';
 
 export interface AppNavItem {
   id: string;
@@ -62,3 +67,24 @@ export const APP_NAV_ITEMS: AppNavItem[] = [
     icon: Settings,
   },
 ];
+
+const PEOPLE: AppNavItem = {
+  id: 'people',
+  label: 'People & Access',
+  path: '/app/people',
+  description: 'Invitations, roles, event leads and keys',
+  icon: KeyRound,
+};
+
+/** The pages of the kitchen on screen. A shared club also has people to let in. */
+export function useNavItems(): AppNavItem[] {
+  const path = useKitchenPath();
+  const inClub = useClub() !== null;
+  return useMemo(
+    () =>
+      APP_NAV_ITEMS.flatMap((item) => (item.id === 'settings' && inClub ? [PEOPLE, item] : [item])).map(
+        (item) => ({ ...item, path: path(item.path) }),
+      ),
+    [path, inClub],
+  );
+}

@@ -3,6 +3,7 @@ import type { Project } from '@/types';
 import { Badge } from '@/components/shared/Badge';
 import { DateNote } from '@/components/shared/DateNote';
 import { useHolidayStatus, useSchedule } from '@/hooks/useSchedule';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { formatShortDate, getTodayIsoDate } from '@/utils/dateUtils';
@@ -17,6 +18,7 @@ import {
 const MAX_CLASHES = 5;
 
 export function ScheduleTab({ project, onLeave }: { project: Project; onLeave: () => void }) {
+  const path = useKitchenPath();
   const context = useSchedule();
   const orders = useKitchenStore((state) => state.orders);
   const { status, retry } = useHolidayStatus();
@@ -81,7 +83,7 @@ export function ScheduleTab({ project, onLeave }: { project: Project; onLeave: (
             'There are no public holidays on file for your place, so only your own dates are checked. '}
           {status === 'error' && 'Public holidays could not be loaded, so only your own dates are checked. '}
           <Link
-            to="/app/settings#closed-dates"
+            to={path('/app/settings#closed-dates')}
             onClick={onLeave}
             className="font-semibold text-[#B03227] underline"
           >

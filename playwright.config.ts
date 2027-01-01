@@ -36,7 +36,7 @@ export default defineConfig({
   projects: [
     { name: 'landing', testMatch: 'landing/**/*.spec.ts' },
     { name: 'app', testMatch: 'app/**/*.spec.ts' },
-    { name: 'club', testMatch: 'club/**/*.spec.ts', fullyParallel: false },
+    { name: 'club', testMatch: 'club/**/*.spec.ts' },
   ],
   webServer: {
     command: `node ./node_modules/vite/bin/vite.js preview --port ${PORT} --strictPort --outDir "${process.env.PREVIEW_DIR ?? 'dist'}"`,

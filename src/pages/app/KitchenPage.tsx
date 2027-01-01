@@ -15,6 +15,7 @@ import { OrderDetailModal } from '@/components/orders/OrderDetailModal';
 import { EventDetailsModal } from '@/components/events/EventDetailsModal';
 import { ZReportModal } from '@/components/reports/ZReportModal';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useRights } from '@/store/clubContext';
 import { filterAndSortOrders } from '@/utils/calculations';
 
 const DEFAULT_FILTERS: Omit<OrderFiltersState, 'projectId'> = {
@@ -32,6 +33,8 @@ export function KitchenPage() {
   const crew = useKitchenStore((state) => state.crew);
   const selectedProjectId = useKitchenStore((state) => state.selectedProjectId);
   const setSelectedProjectId = useKitchenStore((state) => state.setSelectedProjectId);
+  const rights = useRights();
+  const updateOrder = useKitchenStore((state) => state.updateOrder);
   const moveOrder = useKitchenStore((state) => state.moveOrder);
   const unblockOrder = useKitchenStore((state) => state.unblockOrder);
   const deleteOrder = useKitchenStore((state) => state.deleteOrder);
@@ -242,6 +245,16 @@ export function KitchenPage() {
           setDeletingOrder(order);
         }}
         onMoveStatus={handleMoveOrder}
+        onAssign={
+          rights.me
+            ? (order, memberId) => {
+                updateOrder(order.id, { assigneeId: memberId });
+                toast.success(
+                  memberId ? `${order.ticketNumber} is yours.` : `${order.ticketNumber} is free again.`,
+                );
+              }
+            : undefined
+        }
         onBlock={(order) => {
           setInspectingOrderId(null);
           setBlockingOrder(order);

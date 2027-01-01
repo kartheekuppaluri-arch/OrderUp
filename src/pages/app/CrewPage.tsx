@@ -12,6 +12,8 @@ import { CrewCard } from '@/components/crew/CrewCard';
 import { CrewFormModal } from '@/components/crew/CrewFormModal';
 import { CrewDetailModal } from '@/components/crew/CrewDetailModal';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
+import { useRights } from '@/store/clubContext';
 import { calculateChefWorkload } from '@/utils/calculations';
 import { cn } from '@/utils/cn';
 import { settle, useCalmMotion } from '@/utils/motion';
@@ -20,6 +22,8 @@ type CrewQuickFilter = 'all' | 'overdue' | 'available';
 type CrewSortOption = 'default' | 'workload-asc' | 'workload-desc';
 
 export function CrewPage() {
+  const path = useKitchenPath();
+  const rights = useRights();
   const navigate = useNavigate();
   const calm = useCalmMotion();
   const crew = useKitchenStore((state) => state.crew);
@@ -127,6 +131,7 @@ export function CrewPage() {
         title="Crew"
         description="See who is on the line, track active workloads, and keep club responsibilities balanced."
         actions={
+          rights.organiser && (
           <Button
             variant="primary"
             size="md"
@@ -135,6 +140,7 @@ export function CrewPage() {
           >
             Add Chef
           </Button>
+          )
         }
       />
 
@@ -172,9 +178,11 @@ export function CrewPage() {
           title="No crew members yet"
           description="Add your club leads and coordinators so orders can be assigned and balanced."
           action={
-            <Button variant="primary" size="sm" onClick={handleOpenAddChef}>
-              Add First Chef
-            </Button>
+            rights.organiser && (
+              <Button variant="primary" size="sm" onClick={handleOpenAddChef}>
+                Add First Chef
+              </Button>
+            )
           }
         />
       ) : (
@@ -286,6 +294,8 @@ export function CrewPage() {
                     selected={inspectingMember?.id === member.id}
                     member={member}
                     workload={workload}
+                    canEdit={rights.organiser || member.id === rights.me}
+                    canRemove={rights.organiser && member.id !== rights.me}
                     onInspect={(m) => setInspectingMember(m)}
                     onEdit={(m) => {
                       setEditingMember(m);
@@ -307,6 +317,7 @@ export function CrewPage() {
               })}
 
               {/* Dashed + ADD CHEF Ghost Card */}
+              {rights.organiser && (
               <button
                 type="button"
                 onClick={handleOpenAddChef}
@@ -322,6 +333,7 @@ export function CrewPage() {
                   Add a club member to assign orders and track workload.
                 </span>
               </button>
+              )}
             </div>
           )}
         </>
@@ -342,7 +354,7 @@ export function CrewPage() {
         onOpenOrderInKitchen={(order) => {
           setInspectingMember(null);
           setSelectedProjectId(order.projectId);
-          navigate('/app/kitchen');
+          navigate(path('/app/kitchen'));
         }}
       />
 

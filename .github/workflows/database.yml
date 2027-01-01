@@ -1,0 +1,35 @@
+name: Update a database
+
+# Only by hand. Applies the migrations in supabase/migrations that the chosen database has not had yet.
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which one?
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-${{ inputs.target }}
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.target }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Is the address there?
+        run: test -n "$DATABASE_URL" || { echo "Add the DATABASE_URL secret first, see docs/SETUP.md"; exit 1; }
+      - name: Show what would run
+        run: npx supabase db push --dry-run --db-url "$DATABASE_URL"
+      - name: Run it
+        run: npx supabase db push --yes --db-url "$DATABASE_URL"

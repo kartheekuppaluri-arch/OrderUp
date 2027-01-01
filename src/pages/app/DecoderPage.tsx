@@ -13,6 +13,8 @@ import { toast } from 'sonner';
 import type { OrderPriority } from '@/types';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, type BadgeVariant } from '@/components/shared/Badge';
+import { useRights } from '@/store/clubContext';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
 import { Card } from '@/components/shared/Card';
 import { EmptyState } from '@/components/shared/EmptyState';
@@ -42,6 +44,8 @@ const CONFIDENCE_BADGE: Record<DecoderConfidence, { label: string; variant: Badg
 };
 
 export function DecoderPage() {
+  const path = useKitchenPath();
+  const rights = useRights();
   const projects = useKitchenStore((state) => state.projects);
   const crew = useKitchenStore((state) => state.crew);
   const createOrder = useKitchenStore((state) => state.createOrder);
@@ -272,7 +276,7 @@ export function DecoderPage() {
                     Added {createdCount} approved order{createdCount === 1 ? '' : 's'} to To Do.
                   </span>
                 </div>
-                <Link to="/app/kitchen">
+                <Link to={path('/app/kitchen')}>
                   <Button
                     variant="secondary"
                     size="sm"
@@ -433,7 +437,9 @@ export function DecoderPage() {
                             className="w-full rounded-[4px] border border-[#292827]/25 bg-[#FAF6EC] px-2 py-1.5 text-xs text-[#292827]"
                           >
                             <option value="">Unassigned</option>
-                            {crew.map((c) => (
+                            {crew
+                              .filter((c) => rights.runs(item.projectId ?? '') || c.id === rights.me)
+                              .map((c) => (
                               <option key={c.id} value={c.id}>
                                 {c.name}
                               </option>

@@ -15,6 +15,8 @@ interface CrewCardProps {
   onEdit: (member: CrewMember) => void;
   onDelete: (member: CrewMember) => void;
   onToggleAvailability: (member: CrewMember) => void;
+  canEdit?: boolean;
+  canRemove?: boolean;
   /** Its details are open. */
   selected?: boolean;
 }
@@ -26,6 +28,8 @@ export function CrewCard({
   onEdit,
   onDelete,
   onToggleAvailability,
+  canEdit = true,
+  canRemove = true,
   selected = false,
 }: CrewCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -120,6 +124,7 @@ export function CrewCard({
             </div>
           </div>
 
+          {canEdit && (
           <div ref={menuContainerRef} className="relative shrink-0">
             <button
               ref={menuButtonRef}
@@ -172,6 +177,7 @@ export function CrewCard({
                     </>
                   )}
                 </button>
+                {canRemove && (
                 <button
                   type="button"
                   role="menuitem"
@@ -184,9 +190,11 @@ export function CrewCard({
                   <Trash2 className="h-3.5 w-3.5 text-[#C83E32]" aria-hidden="true" />
                   <span>Delete member</span>
                 </button>
+                )}
               </div>
             )}
           </div>
+          )}
         </div>
 
         <p className="mt-3 text-xs font-semibold text-[#292827]">{member.specialty}</p>

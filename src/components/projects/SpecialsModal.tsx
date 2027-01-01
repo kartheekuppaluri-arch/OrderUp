@@ -7,6 +7,7 @@ import { Badge } from '@/components/shared/Badge';
 import { Button } from '@/components/shared/Button';
 import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { computeTemplateRelativeDate, useKitchenStore } from '@/store/useKitchenStore';
+import { useRights } from '@/store/clubContext';
 import { addDaysToIsoDate, getTodayIsoDate } from '@/utils/dateUtils';
 
 interface SpecialsModalProps {
@@ -25,6 +26,7 @@ interface EditableOrderDraft {
 export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
   const templates = useKitchenStore((state) => state.templates);
   const projects = useKitchenStore((state) => state.projects);
+  const rights = useRights();
   const applyTemplate = useKitchenStore((state) => state.applyTemplate);
   const createTemplateFromProject = useKitchenStore((state) => state.createTemplateFromProject);
   const updateTemplate = useKitchenStore((state) => state.updateTemplate);
@@ -174,8 +176,9 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
               <p className="text-xs text-[#54514C]">
                 Apply a starter or custom template to spin up a new project and review its orders
                 before saving.
+                {!rights.organiser && ' An organiser starts new projects.'}
               </p>
-              {projects.length > 0 && (
+              {projects.length > 0 && rights.runsSomething && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -213,7 +216,7 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0 max-sm:justify-end">
-                    {!tpl.isStarter && (
+                    {!tpl.isStarter && rights.runsSomething && (
                       <>
                         <button
                           type="button"
@@ -238,9 +241,11 @@ export function SpecialsModal({ open, onClose }: SpecialsModalProps) {
                         </button>
                       </>
                     )}
-                    <Button variant="primary" size="sm" onClick={() => startApply(tpl)}>
-                      Use Special
-                    </Button>
+                    {rights.organiser && (
+                      <Button variant="primary" size="sm" onClick={() => startApply(tpl)}>
+                        Use Special
+                      </Button>
+                    )}
                   </div>
                 </div>
               ))}

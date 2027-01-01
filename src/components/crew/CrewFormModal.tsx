@@ -2,8 +2,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import type { CrewMember } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
+import { ChangedMeanwhile } from '@/components/shared/ChangedMeanwhile';
 import { Button } from '@/components/shared/Button';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useRights } from '@/store/clubContext';
 import { changedFields } from '@/utils/changedFields';
 import { crewFormSchema } from '@/utils/validation';
 
@@ -16,6 +18,10 @@ interface CrewFormModalProps {
 export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
   const createCrewMember = useKitchenStore((state) => state.createCrewMember);
   const updateCrewMember = useKitchenStore((state) => state.updateCrewMember);
+
+  const crew = useKitchenStore((state) => state.crew);
+  // In a club, people look after their own profile, but their title is given by an organiser
+  const { organiser } = useRights();
 
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
@@ -85,6 +91,11 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
       subtitle="Chefs can be assigned orders across any project in the workspace."
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <ChangedMeanwhile
+          before={member}
+          now={crew.find((c) => c.id === member?.id)}
+          labels={{ name: 'name', role: 'role', specialty: 'specialty', skills: 'skills', description: 'bio' }}
+        />
         <div className="grid sm:grid-cols-2 gap-3.5">
           <div>
             <label
@@ -115,6 +126,7 @@ export function CrewFormModal({ open, onClose, member }: CrewFormModalProps) {
               id="crew-role"
               type="text"
               value={role}
+              disabled={!organiser}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g. Events Coordinator"
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"

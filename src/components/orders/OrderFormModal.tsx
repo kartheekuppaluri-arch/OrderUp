@@ -3,10 +3,12 @@ import { Sparkles, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Order, OrderPriority } from '@/types';
 import { DialogActions, Modal } from '@/components/shared/Modal';
+import { ChangedMeanwhile } from '@/components/shared/ChangedMeanwhile';
 import { Button } from '@/components/shared/Button';
 import { DateNote } from '@/components/shared/DateNote';
 import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { useKitchenStore } from '@/store/useKitchenStore';
+import { useRights } from '@/store/clubContext';
 import { changedFields } from '@/utils/changedFields';
 import { recommendChefsForOrder } from '@/utils/smartAssignment';
 import { orderFormSchema } from '@/utils/validation';
@@ -36,6 +38,8 @@ export function OrderFormModal({
   const orders = useKitchenStore((state) => state.orders);
   const createOrder = useKitchenStore((state) => state.createOrder);
   const updateOrder = useKitchenStore((state) => state.updateOrder);
+
+  const rights = useRights();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -90,6 +94,15 @@ export function OrderFormModal({
     ).slice(0, 3);
   }, [showRecommendations, title, description, priority, dueDate, crew, orders]);
 
+  // In a club, handing work to others and planning dates belongs to whoever runs the event
+  const runs = rights.runs(projectId);
+  const plans = !order || rights.plan(order);
+  const choosable = runs
+    ? crew
+    : crew.filter((c) => c.id === rights.me || c.id === order?.assigneeId);
+  const keepsAssignee = !runs && Boolean(order?.assigneeId) && order?.assigneeId !== rights.me;
+  const homes = order && !rights.organiser ? projects.filter((p) => p.id === order.projectId) : projects;
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const parsed = orderFormSchema.safeParse({
@@ -133,6 +146,18 @@ export function OrderFormModal({
       subtitle="Every order belongs to a project and enters the Kitchen in To Do."
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <ChangedMeanwhile
+          before={order}
+          now={orders.find((o) => o.id === order?.id)}
+          labels={{
+            title: 'title',
+            description: 'notes',
+            projectId: 'project',
+            assigneeId: 'chef',
+            priority: 'priority',
+            dueDate: 'deadline',
+          }}
+        />
         <div>
           <label
             htmlFor="order-title"
@@ -183,7 +208,7 @@ export function OrderFormModal({
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             >
               <option value="">Select a project...</option>
-              {projects.map((p) => (
+              {homes.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
@@ -204,6 +229,7 @@ export function OrderFormModal({
             <select
               id="order-priority"
               value={priority}
+              disabled={!plans}
               onChange={(e) => setPriority(e.target.value as OrderPriority)}
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             >
@@ -225,6 +251,7 @@ export function OrderFormModal({
               >
                 Assigned Chef
               </label>
+              {runs && (
               <button
                 type="button"
                 onClick={() => setShowRecommendations((prev) => !prev)}
@@ -233,15 +260,17 @@ export function OrderFormModal({
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 {showRecommendations ? 'Hide suggestions' : 'Recommend Chef'}
               </button>
+              )}
             </div>
             <select
               id="order-assignee"
               value={assigneeId}
+              disabled={keepsAssignee}
               onChange={(e) => setAssigneeId(e.target.value)}
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm text-[#292827] focus:border-[#C83E32]"
             >
               <option value="">Unassigned</option>
-              {crew.map((c) => (
+              {choosable.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.role})
                 </option>
@@ -260,6 +289,7 @@ export function OrderFormModal({
               id="order-due"
               type="date"
               value={dueDate}
+              disabled={!plans}
               onChange={(e) => setDueDate(e.target.value)}
               className="w-full rounded-[5px] border border-[#292827]/30 bg-[#F5EEDC] px-3 py-2 text-sm font-mono text-[#292827] focus:border-[#C83E32]"
             />
@@ -268,8 +298,15 @@ export function OrderFormModal({
           </div>
         </div>
 
+        {(!runs || !plans) && (
+          <p className="text-xs text-[#54514C]">
+            You can take this order yourself. The event lead or an organiser hands orders to others
+            {plans ? '.' : ' and decides the deadline and priority.'}
+          </p>
+        )}
+
         {/* Smart Assignment Recommendation Panel */}
-        {showRecommendations && (
+        {showRecommendations && runs && (
           <div className="rounded-[6px] border border-[#292827]/25 bg-[#F5EEDC] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#292827]">

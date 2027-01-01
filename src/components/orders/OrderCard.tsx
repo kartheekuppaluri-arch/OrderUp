@@ -19,6 +19,7 @@ import { forgetDropped, forgetServed, wasJustDropped, wasJustServed } from '@/st
 import { getInitials } from '@/utils/calculations';
 import { formatShortDate, isOrderDueToday, isOrderOverdue } from '@/utils/dateUtils';
 import { getDateFlags } from '@/utils/schedule';
+import { useRights } from '@/store/clubContext';
 import { useSchedule } from '@/hooks/useSchedule';
 import { cn } from '@/utils/cn';
 import { DURATION, EASE_PAPER, printDelay, settle, useCalmMotion } from '@/utils/motion';
@@ -66,9 +67,10 @@ export function OrderCard({
   printIndex = -1,
 }: OrderCardProps) {
   const calm = useCalmMotion();
+  const mayMove = useRights().work(order);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
     id: isDragOverlay ? `${order.id}-overlay` : order.id,
-    disabled: isDragOverlay,
+    disabled: isDragOverlay || !mayMove,
     data: { status: order.status },
   });
 
@@ -138,7 +140,8 @@ export function OrderCard({
       }}
       onAnimationComplete={() => setArriving(false)}
       className={cn(
-        'paper-slip group relative rounded-[3px] border p-3.5 transition-shadow duration-150 select-none cursor-grab [-webkit-touch-callout:none]',
+        'paper-slip group relative rounded-[3px] border p-3.5 transition-shadow duration-150 select-none [-webkit-touch-callout:none]',
+        mayMove && 'cursor-grab',
         isDragging && !isDragOverlay ? 'border-dashed' : '',
         isDragOverlay
           ? 'border-[#292827] shadow-[8px_9px_0px_rgba(41,40,39,0.85)] cursor-grabbing'
@@ -154,7 +157,7 @@ export function OrderCard({
       {/* Top ticket rail: handle + ticket number + status stamps + priority */}
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-          {!isDragOverlay && (
+          {!isDragOverlay && mayMove && (
             <button
               ref={setActivatorNodeRef}
               type="button"
@@ -297,7 +300,7 @@ export function OrderCard({
       </div>
 
       {/* Accessible status selector for keyboard/touch users */}
-      {!isDragOverlay && (
+      {!isDragOverlay && mayMove && (
         <div
           className="mt-2.5 pt-2 border-t border-[#292827]/10 flex items-center justify-between gap-2"
           onMouseDown={(event) => event.stopPropagation()}

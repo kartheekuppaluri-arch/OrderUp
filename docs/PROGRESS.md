@@ -26,3 +26,41 @@ could not be cleared; looking at the weather silently edited the project.
 - **The store no longer knows where it is kept.** `kitchenKeeper.ts` is the seam: this browser is one
   keeper, a shared club is another. The screens did not change.
 - **Forms save only what was changed**, so another person's edit to a different field survives.
+
+## Phase 1: the shared kitchen
+
+Four words with exact meanings: **implemented** (the code exists), **locally tested** (automatic tests pass
+against a real Supabase on a developer's computer), **externally configured** (your accounts are connected),
+**production-verified** (seen working on the live site).
+
+| Item | Implemented | Locally tested | Externally configured | Production-verified |
+| --- | --- | --- | --- | --- |
+| Clubs, memberships, isolation between clubs | yes | yes | no | no |
+| Owner, organiser, member; leads per event | yes | yes | no | no |
+| Till, Sponsors and Guest List keys (given, not used yet) | yes | yes | no | no |
+| Invitations, group links with approval, chefs without accounts | yes | yes | no | no |
+| Email link and code sign-in | yes | yes, with a local mailbox | no | no |
+| Google sign-in | yes | **no**, needs a real Google client | no | no |
+| Two people changing the same thing; offline; closed tabs | yes | yes | no | no |
+| Moving a browser kitchen in, and out again | yes | yes | no | no |
+| Backup and restore | yes | yes, including a full wipe and restore | no | no |
+| Staging and database update by button; keep-awake job | yes | **no**, needs your accounts | no | no |
+
+What is needed from the owner is in [SETUP.md](./SETUP.md).
+
+### Not built, on purpose or not yet
+
+- The app sends no invitation emails. Links are shared by the person who invites.
+- Others' changes appear on coming back to the tab, not live.
+- A club cannot be renamed at its address, archived or deleted from the app.
+- Unfinished orders of someone who left become free; their name stays only on finished work.
+
+### Found by the tests along the way
+
+- A change made within a moment of closing the tab was lost. Unsent changes are now kept until sent.
+- Moving in a kitchen with an unusual ticket number failed. Fixed, with a test.
+
+### Known risks
+
+- `npm audit` reports issues in `zod` 3 (slow on hostile input; forms only see the person's own typing and files)
+  and in test-only tools. Fixing them means breaking upgrades, left for a separate change.

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge, type BadgeVariant } from '@/components/shared/Badge';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
 import { Card } from '@/components/shared/Card';
 import { EventDetailsModal } from '@/components/events/EventDetailsModal';
@@ -32,6 +33,7 @@ const STATUS_BADGE: Record<ReadinessStatus, { variant: BadgeVariant; barColor: s
 };
 
 export function IntelligencePage() {
+  const path = useKitchenPath();
   const projects = useKitchenStore((state) => state.projects);
   const orders = useKitchenStore((state) => state.orders);
   const crew = useKitchenStore((state) => state.crew);
@@ -220,7 +222,7 @@ export function IntelligencePage() {
                       </div>
 
                       <Link
-                        to={insight.linkTo}
+                        to={path(insight.linkTo)}
                         aria-label={`Go: ${insight.suggestedAction}`}
                         className="tap inline-flex items-center justify-center gap-1 text-xs font-semibold text-[#B03227] hover:underline shrink-0"
                       >

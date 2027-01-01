@@ -2,7 +2,7 @@
 
 **Your club. One busy kitchen. Zero missed orders.**
 
-ORDER UP is a project and task management platform built for student clubs, technical societies, cultural committees, and college event teams. It uses a restaurant kitchen as its visual and conceptual metaphor to turn scattered group-chat responsibilities into structured, trackable work—without needing a backend, login, or paid API keys.
+ORDER UP is a project and task management platform built for student clubs, technical societies, cultural committees, and college event teams. It uses a restaurant kitchen as its visual and conceptual metaphor to turn scattered group-chat responsibilities into structured, trackable work—with no paid services. The demo at `/app` needs no account; a real club signs in and shares one kitchen once Supabase's free plan is connected ([setup guide](./docs/SETUP.md)).
 
 ---
 
@@ -68,6 +68,13 @@ Vite will print a local URL in your terminal (typically `http://localhost:5173`)
 | `npm run build` | Run TypeScript type-checking (`tsc -b`) and build the production bundle into `dist/` |
 | `npm run preview` | Serve the production `dist/` build locally for final verification |
 | `npm test` | Run the full Vitest unit and integration test suite (`vitest run`) |
+| `npm run test:landing` | Compare the landing page with its locked reference |
+| `npm run test:app` | The demo in a real browser |
+| `npm run test:database` | Permissions and rules, against a local Supabase |
+| `npm run test:club` | Two people on two devices in one club, against a local Supabase |
+| `npm run backup`, `backup:check`, `backup:restore` | Encrypted backups of shared clubs |
+
+The last three need Docker and `npx supabase start`. See [docs/SETUP.md](./docs/SETUP.md).
 
 ---
 
@@ -223,12 +230,12 @@ src/
 
 ## Known Limitations
 
-- **Client-side persistence only:** Data is stored in browser `localStorage` (use **Settings → Export Workspace JSON** for backups or sharing across browsers).
+- **The demo keeps its data in this browser only** (use **Settings → Export Workspace JSON** for a copy). Shared clubs keep theirs in Supabase, and what they do not do yet is listed in [docs/PROGRESS.md](./docs/PROGRESS.md).
 - **Rule-based Message Decoder:** Uses deterministic pattern matching rather than an external LLM API, so unconventional phrasing may need quick manual edits during review.
 - **Weather forecast horizon:** Open-Meteo daily forecasts cover up to 15 days ahead from today; events further out display an informational horizon notice.
 - **Holiday coverage:** TurnShift covers 2025 to 2030 and publishes no uptime promise or request limit. Colleges often differ from the public list, and weekends are always treated as Saturday and Sunday.
 - **Google Calendar:** Direct sending needs a client ID and has not been run with a real Google account yet.
 - **External services:** Holidays, venues, weather and QR codes need a connection; the rest of the app does not.
-- **Test environment:** Automated tests (`167/167` passing) run in `jsdom`. Phone layouts were checked with Edge's device emulation, not on physical phones or in other browsers.
+- **Test environment:** Automated tests run in `jsdom` and Chromium. Phone layouts were checked with device emulation, not on physical phones or in other browsers.
 
-For transparency on AI-assisted tooling used during development, see [AI_USE.md](./AI_USE.md). For architectural continuity across all phases, see [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md).
+For transparency on AI-assisted tooling used during development, see [AI_USE.md](./AI_USE.md). For how it is built, see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md); for the history of the demo app, see [PROJECT_CONTEXT.md](./PROJECT_CONTEXT.md).
