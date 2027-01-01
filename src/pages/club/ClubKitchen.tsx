@@ -17,11 +17,13 @@ import { CrewPage } from '@/pages/app/CrewPage';
 import { DecoderPage } from '@/pages/app/DecoderPage';
 import { IntelligencePage } from '@/pages/app/IntelligencePage';
 import { KitchenPage } from '@/pages/app/KitchenPage';
-import { OverviewPage } from '@/pages/app/OverviewPage';
 import { SettingsPage } from '@/pages/app/SettingsPage';
 import { ClubContext, useClub, type ClubRoom } from '@/store/clubContext';
 import { createKitchenStore, KitchenContext, type KitchenState } from '@/store/useKitchenStore';
+import { EventPage } from './EventPage';
+import { EventsPage } from './EventsPage';
 import { PeoplePage } from './PeoplePage';
+import { TodayPage } from './TodayPage';
 import { useAccount } from './useAccount';
 
 interface OpenClub {
@@ -136,7 +138,9 @@ function ClubScreens({ signedIn, slug }: { signedIn: boolean; slug: string }) {
   return (
     <Routes>
       <Route element={<AppShell notice={<ClubNotice />} />}>
-        <Route index element={<OverviewPage />} />
+        <Route index element={<TodayPage />} />
+        <Route path="events" element={<EventsPage />} />
+        <Route path="events/:event" element={<EventPage />} />
         <Route path="kitchen" element={<KitchenPage />} />
         <Route path="crew" element={<CrewPage />} />
         <Route path="intelligence" element={<IntelligencePage />} />

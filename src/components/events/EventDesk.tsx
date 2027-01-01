@@ -45,11 +45,13 @@ function linkHost(url: string): string {
 
 interface EventDeskProps {
   project: Project;
+  /** Instead of "Next up", where the page already names the event. */
+  title?: string;
   onOpen: (tab: EventTab) => void;
 }
 
 /** The nearest event's date, place and sign-up side by side, each with the next thing to do. */
-export function EventDesk({ project, onOpen }: EventDeskProps) {
+export function EventDesk({ project, title, onOpen }: EventDeskProps) {
   const context = useSchedule();
   const { status } = useHolidayStatus();
   const { venue, registration } = project;
@@ -69,7 +71,7 @@ export function EventDesk({ project, onOpen }: EventDeskProps) {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[#292827] px-4 py-3 sm:px-5">
         <h2 id="event-desk-heading" className="font-editorial text-2xl break-words text-[#292827]">
-          Next up: {project.name}
+          {title ?? `Next up: ${project.name}`}
         </h2>
         <p className="font-mono text-xs tabular-nums text-[#54514C]">{countdown}</p>
       </div>

@@ -58,6 +58,24 @@ Work given to someone with an account is an *offer* until they take it, start it
 decides that, so nobody can accept for somebody else. `notices` tell one person what concerns them; they
 point at records and never repeat their contents.
 
+## Running an event
+
+- **The Pass is a flag, not a fourth stage.** `orders.at_pass` is only ever true for work in progress that
+  asks for a second look (`needs_check`). Reports and filters keep their three stages. The database
+  refuses "served" from anyone who does not run the event.
+- **Waiting orders** are rows in `order_links`. A circle is refused in the database, one change at a time
+  per club, because two people could each add half of one. Waiting warns; it does not lock anything.
+- **Burnt** means past the deadline and not excused. `orders.excused` is set by the database when an order
+  is 86'd on or before its deadline, in the club's own timezone, and cleared by a new deadline.
+- **Readiness has no score** in clubs (`tasteTest.ts`). Each question is worded so that yes means ready,
+  names what was looked at, and says "not known" when nobody told the app. The demo keeps its score.
+- **Promises** (forfeits) are off by default, can be made only by the person who has the order, are refused
+  when they mention money, and are never logged or counted. Indian college rules treat forced forfeits as
+  ragging, so nothing in the app may ever suggest, assign or rank them.
+- **Checklists and links live inside their order** on the screens and in tables of their own in the
+  database, so two people ticking different lines never collide.
+- **The demo has none of this.** It stays as it was, in one browser for one person.
+
 ## History
 
 `activity` is written by the database, with the real author, and nobody can edit it. Imported entries

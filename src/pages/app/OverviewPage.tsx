@@ -20,7 +20,6 @@ import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { CrewWorkloadBar } from '@/components/shared/CrewWorkloadBar';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ProgressBar } from '@/components/shared/ProgressBar';
-import { ForYou } from '@/components/club/ForYou';
 import { EventDesk } from '@/components/events/EventDesk';
 import { EventDetailsModal, type EventTab } from '@/components/events/EventDetailsModal';
 import { ProjectCard } from '@/components/projects/ProjectCard';
@@ -160,8 +159,6 @@ export function OverviewPage() {
           </>
         }
       />
-
-      <ForYou />
 
       {/* Main summary strip */}
       <section aria-label="Workspace summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

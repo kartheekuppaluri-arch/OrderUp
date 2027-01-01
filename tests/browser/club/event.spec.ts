@@ -29,7 +29,7 @@ test('finished work goes over The Pass: sent back with a reason, then served', a
   await owner.getByRole('dialog').getByRole('button', { name: 'Send back' }).click();
   await expect(owner.getByRole('heading', { name: 'The Pass' })).toHaveCount(0);
 
-  await maya.getByRole('link', { name: 'Overview' }).last().click();
+  await maya.getByRole('link', { name: 'Today' }).last().click();
   await expect(maya.getByText('Olivia Owner sent Book the hall back from The Pass')).toBeVisible();
   await maya.getByRole('link', { name: 'Open', exact: true }).first().click();
   await expect(maya.getByRole('dialog')).toContainText('The second floor, please');
@@ -112,3 +112,101 @@ test('stations, promises and a burnt order with its ways out', async ({ browser 
   await expect(ownerRescue).toHaveCount(0);
   await expect(rescue).toHaveCount(0);
 });
+
+const day = (offset: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(Date.now() + offset * 86_400_000);
+
+/** An event two weeks away with work in every state. */
+async function busyClub() {
+  const club = await clubWithOrder();
+  const [stage, food, event] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  const ids: Record<string, string> = {};
+  const order = (title: string, set: object = {}) => {
+    ids[title] = crypto.randomUUID();
+    return { entity: 'order', id: ids[title], op: 'create', set: { title, project_id: event, ...set } };
+  };
+  const changes = [
+    { entity: 'station', id: stage, op: 'create', set: { name: 'Stage' } },
+    { entity: 'station', id: food, op: 'create', set: { name: 'Food' } },
+    { entity: 'project', id: event, op: 'create', set: { name: 'Winter Fest', description: 'Music, food and a cold evening', category: 'Festival', start_date: day(-10), deadline: day(14) } },
+    order('Rent the speakers', { station_id: stage, due_date: day(-2) }),
+    order('Print the programme', { station_id: stage, due_date: day(6) }),
+    order('Order the samosas', { station_id: food, due_date: day(5), priority: 'high' }),
+    order('Find two volunteers', { due_date: day(1) }),
+    order('Thank the sponsors'),
+  ];
+  changes.push({ entity: 'link', id: crypto.randomUUID(), op: 'create', set: { order_id: ids['Print the programme'], waits_for: ids['Rent the speakers'] } } as never);
+  const { error } = await club.owner.db.rpc('apply_changes', { p_club: club.id, p_request: crypto.randomUUID(), p_changes: changes });
+  if (error) throw error;
+  return { ...club, event };
+}
+
+test('a new member finds something to do on the first screen, and takes it', async ({ browser }) => {
+  const club = await busyClub();
+  const maya = await deviceOf(browser, await joined(club, 'Maya'), PHONE);
+  await maya.goto(`/k/${club.slug}`);
+  const hands = maya.getByRole('region', { name: 'On your hands' });
+  await expect(hands).toContainText('Take one of these and it is yours');
+  // In view without scrolling, soonest first
+  const first = hands.getByRole('button', { name: /^Mine/ }).first();
+  await expect(first).toBeInViewport();
+  await expect(first).toHaveAccessibleName(/^Mine.*Rent the speakers$/);
+  await first.click();
+  await hands.getByRole('button', { name: /^Start.*Rent the speakers/ }).click();
+  await hands.getByRole('button', { name: /^Done.*Rent the speakers/ }).click();
+  await expect(hands.getByRole('button', { name: /^Done.*Rent the speakers/ })).toHaveCount(0);
+  expect(await maya.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('the event page: prep sheet by station, and readiness with its evidence and a way on', async ({ browser }) => {
+  const club = await busyClub();
+  const owner = await deviceOf(browser, club.owner);
+  await owner.goto(`/k/${club.slug}/events`);
+  await owner.getByRole('link', { name: /Winter Fest/ }).click();
+  await expect(owner.getByRole('region', { name: 'Stage' })).toContainText('hangs over, 1 waiting');
+  await expect(owner.getByRole('region', { name: 'Food' })).toContainText('Order the samosas');
+  const ready = owner.getByRole('region', { name: 'Is it ready?' });
+  const question = (text: string) => ready.getByRole('listitem').filter({ hasText: text });
+  await expect(question('Is everything still on time?')).toContainText('1 order past the deadline. Rent the speakers');
+  await expect(question('Is someone leading it?')).toContainText('Not yet');
+  await expect(question('Is there a place for it?')).toContainText('Not known');
+  await question('Is everything still on time?').getByRole('link', { name: 'Rescue the first one' }).click();
+  await owner.getByRole('dialog').getByRole('button', { name: 'Served' }).click();
+  await owner.goBack();
+  await expect(question('Is everything still on time?')).toContainText('Yes');
+  await question('Is there a place for it?').getByRole('button', { name: 'Add the venue' }).click();
+  await expect(owner.getByRole('dialog')).toBeVisible();
+});
+
+test('month and agenda, by keyboard, for everyone or only me', async ({ browser }) => {
+  const club = await busyClub();
+  const owner = await deviceOf(browser, club.owner);
+  await owner.goto(`/k/${club.slug}/events?view=agenda`);
+  await expect(owner.getByRole('heading', { name: 'From before today' })).toBeVisible();
+  await expect(owner.getByText('The event itself').first()).toBeVisible();
+  await owner.getByLabel('Only my orders').check();
+  await expect(owner.getByRole('link', { name: 'Order the samosas' })).toHaveCount(0);
+  await owner.getByLabel('Only my orders').uncheck();
+  await owner.getByRole('button', { name: 'Month', exact: true }).press('Enter');
+  const date = day(14);
+  const turns = (Number(date.slice(0, 4)) - Number(day(0).slice(0, 4))) * 12 + Number(date.slice(5, 7)) - Number(day(0).slice(5, 7));
+  for (let i = 0; i < turns; i++) await owner.getByRole('button', { name: 'Next month' }).press('Enter');
+  await owner.getByRole('button', { name: /event Winter Fest/ }).press('Enter');
+  await owner.getByRole('link', { name: 'Winter Fest' }).click();
+  await expect(owner.getByRole('heading', { name: 'Winter Fest', level: 1 })).toBeVisible();
+});
+
+if (process.env.SHOTS) {
+  test('pictures', async ({ browser }) => {
+    const club = await busyClub();
+    const who = await joined(club, 'Maya');
+    for (const [name, options] of [['desk', { viewport: { width: 1280, height: 900 } }], ['phone', PHONE]] as const) {
+      const page = await deviceOf(browser, who, options);
+      for (const [n, at] of ['', `/events/${club.event}`, '/events', '/events?view=month', '/kitchen'].entries()) {
+        await page.goto(`/k/${club.slug}${at}`);
+        await page.getByRole('heading', { level: 1 }).waitFor();
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `${process.env.SHOTS}/${name}-${n}.png`, fullPage: n === 1 });
+      }
+    }
+  });
+}

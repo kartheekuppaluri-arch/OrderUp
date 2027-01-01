@@ -7,10 +7,12 @@ import {
   MessageSquareText,
   Settings,
   KeyRound,
+  CalendarDays,
   type LucideIcon,
 } from 'lucide-react';
 
-import { useClub } from '@/store/clubContext';
+import { useClub, useRights } from '@/store/clubContext';
+import { useKitchenStore } from '@/store/useKitchenStore';
 import { useKitchenPath } from './kitchenPath';
 
 export interface AppNavItem {
@@ -78,15 +80,41 @@ const PEOPLE: AppNavItem = {
   icon: KeyRound,
 };
 
+const EVENTS: AppNavItem = {
+  id: 'events',
+  label: 'Events',
+  path: '/app/events',
+  description: 'Every event, its prep sheet and the calendar',
+  icon: CalendarDays,
+};
+
+/**
+ * A club opens on its line-up, and its events have pages of their own. What the demo calls Kitchen
+ * Intelligence is answered there per event, so it is linked from Events instead of listed here.
+ */
+function clubItems(): AppNavItem[] {
+  return APP_NAV_ITEMS.flatMap((item) => {
+    if (item.id === 'overview') return [{ ...item, label: 'Today', description: 'Your orders, news and the week' }];
+    if (item.id === 'kitchen') return [item, EVENTS];
+    if (item.id === 'intelligence') return [];
+    return item.id === 'settings' ? [PEOPLE, item] : [item];
+  });
+}
+
 /** The pages of the kitchen on screen. A shared club also has people to let in. */
 export function useNavItems(): AppNavItem[] {
   const path = useKitchenPath();
   const club = useClub();
   const inClub = club !== null;
-  const waiting = club?.notices.length ?? 0;
+  const rights = useRights();
+  const onPass = useKitchenStore(
+    (state) => state.orders.filter((order) => order.atPass && rights.runs(order.projectId)).length,
+  );
+  // Work on The Pass is counted from the board, as it is listed
+  const waiting = (club?.notices.filter((notice) => notice.kind !== 'at_pass').length ?? 0) + (onPass > 0 ? 1 : 0);
   return useMemo(
     () =>
-      APP_NAV_ITEMS.flatMap((item) => (item.id === 'settings' && inClub ? [PEOPLE, item] : [item])).map(
+      (inClub ? clubItems() : APP_NAV_ITEMS).map(
         (item) => ({
           ...item,
           path: path(item.path),

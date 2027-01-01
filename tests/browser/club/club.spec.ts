@@ -27,6 +27,7 @@ test('from nothing to a club with two people on two devices', async ({ browser }
   await phone.getByLabel('Your name').fill('Olivia');
   await phone.getByRole('button', { name: 'Open the kitchen' }).click();
   await expect(phone).toHaveURL(new RegExp(`/k/${slug}$`));
+  await phone.getByRole('link', { name: 'Plan an event' }).click();
   await phone.getByRole('button', { name: 'New Project' }).click();
   const form = phone.getByRole('dialog');
   await form.getByLabel(/Project Name/i).fill('HackNight');
@@ -77,7 +78,7 @@ test('from nothing to a club with two people on two devices', async ({ browser }
   await comeBack(phone);
   await expect(ticket(phone, 'Order the pizza').getByRole('combobox')).toHaveValue('served');
   await expect(ticket(phone, 'Order the pizza')).toContainText('Maya');
-  await phone.getByRole('link', { name: 'Overview' }).first().click();
+  await phone.getByRole('link', { name: 'Today' }).first().click();
   await expect(phone.getByText('By Maya.').first()).toBeVisible();
 
   // The link has been used up
@@ -209,8 +210,8 @@ test('the kitchen kept in this browser moves in, once, and can be taken out', as
   };
   await moveIn();
   await expect(page.getByText(/^Moved in \d+ projects, \d+ orders/)).toBeVisible();
-  await page.goto(`/k/${club.slug}`);
-  await expect(page.getByRole('heading', { name: /Projects \((?!1\))\d+\)/ })).toBeVisible();
+  await page.goto(`/k/${club.slug}/events`);
+  await expect(page.getByRole('link', { name: /orders? served|of \d+ served/ }).nth(1)).toBeVisible();
   await page.goto(`/k/${club.slug}/settings`);
   await moveIn();
   await expect(page.getByText('Everything in there was already in this club.')).toBeVisible();

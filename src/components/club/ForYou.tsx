@@ -1,6 +1,6 @@
 import { Button } from '@/components/shared/Button';
 import { useKitchenPath } from '@/components/layout/kitchenPath';
-import { useClub, type Notice } from '@/store/clubContext';
+import { useClub, useRights, type Notice } from '@/store/clubContext';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import { formatRelativeTimestamp, formatShortDate } from '@/utils/dateUtils';
 import { Link } from 'react-router-dom';
@@ -13,6 +13,7 @@ export function ForYou() {
   const projects = useKitchenStore((state) => state.projects);
   const updateOrder = useKitchenStore((state) => state.updateOrder);
   const path = useKitchenPath();
+  const rights = useRights();
   if (!club) return null;
 
   const nameOf = (id: string | null) => club.people.find((person) => person.id === id)?.name ?? 'Someone';
@@ -66,13 +67,6 @@ export function ForYou() {
           detail: order.assigneeId ? `${nameOf(order.assigneeId)} has it now.` : 'Nobody has it now.',
           actions: close(notice),
         };
-      case 'at_pass':
-        if (!order?.atPass) return null;
-        return {
-          text: <>{title} is finished and waits for a second look</>,
-          detail: [project?.name, order.assigneeId && `by ${nameOf(order.assigneeId)}`].filter(Boolean).join(', '),
-          actions: toPass,
-        };
       case 'sent_back':
         if (!order) return null;
         return {
@@ -117,7 +111,9 @@ export function ForYou() {
     const told = tell(notice);
     return told ? [{ notice, ...told }] : [];
   });
-  if (shown.length === 0) return null;
+  // Taken from the board rather than from notices: someone made lead today looks at yesterday's too
+  const passes = orders.filter((order) => order.atPass && rights.runs(order.projectId));
+  if (shown.length === 0 && passes.length === 0) return null;
 
   return (
     <section aria-labelledby="for-you" className="mb-8">
@@ -125,6 +121,17 @@ export function ForYou() {
         For you
       </h2>
       <ul className="mt-3 divide-y divide-dashed divide-[#292827]/25 border-y border-[#292827]/40">
+        {passes.length > 0 && (
+          <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+            <p className="min-w-0 flex-1 basis-60 text-sm break-words">
+              <strong className="font-semibold">
+                {passes.length === 1 ? passes[0].title : `${passes.length} orders`}
+              </strong>{' '}
+              {passes.length === 1 ? 'is finished and waits' : 'are finished and wait'} for a second look
+            </p>
+            {toPass}
+          </li>
+        )}
         {shown.map(({ notice, text, detail, actions }) => (
           <li key={notice.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
             <div className="min-w-0 flex-1 basis-60">

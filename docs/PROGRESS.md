@@ -82,3 +82,26 @@ Also: offers that wait for a yes, a "For you" list on the Overview, "Only mine" 
   should still decide the order of Phases 4 to 6.
 - The very first live signal after the database service restarts can be missed. The app looks again four
   seconds after connecting for that reason.
+
+## Phase 3: running an event
+
+Implemented and locally tested. Not externally configured or production-verified.
+
+| Done when | How it is checked |
+| --- | --- |
+| Serving an order releases those waiting on it, and a circle is refused | `event.test.ts`, also with two people closing the circle at once |
+| Every warning names its evidence and offers an action | `eventPages.test.ts` checks every readiness question; `event.spec.ts` follows one to its order and back |
+| An order 86'd before its deadline never becomes burnt | `event.test.ts`, `eventWork.test.ts` |
+| A new member finds what to do within ten seconds | **Partly.** A test proves that the first free order is on the first screen of a phone, with one button. Watching real people is still to do, and only the owner can |
+
+Built: Today (the line-up), Events with list, month and agenda, an event page with its prep sheet and
+readiness, The Pass, stations, checklists, comments, waiting orders, burnt orders with ways out, and optional promises.
+
+- In a club, Today replaces the Overview, and Kitchen Intelligence is linked from Events. The demo is unchanged.
+- Found by the browser tests: the app sent one field on creation that the database did not accept, so every
+  new order was refused. Fixed before it was pushed, with a test that creates things exactly as the app does.
+
+### Not built
+
+- Pulling a ticket sideways as a quiet signal. Comments and 86 cover the need for now.
+- Attachments on orders (file storage comes with Phase 4), mentions in comments, repeating orders, and custom board stages.

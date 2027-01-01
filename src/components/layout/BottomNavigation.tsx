@@ -18,6 +18,13 @@ const TAB_LABELS: Record<string, string> = {
   decoder: 'Decoder',
 };
 
+const CLUB_TAB_LABELS: Record<string, string> = {
+  overview: 'Today',
+  kitchen: 'Kitchen',
+  events: 'Events',
+  crew: 'Crew',
+};
+
 const tabClass = (active: boolean) =>
   cn(
     'press relative flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 text-[11px] font-semibold',
@@ -35,8 +42,9 @@ export function BottomNavigation() {
   const { pathname } = useLocation();
   const inClub = useClub() !== null;
   const items = useNavItems();
-  const TABS = items.filter((item) => item.id in TAB_LABELS);
-  const MORE = items.filter((item) => !(item.id in TAB_LABELS));
+  const labels = inClub ? CLUB_TAB_LABELS : TAB_LABELS;
+  const TABS = items.filter((item) => item.id in labels);
+  const MORE = items.filter((item) => !(item.id in labels));
   const [reportOpen, setReportOpen] = useState(false);
   const moreActive = MORE.some((item) => pathname.startsWith(item.path));
 
@@ -70,11 +78,11 @@ export function BottomNavigation() {
               key={item.id}
               to={item.path}
               end={item.end}
-              aria-label={`Go to ${TAB_LABELS[item.id]}${item.waiting ? `, ${item.waiting} for you` : ''}`}
+              aria-label={`Go to ${labels[item.id]}${item.waiting ? `, ${item.waiting} for you` : ''}`}
               className={({ isActive }) => tabClass(isActive)}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
-              {TAB_LABELS[item.id]}
+              {labels[item.id]}
             </NavLink>
           );
         })}

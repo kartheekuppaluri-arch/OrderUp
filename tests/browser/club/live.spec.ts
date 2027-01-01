@@ -69,7 +69,7 @@ test('an order given to someone waits for their answer, and both are told', asyn
   await maya.getByRole('button', { name: 'Not me' }).click();
   await expect(maya.getByRole('heading', { name: 'For you' })).toHaveCount(0);
   await expect(ticket(owner, 'Book the hall')).toContainText('Unassigned');
-  await owner.getByRole('link', { name: 'Overview' }).first().click();
+  await owner.getByRole('link', { name: 'Today' }).first().click();
   await expect(owner.getByText('Maya cannot take Book the hall')).toBeVisible();
   await owner.getByRole('button', { name: 'All right' }).click();
   await expect(owner.getByRole('heading', { name: 'For you' })).toHaveCount(0);
@@ -79,7 +79,7 @@ test('an order given to someone waits for their answer, and both are told', asyn
   await maya.getByRole('button', { name: 'Take it' }).click();
   await expect(ticket(owner, 'Book the hall')).toContainText('Maya');
   await expect(ticket(owner, 'Book the hall')).not.toContainText('offered');
-  await owner.getByRole('link', { name: 'Overview' }).first().click();
+  await owner.getByRole('link', { name: 'Today' }).first().click();
   await owner.reload();
   await expect(owner.getByText('Maya took Book the hall.').first()).toBeVisible();
   await expect(owner.getByRole('heading', { name: 'For you' })).toHaveCount(0);
