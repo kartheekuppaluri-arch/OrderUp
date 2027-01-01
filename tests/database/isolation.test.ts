@@ -1,0 +1,157 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import pg from 'pg';
+import { localSupabase, person, visitor, type Person } from '../localSupabase';
+import { change, invite, join, look, ok, order, project, refused, startClub } from './club';
+
+const database = new pg.Client({ connectionString: localSupabase().DB_URL });
+let owner: Person;
+let outsider: Person;
+let club: { id: string; slug: string };
+let event: ReturnType<typeof project>;
+let task: ReturnType<typeof order>;
+let tables: string[];
+
+beforeAll(async () => {
+  await database.connect();
+  [owner, outsider] = await Promise.all([person('Olivia'), person('Oscar')]);
+  club = await startClub(owner);
+  await startClub(outsider); // an outsider with every right in a club of their own
+  event = project();
+  task = order(event.id);
+  await ok(change(owner, club.id, [event, task, {
+    entity: 'template', id: crypto.randomUUID(), op: 'create', set: { name: 'Plan', orders: [] },
+  }]));
+  const chef = await join('Maya', owner, club);
+  await ok(owner.db.from('project_leads').insert({ club_id: club.id, project_id: event.id, member_id: chef.member }));
+  await ok(owner.db.from('member_keys').insert({ club_id: club.id, member_id: chef.member, key: 'till' }));
+  await ok(owner.db.rpc('import_kitchen', {
+    p_club: club.id, p_import: crypto.randomUUID(), p_data: { crew: [], projects: [], orders: [] },
+  }));
+  tables = (await database.query<{ relname: string }>(
+    `select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'v', 'm', 'p')`,
+  )).rows.map((row) => row.relname);
+});
+afterAll(() => database.end());
+
+describe('every table', () => {
+  it('has row level security on, in both schemas', async () => {
+    const open = await database.query(
+      `select relname from pg_class where relnamespace in ('public'::regnamespace, 'private'::regnamespace)
+       and relkind in ('r', 'p') and not relrowsecurity`,
+    );
+    expect(open.rows).toEqual([]);
+    expect(tables.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('shows an outsider nothing of this club, and its owner something', async () => {
+    for (const table of tables) {
+      const column = table === 'clubs' ? 'id' : 'club_id';
+      const columns = table === 'invitations' ? 'id' : '*';
+      const mine = await owner.db.from(table).select(columns).eq(column, club.id);
+      expect(mine.error, table).toBeNull();
+      expect(mine.data?.length, `${table} should hold something to steal`).toBeGreaterThan(0);
+      const theirs = await outsider.db.from(table).select(columns).eq(column, club.id);
+      expect(theirs.data, table).toEqual([]);
+    }
+  });
+
+  it('is closed to visitors who are not signed in', async () => {
+    for (const table of tables) {
+      await refused(visitor().from(table).select('*').limit(1), '42501');
+    }
+  });
+
+  it('refuses every write by an outsider', async () => {
+    for (const table of tables) {
+      const column = table === 'clubs' ? 'id' : 'club_id';
+      const inserted = await outsider.db.from(table).insert({ [column]: club.id });
+      expect(inserted.error, table).not.toBeNull();
+      const removed = await outsider.db.from(table).delete().eq(column, club.id).select('club_id');
+      expect(removed.data ?? [], table).toEqual([]);
+    }
+    for (const [table, set] of [
+      ['orders', { title: 'Hacked' }], ['projects', { name: 'Hacked' }], ['members', { name: 'Hacked' }],
+      ['templates', { name: 'Hacked' }],
+    ] as const) {
+      const { data } = await outsider.db.from(table).update(set).eq('club_id', club.id).select('id');
+      expect(data ?? [], table).toEqual([]);
+    }
+  });
+});
+
+describe('every function', () => {
+  it('refuses an outsider', async () => {
+    const { db } = outsider;
+    const { id: invitation } = await invite(owner, club.id);
+    const kitchen = await look(owner, club.slug);
+    await refused(db.rpc('get_kitchen', { p_slug: club.slug }), 'PT404');
+    await refused(change(outsider, club.id, [order(event.id)]), 'PT404');
+    await refused(db.rpc('create_invitation', { p_club: club.id }), 'PT403');
+    await refused(db.rpc('revoke_invitation', { p_invitation: invitation }), 'PT404');
+    await refused(db.rpc('decide_request', { p_member: kitchen.me.id, p_approve: false }), 'PT404');
+    await refused(db.rpc('hand_over_club', { p_club: club.id, p_to: kitchen.me.id }), 'PT403');
+    await refused(db.rpc('import_kitchen', { p_club: club.id, p_import: crypto.randomUUID(), p_data: {} }), 'PT403');
+    const imports = (await ok(owner.db.from('imports').select('id').eq('club_id', club.id))) as Array<{ id: string }>;
+    await refused(db.rpc('undo_import', { p_import: imports[0].id }), 'PT404');
+    expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
+  });
+
+  it('is closed to visitors, except looking at an invitation they hold', async () => {
+    const callable = await database.query<{ name: string }>(
+      `select proname as name from pg_proc where pronamespace = 'public'::regnamespace
+       and has_function_privilege('anon', oid, 'execute')`,
+    );
+    expect(callable.rows.map((row) => row.name)).toEqual(['peek_invitation']);
+  });
+
+  it('pins its search path when it runs with raised rights', async () => {
+    const loose = await database.query(
+      `select proname from pg_proc where pronamespace in ('public'::regnamespace, 'private'::regnamespace)
+       and prosecdef and not coalesce(array_to_string(proconfig, ',') like '%search_path=%', false)`,
+    );
+    expect(loose.rows).toEqual([]);
+  });
+});
+
+it('a record cannot be tied to another club, even by an organiser of both', async () => {
+  const second = await startClub(owner);
+  await refused(change(owner, second.id, [order(event.id)]));
+  const chef = (await look(owner, club.slug)).members[0].id;
+  const other = project('Elsewhere');
+  await ok(change(owner, second.id, [other]));
+  await refused(change(owner, second.id, [order(other.id, { assignee_id: chef })]));
+});
+
+it('someone who leaves or is paused loses access at once, with the same sign-in', async () => {
+  for (const status of ['suspended', 'left']) {
+    const chef = await join('Farah', owner, club);
+    expect((await look(chef, club.slug)).orders.length).toBeGreaterThan(0);
+    await ok(owner.db.from('members').update({ status }).eq('id', chef.member).select('id'));
+    await refused(chef.db.rpc('get_kitchen', { p_slug: club.slug }), 'PT404');
+    expect(await ok(chef.db.from('orders').select('id'))).toEqual([]);
+  }
+});
+
+it('people waiting for approval see nothing but their own request', async () => {
+  const hopeful = await person('Pia');
+  const { token } = await invite(owner, club.id, { p_max_uses: 5, p_needs_approval: true });
+  await ok(hopeful.db.rpc('accept_invitation', { p_token: token, p_name: 'Pia' }));
+  await refused(hopeful.db.rpc('get_kitchen', { p_slug: club.slug }), 'PT404');
+  expect(await ok(hopeful.db.from('orders').select('id'))).toEqual([]);
+  expect(await ok(hopeful.db.from('members').select('name'))).toEqual([{ name: 'Pia' }]);
+});
+
+it('money, sponsor and guest entries in the log need their key', async () => {
+  const chef = await join('Kabir', owner, club);
+  await database.query(
+    `insert into public.activity (club_id, action, entity_type, entity_id, summary, visibility)
+     select $1, 'test', 'workspace', 'x', 'Secret for ' || v, v from unnest(array['till', 'sponsors', 'guest_list', 'admins']) v`,
+    [club.id],
+  );
+  const secrets = async () =>
+    ((await ok(chef.db.from('activity').select('summary').like('summary', 'Secret%'))) as Array<{ summary: string }>)
+      .map((row) => row.summary);
+  expect(await secrets()).toEqual([]);
+  await ok(owner.db.from('member_keys').insert({ club_id: club.id, member_id: chef.member, key: 'sponsors' }));
+  expect(await secrets()).toEqual(['Secret for sponsors']);
+});

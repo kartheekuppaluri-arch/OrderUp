@@ -1,0 +1,2 @@
+# Compared byte by byte by the browser tests
+tests/browser/**/markup.txt -text
