@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PrepSheet } from '@/components/club/event/PrepSheet';
 import { TasteTest, useTasteTest } from '@/components/club/event/TasteTest';
+import { Borrowed, Places, RunOfShow, useService } from '@/components/club/service/sections';
 import { useTill } from '@/components/club/till/useTill';
 import { EventDesk } from '@/components/events/EventDesk';
 import { EventDetailsModal, type EventTab } from '@/components/events/EventDetailsModal';
@@ -49,7 +50,8 @@ function Event({ project }: { project: Project }) {
   const count = useKitchenStore((state) => state.orders.filter((order) => order.projectId === project.id).length);
   const choose = useKitchenStore((state) => state.setSelectedProjectId);
   const deleteProject = useKitchenStore((state) => state.deleteProject);
-  const tastes = useTasteTest(project);
+  const service = useService();
+  const tastes = useTasteTest(project, service.data?.bookings);
   const [tab, setTab] = useState<EventTab | null>(null);
   const [open, setOpen] = useState<'edit' | 'report' | 'delete' | null>(null);
   const close = () => setOpen(null);
@@ -96,6 +98,9 @@ function Event({ project }: { project: Project }) {
           </h2>
           <PrepSheet project={project} />
         </section>
+        <RunOfShow desk={service} project={project} />
+        <Places desk={service} project={project} />
+        <Borrowed desk={service} project={project} />
         <section aria-labelledby="ready-heading">
           <h2 id="ready-heading" className="mb-1 font-editorial text-2xl">
             Is it ready?

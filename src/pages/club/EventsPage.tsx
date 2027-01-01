@@ -49,6 +49,9 @@ export function EventsPage() {
             <Button variant="outline" leftIcon={<BookOpen className="h-4 w-4" />} onClick={() => setSpecials(true)}>
               Chef&apos;s Specials
             </Button>
+            <Link to={path('/app/borrowed')}>
+              <Button variant="outline">Borrowed</Button>
+            </Link>
             {rights.organiser && (
               <Button leftIcon={<FolderPlus className="h-4 w-4" />} onClick={() => setCreating(true)}>
                 New Project

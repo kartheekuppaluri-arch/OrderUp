@@ -7,6 +7,7 @@ import { useClub, useRights } from '@/store/clubContext';
 import { useKitchenStore } from '@/store/useKitchenStore';
 import type { Project } from '@/types';
 import { cn } from '@/utils/cn';
+import type { Booking } from '@/utils/service';
 import { tasteTest, type Taste, type TasteState } from '@/utils/tasteTest';
 
 const LOOK: Record<TasteState, { icon: typeof Check; word: string; tone: string }> = {
@@ -16,13 +17,13 @@ const LOOK: Record<TasteState, { icon: typeof Check; word: string; tone: string 
 };
 const NAMED = 3;
 
-export function useTasteTest(project: Project): Taste[] {
+export function useTasteTest(project: Project, bookings: Booking[] = []): Taste[] {
   const orders = useKitchenStore((state) => state.orders);
   const people = useClub()?.people ?? [];
   const schedule = useSchedule();
   const { status } = useHolidayStatus();
   const leads = people.filter((person) => person.leads.includes(project.id)).map((person) => person.name);
-  return tasteTest({ project, orders, leads, schedule, holidays: status });
+  return tasteTest({ project, orders, leads, schedule, holidays: status, bookings });
 }
 
 /** Is it ready? A list of questions, each answered with what was found, and what to do about it. */

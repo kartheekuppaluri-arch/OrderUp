@@ -109,6 +109,19 @@ point at records and never repeat their contents.
 - **Forgetting a contact deletes the row.** The log says that a contact was changed or removed, never who or what.
 - **The report** holds only what the sponsor may read, on one printed page.
 
+## Service day
+
+- **Times are moments** (`timestamptz`), typed and shown in the timezone of the device. An end before the start means the
+  next day.
+- **Every member sees** the run of show, place bookings and loans. Whoever runs the event changes the first two. A loan
+  belongs to whoever holds the thing, and to whoever runs the event.
+- **Running late is one action** (`shift_sessions`): the session and the rest of its day move together or not at all. It
+  carries the start that the person saw, so two people pressing at once move the day once.
+- **A place on the map is never a booking.** Booked needs the hours and who said yes, and the database insists on both.
+- **Clashes are warnings, not refusals**: one room or one person in two places, or a room outside its booked hours. Only
+  the club's own plans are compared. What others booked, the app cannot know.
+- **The service screen** keeps showing the last known plan without a connection, and says so.
+
 ## History
 
 `activity` is written by the database, with the real author, and nobody can edit it. Imported entries

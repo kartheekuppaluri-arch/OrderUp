@@ -20,9 +20,11 @@ import { KitchenPage } from '@/pages/app/KitchenPage';
 import { SettingsPage } from '@/pages/app/SettingsPage';
 import { ClubContext, useClub, type ClubRoom } from '@/store/clubContext';
 import { createKitchenStore, KitchenContext, type KitchenState } from '@/store/useKitchenStore';
+import { BorrowedPage } from './BorrowedPage';
 import { EventPage } from './EventPage';
 import { EventsPage } from './EventsPage';
 import { PeoplePage } from './PeoplePage';
+import { ServicePage } from './ServicePage';
 import { SponsorPage } from './SponsorPage';
 import { SponsorsPage } from './SponsorsPage';
 import { TillPage } from './TillPage';
@@ -151,9 +153,11 @@ function ClubScreens({ signedIn, slug }: { signedIn: boolean; slug: string }) {
         <Route path="till" element={<TillPage />} />
         <Route path="sponsors" element={<SponsorsPage />} />
         <Route path="sponsors/:company" element={<SponsorPage />} />
+        <Route path="borrowed" element={<BorrowedPage />} />
         <Route path="people" element={<PeoplePage />} />
         <Route path="settings" element={<SettingsPage extra={<><EventSettings /><MoveInCard /></>} />} />
       </Route>
+      <Route path="events/:event/service" element={<ServicePage />} />
       <Route path="*" element={<Navigate to={`/k/${slug}`} replace />} />
     </Routes>
   );

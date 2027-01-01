@@ -12,6 +12,7 @@ let task: ReturnType<typeof order>;
 let tables: string[];
 let expense: string;
 let sponsorship: string;
+let session: string;
 
 beforeAll(async () => {
   await database.connect();
@@ -54,6 +55,12 @@ beforeAll(async () => {
   const path = `${club.id}/${deal}/${crypto.randomUUID()}.pdf`;
   await owner.db.storage.from('sponsors').upload(path, new Blob(['%PDF'], { type: 'application/pdf' }));
   await ok(owner.db.from('sponsor_files').insert({ ...here, sponsorship_id: deal, path, name: 'Agreement' }));
+  // The day itself
+  const times = { starts_at: '2027-02-10T09:00:00Z', ends_at: '2027-02-10T10:00:00Z' };
+  session = crypto.randomUUID();
+  await ok(owner.db.from('sessions').insert({ ...here, ...times, id: session, project_id: event.id, title: 'Doors' }));
+  await ok(owner.db.from('bookings').insert({ ...here, project_id: event.id, place: 'Hall' }));
+  await ok(owner.db.from('loans').insert({ ...here, item: 'Projector', lender: 'Library', due_on: '2027-02-12' }));
   // Gives the owner a notice, so there is one to steal
   const { token } = await invite(owner, club.id, { p_needs_approval: true, p_max_uses: 2 });
   const hopeful = await person('Hana');
@@ -142,6 +149,8 @@ describe('every function', () => {
     await refused(db.rpc('get_sponsors', { p_club: club.id }), 'PT404');
     await refused(db.rpc('open_pledges', { p_club: club.id }), 'PT403');
     await refused(db.rpc('add_promise', { p_sponsorship: sponsorship, p_id: at, p_text: 'x', p_order: task.id }), 'PT404');
+    await refused(db.rpc('get_service', { p_club: club.id }), 'PT404');
+    await refused(db.rpc('shift_sessions', { p_session: session, p_was: '2027-02-10T09:00:00Z', p_minutes: 5 }), 'PT404');
     await refused(db.rpc('join_requests', { p_club: club.id }), 'PT403');
     expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
   });

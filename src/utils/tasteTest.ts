@@ -3,6 +3,7 @@ import type { HolidayStatus } from '@/hooks/useSchedule';
 import type { Order, Project } from '@/types';
 import { formatShortDate, getTodayIsoDate } from './dateUtils';
 import { isBurnt, openWaits } from './eventWork';
+import type { Booking } from './service';
 import { getDateFlags, type ScheduleContext } from './schedule';
 
 /** unknown: nobody has told the app, so it cannot say. That is never counted as good. */
@@ -27,13 +28,15 @@ interface TasteInput {
   leads: string[];
   schedule: ScheduleContext;
   holidays: HolidayStatus;
+  /** Places asked for, for any event. */
+  bookings?: Booking[];
   today?: string;
 }
 
 const count = (orders: Order[]) => `${orders.length} order${orders.length === 1 ? '' : 's'}`;
 
 /** Yes always means ready. Separate checks with their proof. There is no total on purpose: one score would hide which part is not ready. */
-export function tasteTest({ project, orders: all, leads, schedule, holidays, today = getTodayIsoDate() }: TasteInput): Taste[] {
+export function tasteTest({ project, orders: all, leads, schedule, holidays, bookings = [], today = getTodayIsoDate() }: TasteInput): Taste[] {
   const orders = all.filter((order) => order.projectId === project.id);
   const open = orders.filter((order) => order.status !== 'served');
 
@@ -50,6 +53,9 @@ export function tasteTest({ project, orders: all, leads, schedule, holidays, tod
   const dayOff = getDateFlags(project.deadline, schedule).find((flag) => flag.strong);
   const holidaysKnown = holidays === 'ok' || holidays === 'stale';
   const where = project.venue?.name ?? project.location;
+  const asked = bookings.filter((one) => one.project_id === project.id && one.stage !== 'declined');
+  const booked = asked.filter((one) => one.stage === 'confirmed');
+  const places = (list: Booking[]) => list.map((one) => one.place).join(', ');
 
   const tastes: Taste[] = [
     orders.length === 0
@@ -94,7 +100,17 @@ export function tasteTest({ project, orders: all, leads, schedule, holidays, tod
       orders: [],
       action: leads.length > 0 ? undefined : { label: 'Choose a lead', page: 'people' },
     },
-    {
+    asked.length > 0
+      ? {
+          id: 'place',
+          question: 'Is the place booked?',
+          state: booked.length > 0 ? 'passed' : 'failed',
+          evidence: booked.length > 0
+            ? `${places(booked)}. ${booked[0].proof}.`.replace('..', '.')
+            : `${places(asked)}. Nobody there has said yes yet.`,
+          orders: [],
+        }
+      : {
       id: 'place',
       question: 'Is there a place for it?',
       state: where ? 'passed' : 'unknown',

@@ -142,3 +142,22 @@ Implemented and locally tested. Not externally configured or production-verified
 - Sending emails to sponsors. The report is copied or saved as a PDF and sent by a person.
 - Own pipeline stages, tags, payment schedules with several dates, and approval of proof by a second person.
 - Files that were sent but never attached stay in storage, private, as with receipts.
+
+## Phase 6: Service day
+
+### First half: run of show, places and loans
+
+Implemented and locally tested. Not externally configured or production-verified.
+
+| What | How it is checked |
+| --- | --- |
+| Timed sessions, with clashes of room, person and booked hours named | `service.test.ts` (unit), `service.spec.ts` |
+| Running late moves the rest of the day once, however many press | `service.test.ts` (database): three at once, one succeeds |
+| The service screen follows within seconds, and says when it lost its connection | `service.spec.ts` with two devices |
+| A booking needs hours and a confirmation, and readiness reads it | `service.test.ts` (database), `service.spec.ts` |
+| Borrowed things: who has them, when they go back, and a word about anything missing | `service.test.ts` (database), `service.spec.ts` |
+
+### Second half: guests
+
+Not started. Sign-up, tickets and the door hold personal details of people outside the club. The audit asks for legal
+advice on guests under 18 **before** this is used.

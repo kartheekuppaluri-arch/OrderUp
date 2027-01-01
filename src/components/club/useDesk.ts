@@ -13,14 +13,14 @@ export interface Desk<T> {
 }
 
 /**
- * Records behind a key, as this person may see them. Kept in memory only, read again when the club
+ * Records beside the kitchen, as this person may see them, most of them behind a key. Kept in memory only, read again when the club
  * changes, and never changed ahead of the server.
  */
-export function useDesk<T>(load: (club: string) => Promise<T>, key: ClubKey, wanted = true): Desk<T> {
+export function useDesk<T>(load: (club: string) => Promise<T>, key: ClubKey | null, wanted = true): Desk<T> {
   const { id, people, readAt, me } = useClub()!;
   const [data, setData] = useState<T | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const holdsKey = me.keys.includes(key);
+  const holdsKey = key === null || me.keys.includes(key);
 
   const reload = useCallback(async () => {
     try {
