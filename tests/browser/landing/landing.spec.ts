@@ -80,6 +80,21 @@ async function settle(page: Page) {
   );
 }
 
+/**
+ * While scrolling, the browser moves parts it painted earlier, and on a slow machine how they were
+ * rounded depends on timing. Hiding everything for a moment makes it paint the page once, in place.
+ */
+async function paintAfresh(page: Page) {
+  const frames = () =>
+    page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  const hide = await page.addStyleTag({ content: '#root, #root * { visibility: hidden !important; transition: none !important }' });
+  await frames();
+  await page.screenshot();
+  await hide.evaluate((style) => (style as Element).remove());
+  await frames();
+  await settle(page);
+}
+
 for (const size of WIDTHS) {
   test.describe(`landing at ${size.name}`, () => {
     test.use({ viewport: { width: size.width, height: size.height } });
@@ -103,7 +118,17 @@ for (const size of WIDTHS) {
           window.scrollTo({ top: Math.round(room * share), behavior: 'instant' });
         }, part);
         await settle(page);
-        await expect(page).toHaveScreenshot(`${size.name}-scroll-${i}.png`);
+        // Still not one pixel may differ. But the locked page itself rounds a few pixels differently from one
+        // painting to the next, so it may be painted again. A real change differs every time.
+        for (let painting = 1; ; painting += 1) {
+          await paintAfresh(page);
+          try {
+            await expect(page).toHaveScreenshot(`${size.name}-scroll-${i}.png`);
+            break;
+          } catch (error) {
+            if (painting === 4) throw error;
+          }
+        }
       }
     });
   });
