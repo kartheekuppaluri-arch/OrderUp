@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ShiftForm } from '@/components/club/service/forms';
+import { useSignUps } from '@/components/club/guests/SignUpSection';
 import { useService } from '@/components/club/service/sections';
 import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { useClub, useRights } from '@/store/clubContext';
@@ -59,6 +60,7 @@ export function ServicePage() {
   const sessions = desk.data?.sessions.filter((one) => one.project_id === event) ?? [];
   const { on, next } = nowAndNext(sessions, now);
   const burning = orders.filter((order) => order.projectId === event && order.status !== 'served' && (order.isBlocked || isBurnt(order)));
+  const form = useSignUps().data?.forms.find((one) => one.project_id === event);
   const where = (one: Session) => [one.place, one.lead_id && desk.person(one.lead_id)].filter(Boolean).join(', ');
   const today = dayOf(new Date(now).toISOString());
   const day = (one: Session) => (dayOf(one.starts_at) === today ? '' : `${formatShortDate(dayOf(one.starts_at))}, `);
@@ -101,6 +103,7 @@ export function ServicePage() {
             </Block>
           </div>
         )}
+        {form && form.going > 0 && <p className="mt-10 border-t border-[#FAF6EC]/30 pt-4 text-lg sm:text-2xl"><span className="font-mono tabular-nums">{form.inside}</span> of {form.going} guests inside</p>}
         {burning.length > 0 && (
           <section className="mt-10 border-t border-[#FAF6EC]/30 pt-4">
             <h2 className="font-semibold text-[#FF9A8D]">Burning: {burning.length}</h2>

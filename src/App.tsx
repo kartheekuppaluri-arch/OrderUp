@@ -15,7 +15,7 @@ export const DemoKitchen = loadLater(() =>
 export const SharedKitchens = loadLater(() =>
   import('@/pages/club/SharedKitchens').then((module) => module.SharedKitchens),
 );
-const CLUB_PATHS = ['/sign-in', '/auth/confirm', '/join/:token', '/clubs', '/k/:slug/*'];
+const CLUB_PATHS = ['/sign-in', '/auth/confirm', '/join/:token', '/clubs', '/k/:slug/*', '/s/:address', '/ticket', '/door'];
 
 export function AppRoutes() {
   return (

@@ -159,5 +159,16 @@ Implemented and locally tested. Not externally configured or production-verified
 
 ### Second half: guests
 
-Not started. Sign-up, tickets and the door hold personal details of people outside the club. The audit asks for legal
-advice on guests under 18 **before** this is used.
+Implemented and locally tested, and **switched off**. Not externally configured or production-verified.
+
+| Done when | How it is checked |
+| --- | --- |
+| One hundred people try for the last ten places and exactly ten succeed | `guests.test.ts` (database), a hundred at once |
+| One ticket scanned on two phones together is admitted once | `guests.test.ts`: eight scans at once through four passes, one gets in |
+| A scan answers in under a second on ordinary mobile data | Partly: `guests.spec.ts` adds 300 ms of travel to the local database. A real phone on a real network is still to be tried |
+| A QR code reveals nothing about its guest | `guests.test.ts`: it opens neither the guest's page nor another event |
+| Legal advice on guests under 18 has been received and followed | **Open. Needs the owner.** Until then the switch stays off, and the form takes only people who say they are 18 or older |
+| Google Calendar is tested with a real account | **Open. Needs the owner's account** |
+
+Not built: email to guests, teams or groups, uploading a list, scanning without a connection, and an inventory of the club's
+own equipment.

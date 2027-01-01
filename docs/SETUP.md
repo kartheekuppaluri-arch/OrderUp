@@ -110,6 +110,22 @@ with the new project. Everyone signs in again.
 This was rehearsed locally on 1 January 2027: the database was wiped and restored, and people, orders, crew,
 activity and ticket counters came back identical. It has not been rehearsed against an online project.
 
+## Guest sign-up, tickets and the door
+
+Built, and **switched off**. First ask the college or a lawyer what the club must do about guests' details, above all when
+guests are under 18. The form takes only people who say they are 18 or older, and nobody checks that.
+
+Once you have the answer and have done what it asks, run this in the Supabase SQL editor:
+
+```sql
+update private.switches set is_on = true where name = 'guests';
+```
+
+The same line with `false` stops all sign-ups, tickets and door passes at once. Check that the nightly erasing is there:
+`select jobname, schedule, active from cron.job;`. A paused project erases nothing until it is awake again.
+
+Before the first real event, try a ticket and a door pass on the phones you will use, at the place itself.
+
 ## Changing the database later
 
 Never edit a migration that has run online. Add a new one with `npx supabase migration new <name>`, run

@@ -206,7 +206,7 @@ const cell = (value: string | number | null) => {
   return /[",\n\r]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 };
 /** With a mark at the start that makes Excel read names in every script. */
-const sheet = (rows: Array<Array<string | number | null>>) =>
+export const sheet = (rows: Array<Array<string | number | null>>) =>
   `\uFEFF${rows.map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`;
 
 interface Names {

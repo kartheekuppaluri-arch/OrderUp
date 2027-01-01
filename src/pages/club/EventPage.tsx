@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PrepSheet } from '@/components/club/event/PrepSheet';
 import { TasteTest, useTasteTest } from '@/components/club/event/TasteTest';
+import { SignUpSection } from '@/components/club/guests/SignUpSection';
 import { Borrowed, Places, RunOfShow, useService } from '@/components/club/service/sections';
 import { useTill } from '@/components/club/till/useTill';
 import { EventDesk } from '@/components/events/EventDesk';
@@ -107,6 +108,7 @@ function Event({ project }: { project: Project }) {
           </h2>
           <TasteTest project={project} tastes={tastes} onOpen={setTab} />
         </section>
+        <SignUpSection project={project} />
         <Money project={project} />
         {rights.organiser && (
           <Button variant="ghost" size="sm" leftIcon={<Trash2 className="h-3.5 w-3.5" />} onClick={() => setOpen('delete')}>

@@ -122,6 +122,30 @@ point at records and never repeat their contents.
   the club's own plans are compared. What others booked, the app cannot know.
 - **The service screen** keeps showing the last known plan without a connection, and says so.
 
+## Guests
+
+People outside the club. Little is kept, for a short time, and it is off until somebody decides otherwise.
+
+- **One switch for the whole installation** (`private.switches`), off by default. While it is off the database refuses every
+  sign-up, ticket, scan and door pass, whatever the screens do. SETUP says when and how to turn it on.
+- **Guests, door passes and check-ins have no grant at all.** Not even an owner reads the tables. Functions hand out what the
+  Guest list key, a ticket link or a door pass allows.
+- **Three secrets, each for one thing.** The ticket link opens the guest's page. The QR code is worked out from it, opens the
+  door and cannot open the page. The door pass works for hours and can be ended. Only fingerprints are stored. Links carry
+  their secret behind the `#`, which browsers do not send to servers.
+- **Limits hold under pressure**: sign-ups for one event take turns on a row lock. Entry is decided by a unique index, so one
+  ticket gets in once however many phones scan. A phone sends the same request number again after a lost answer.
+- **The door shows one name at a time**, and a search needs three letters and gives eight answers at most.
+- **Cancelling erases at once.** Everything else is erased by the database every night once an event is `keep_days` old, and
+  only numbers stay. Deleting the event erases too.
+- **QR codes are drawn and read on the device.** Pictures from the camera never leave it.
+- Sign-ups are not announced to the club: a signal for each would make every member's phone read the whole club again. The
+  guest list and the door look every 15 seconds.
+
+Known limits: an address is not checked by email, so somebody can sign up with a wrong one, and an address that has signed up
+is told so, which reveals to whoever types it that it is on the list. The door needs a connection, and says so when it has none.
+Backups made before the erasing still hold the details, so delete old ones.
+
 ## History
 
 `activity` is written by the database, with the real author, and nobody can edit it. Imported entries

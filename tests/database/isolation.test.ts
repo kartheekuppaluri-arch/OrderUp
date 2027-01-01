@@ -13,6 +13,7 @@ let tables: string[];
 let expense: string;
 let sponsorship: string;
 let session: string;
+const CLOSED = ['guests', 'door_passes', 'check_ins'];
 
 beforeAll(async () => {
   await database.connect();
@@ -61,6 +62,14 @@ beforeAll(async () => {
   await ok(owner.db.from('sessions').insert({ ...here, ...times, id: session, project_id: event.id, title: 'Doors' }));
   await ok(owner.db.from('bookings').insert({ ...here, project_id: event.id, place: 'Hall' }));
   await ok(owner.db.from('loans').insert({ ...here, item: 'Projector', lender: 'Library', due_on: '2027-02-12' }));
+  // Guests, written past the switch that keeps them off
+  await ok(owner.db.from('guest_forms').insert({ ...here, project_id: event.id, capacity: 5, contact: 'x@example.test' }));
+  await database.query(`with g as (insert into public.guests (club_id, project_id, number, name, email, state, token_hash, code_hash)
+      values ($1, $2, 1, 'Asha', 'asha@example.test', 'going', sha256($3), sha256($4)) returning id),
+    d as (insert into public.door_passes (club_id, project_id, label, token_hash, expires_at) values ($1, $2, 'Door', sha256($4), now() + interval '1 hour') returning id)
+    insert into public.check_ins (club_id, guest_id, pass_id, request) select $1, g.id, d.id, gen_random_uuid() from g, d`,
+    [club.id, event.id, Buffer.from(crypto.randomUUID()), Buffer.from(crypto.randomUUID())]);
+  await database.query('insert into public.guest_counts (project_id, club_id, signed_up, came, cancelled) values ($1, $2, 1, 1, 0)', [event.id, club.id]);
   // Gives the owner a notice, so there is one to steal
   const { token } = await invite(owner, club.id, { p_needs_approval: true, p_max_uses: 2 });
   const hopeful = await person('Hana');
@@ -85,6 +94,12 @@ describe('every table', () => {
     for (const table of tables) {
       const column = table === 'clubs' ? 'id' : 'club_id';
       const columns = table === 'invitations' ? 'id' : '*';
+      if (CLOSED.includes(table)) {
+        // Not even the owner reads these directly: only through functions that ask for the key
+        expect((await database.query(`select 1 from public.${table} where club_id = $1`, [club.id])).rows.length, table).toBeGreaterThan(0);
+        for (const who of [owner, outsider]) await refused(who.db.from(table).select('*'), '42501');
+        continue;
+      }
       const mine = await owner.db.from(table).select(columns).eq(column, club.id);
       expect(mine.error, table).toBeNull();
       expect(mine.data?.length, `${table} should hold something to steal`).toBeGreaterThan(0);
@@ -151,16 +166,20 @@ describe('every function', () => {
     await refused(db.rpc('add_promise', { p_sponsorship: sponsorship, p_id: at, p_text: 'x', p_order: task.id }), 'PT404');
     await refused(db.rpc('get_service', { p_club: club.id }), 'PT404');
     await refused(db.rpc('shift_sessions', { p_session: session, p_was: '2027-02-10T09:00:00Z', p_minutes: 5 }), 'PT404');
+    await refused(db.rpc('get_sign_ups', { p_club: club.id }), 'PT404');
+    await refused(db.rpc('get_guests', { p_project: event.id }), 'PT404');
+    await refused(db.rpc('make_door_pass', { p_project: event.id, p_label: 'x', p_hours: 1 }), 'PT404');
     await refused(db.rpc('join_requests', { p_club: club.id }), 'PT403');
     expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
   });
 
-  it('is closed to visitors, except looking at an invitation they hold', async () => {
+  it('is closed to visitors, except what a link they hold is for', async () => {
     const callable = await database.query<{ name: string }>(
       `select proname as name from pg_proc where pronamespace = 'public'::regnamespace
-       and has_function_privilege('anon', oid, 'execute')`,
+       and has_function_privilege('anon', oid, 'execute') order by 1`,
     );
-    expect(callable.rows.map((row) => row.name)).toEqual(['peek_invitation']);
+    expect(callable.rows.map((row) => row.name)).toEqual(['cancel_ticket', 'door_admit', 'door_find', 'door_look', 'door_scan', 'door_undo',
+      'look_at_sign_up', 'my_ticket', 'peek_invitation', 'sign_up']);
   });
 
   it('pins its search path when it runs with raised rights', async () => {

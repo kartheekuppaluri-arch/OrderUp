@@ -4,13 +4,16 @@ import { sharedKitchensOn } from '@/data-layer/config';
 import { ClubKitchen } from './ClubKitchen';
 import { ClubsPage } from './ClubsPage';
 import { ConfirmPage } from './ConfirmPage';
+import { DoorPage } from './DoorPage';
 import { JoinPage } from './JoinPage';
 import { SignInPage } from './SignInPage';
+import { SignUpPage } from './SignUpPage';
+import { TicketPage } from './TicketPage';
 
 /** Everything about shared clubs: the door, the list of clubs, and the kitchens themselves. */
 export function SharedKitchens() {
   const { pathname } = useLocation();
-  const { slug, token } = useParams();
+  const { slug, token, address } = useParams();
 
   if (!sharedKitchensOn) {
     return (
@@ -25,6 +28,9 @@ export function SharedKitchens() {
     );
   }
   if (slug) return <ClubKitchen key={slug} slug={slug} />;
+  if (address) return <SignUpPage key={address} address={address} />;
+  if (pathname === '/ticket') return <TicketPage />;
+  if (pathname === '/door') return <DoorPage />;
   if (token) return <JoinPage key={token} token={token} />;
   if (pathname.startsWith('/sign-in')) return <SignInPage />;
   if (pathname.startsWith('/auth/')) return <ConfirmPage />;
