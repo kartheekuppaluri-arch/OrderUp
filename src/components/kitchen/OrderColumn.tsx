@@ -12,6 +12,7 @@ interface OrderColumnProps {
   crewMap: Map<string, CrewMember>;
   onInspectOrder: (order: Order) => void;
   onMoveOrder: (orderId: string, status: OrderStatus) => void;
+  onTakeOrder?: (order: Order) => void;
   /** IDs coming out of the printer right now, first one first. */
   printing: string[];
   /** Phones show one column at a time and drop onto the selector above it instead. */
@@ -57,6 +58,7 @@ export function OrderColumn({
   crewMap,
   onInspectOrder,
   onMoveOrder,
+  onTakeOrder,
   printing,
   compact,
 }: OrderColumnProps) {
@@ -112,6 +114,7 @@ export function OrderColumn({
               assignee={order.assigneeId ? crewMap.get(order.assigneeId) : undefined}
               onInspect={onInspectOrder}
               onMoveStatus={onMoveOrder}
+              onTake={onTakeOrder}
               printIndex={printing.indexOf(order.id)}
             />
           ))

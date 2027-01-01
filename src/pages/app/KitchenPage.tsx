@@ -110,6 +110,11 @@ export function KitchenPage() {
     toast.success(`Moved ${target.ticketNumber} to ${label}.`);
   };
 
+  const handleAssign = (order: Order, memberId: string | null) => {
+    updateOrder(order.id, memberId ? { assigneeId: memberId, isOffered: false } : { assigneeId: null });
+    toast.success(memberId ? `${order.ticketNumber} is yours.` : `${order.ticketNumber} is free again.`);
+  };
+
   return (
     <div>
       <PageHeader
@@ -198,6 +203,7 @@ export function KitchenPage() {
               crew={crew}
               onMoveOrder={handleMoveOrder}
               onInspectOrder={(order) => setInspectingOrderId(order.id)}
+              onTakeOrder={rights.me ? (order) => handleAssign(order, rights.me) : undefined}
               focusStatus={filters.status}
             />
           )}
@@ -245,16 +251,7 @@ export function KitchenPage() {
           setDeletingOrder(order);
         }}
         onMoveStatus={handleMoveOrder}
-        onAssign={
-          rights.me
-            ? (order, memberId) => {
-                updateOrder(order.id, { assigneeId: memberId });
-                toast.success(
-                  memberId ? `${order.ticketNumber} is yours.` : `${order.ticketNumber} is free again.`,
-                );
-              }
-            : undefined
-        }
+        onAssign={rights.me ? handleAssign : undefined}
         onBlock={(order) => {
           setInspectingOrderId(null);
           setBlockingOrder(order);

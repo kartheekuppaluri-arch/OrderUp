@@ -99,6 +99,12 @@ export function Sidebar() {
                     aria-hidden="true"
                   />
                   <span className="relative truncate">{item.label}</span>
+                  {Boolean(item.waiting) && (
+                    <span className="relative ml-auto font-mono text-xs tabular-nums">
+                      {item.waiting}
+                      <span className="sr-only"> for you</span>
+                    </span>
+                  )}
                 </>
               )}
             </NavLink>

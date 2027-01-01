@@ -20,6 +20,8 @@ export interface AppNavItem {
   description: string;
   icon: LucideIcon;
   end?: boolean;
+  /** Things waiting for this person on that page. */
+  waiting?: number;
 }
 
 export const APP_NAV_ITEMS: AppNavItem[] = [
@@ -79,12 +81,18 @@ const PEOPLE: AppNavItem = {
 /** The pages of the kitchen on screen. A shared club also has people to let in. */
 export function useNavItems(): AppNavItem[] {
   const path = useKitchenPath();
-  const inClub = useClub() !== null;
+  const club = useClub();
+  const inClub = club !== null;
+  const waiting = club?.notices.length ?? 0;
   return useMemo(
     () =>
       APP_NAV_ITEMS.flatMap((item) => (item.id === 'settings' && inClub ? [PEOPLE, item] : [item])).map(
-        (item) => ({ ...item, path: path(item.path) }),
+        (item) => ({
+          ...item,
+          path: path(item.path),
+          waiting: item.id === 'overview' ? waiting : undefined,
+        }),
       ),
-    [path, inClub],
+    [path, inClub, waiting],
   );
 }

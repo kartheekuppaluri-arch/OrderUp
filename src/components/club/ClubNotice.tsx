@@ -12,6 +12,7 @@ const FIELD: Record<string, string> = {
   description: 'Notes',
   project_id: 'Project',
   assignee_id: 'Chef',
+  is_offered: 'Offered',
   status: 'Status',
   priority: 'Priority',
   due_date: 'Deadline',

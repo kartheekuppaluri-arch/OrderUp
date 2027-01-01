@@ -10,6 +10,7 @@ import type {
 } from '@/types';
 import { Button } from '@/components/shared/Button';
 import { Badge } from '@/components/shared/Badge';
+import { useRights } from '@/store/clubContext';
 import { cn } from '@/utils/cn';
 
 interface OrderFiltersProps {
@@ -28,6 +29,7 @@ export function OrderFilters({
   onReset,
 }: OrderFiltersProps) {
   // Phones and tablets keep the selectors folded away so the tickets stay in view
+  const { me } = useRights();
   const [expanded, setExpanded] = useState(false);
   const foldable = !expanded && 'max-lg:hidden';
 
@@ -114,6 +116,7 @@ export function OrderFilters({
             {crew.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
+                {c.id === me && ' (you)'}
               </option>
             ))}
           </select>
@@ -198,6 +201,18 @@ export function OrderFilters({
             />
             <span>Overdue only</span>
           </label>
+
+          {me && (
+            <label className="inline-flex items-center gap-2 rounded-[4px] border border-[#292827]/20 bg-[#F5EEDC] px-2.5 py-1 text-xs font-medium text-[#292827] cursor-pointer select-none max-lg:min-h-11">
+              <input
+                type="checkbox"
+                checked={filters.assigneeId === me}
+                onChange={(e) => onChange({ ...filters, assigneeId: e.target.checked ? me : 'all' })}
+                className="h-3.5 w-3.5 accent-[#C83E32]"
+              />
+              <span>Only mine</span>
+            </label>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

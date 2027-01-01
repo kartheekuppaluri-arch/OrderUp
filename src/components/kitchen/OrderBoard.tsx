@@ -34,6 +34,8 @@ interface OrderBoardProps {
   crew: CrewMember[];
   onMoveOrder: (orderId: string, status: OrderStatus) => void;
   onInspectOrder: (order: Order) => void;
+  /** Takes a free or offered order. Only in a shared club. */
+  onTakeOrder?: (order: Order) => void;
   /** The status filter in use: phones open that column. */
   focusStatus?: OrderStatus | 'all';
 }
@@ -70,6 +72,7 @@ export function OrderBoard({
   crew,
   onMoveOrder,
   onInspectOrder,
+  onTakeOrder,
   focusStatus = 'all',
 }: OrderBoardProps) {
   const compact = useIsCompact();
@@ -212,6 +215,7 @@ export function OrderBoard({
             crewMap={crewMap}
             onInspectOrder={onInspectOrder}
             onMoveOrder={handleMoveOrder}
+            onTakeOrder={onTakeOrder}
             printing={printing}
             compact={compact}
           />

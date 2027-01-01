@@ -1,13 +1,16 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { ClubPerson, ClubRoom } from '@/store/clubContext';
+import type { ClubPerson, ClubRoom, Notice } from '@/store/clubContext';
 import { reuseUnchanged, type KitchenKeeper, type KitchenSnapshot } from '@/store/kitchenKeeper';
 import { STORAGE_VERSION } from '@/utils/validation';
-import { ClubError } from './errors';
+import { ClubError, type Clash } from './errors';
 import { changesBetween, toSnapshot, type Change, type KitchenRecord } from './records';
 
 export interface ClubServer {
   load: () => Promise<KitchenRecord>;
   apply: (request: string, changes: Change[]) => Promise<void>;
+  readNotices: (ids: number[]) => Promise<void>;
+  /** Calls back when someone changed something. Returns how to stop. */
+  listen: (onChange: () => void, onConnection: (live: boolean) => void) => () => void;
 }
 
 interface Batch {
@@ -18,6 +21,15 @@ interface Batch {
 
 const FIRST_RETRY_MS = 1_000;
 const SLOWEST_RETRY_MS = 30_000;
+/** Several changes close together are looked at once. */
+const GATHER_MS = 150;
+/** How often to look when nothing arrives by itself, such as on a network that blocks live connections. */
+const LOOK_MS = 30_000;
+const CHECK_MS = 10_000;
+/** And when it should: in case a signal got lost. */
+const LOOK_WHEN_LIVE_MS = 180_000;
+/** A connection can be open a moment before signals flow through it. */
+const SETTLE_MS = 4_000;
 const projectKey = (club: string) => `orderup-club-${club}-project`;
 
 function rememberedProject(club: string): string {
@@ -47,7 +59,7 @@ function takeUnsent(prefix: string): Batch[] {
   }
 }
 
-function peopleOf(record: KitchenRecord): { me: ClubPerson; people: ClubPerson[] } {
+function peopleOf(record: KitchenRecord): { me: ClubPerson; people: ClubPerson[]; notices: Notice[] } {
   const people = record.members.map((member): ClubPerson => ({
     id: member.id,
     name: member.name,
@@ -59,7 +71,21 @@ function peopleOf(record: KitchenRecord): { me: ClubPerson; people: ClubPerson[]
     leads: record.leads.filter((lead) => lead.member_id === member.id).map((lead) => lead.project_id),
   }));
   const me = people.find((person) => person.id === record.me.id)!;
-  return { me: { ...me, keys: record.me.keys }, people };
+  const known = new Set([...record.orders, ...record.projects].map((one) => one.id));
+  const about = record.notices.filter(
+    // What it was about may have been deleted since
+    (notice) => [notice.order_id, notice.project_id].every((id) => id === null || known.has(id)),
+  );
+  const notices = about.map((notice): Notice => ({
+    id: notice.id,
+    kind: notice.kind,
+    actorId: notice.actor_id,
+    orderId: notice.order_id,
+    projectId: notice.project_id,
+    aboutId: notice.about_id,
+    at: notice.created_at,
+  }));
+  return { me: { ...me, keys: record.me.keys }, people, notices };
 }
 
 /**
@@ -99,6 +125,8 @@ export function createClubKeeper(
     link: 'ok',
     clashes: null,
     readAt: Date.now(),
+    live: false,
+    putAway,
     refresh,
     retry,
     settle,
@@ -115,6 +143,12 @@ export function createClubKeeper(
     }
   };
   count();
+
+  function putAway(ids: number[]) {
+    room.setState({ notices: room.getState().notices.filter((notice) => !ids.includes(notice.id)) });
+    // Nothing is lost if this fails: the notice simply comes back
+    server.readNotices(ids).catch(unreachable);
+  }
 
   function retry() {
     clearTimeout(timer);
@@ -155,7 +189,8 @@ export function createClubKeeper(
       if (unreachable(error)) return;
       reached();
       const answer = error as ClubError;
-      if (answer.kind === 'clash') {
+      const lost = answer.kind === 'clash' && lostRace(batch, answer.clashes);
+      if (answer.kind === 'clash' && !lost) {
         room.setState({ clashes: answer.clashes });
         return;
       }
@@ -163,13 +198,24 @@ export function createClubKeeper(
       const ids = new Set(batch.changes.map((change) => change.id));
       queue.shift();
       drop((change) => ids.has(change.id));
-      onRefused(answer.message);
+      onRefused(lost || answer.message);
     } finally {
       sending = false;
       count();
     }
     if (queue.length > 0) await send();
     else await refresh();
+  }
+
+  /** Two people pressed Mine. That is not a question to ask, only something to say. */
+  function lostRace(batch: Batch, clashes: Clash[]): string | null {
+    const [change] = batch.changes;
+    const [clash] = clashes;
+    if (batch.changes.length !== 1 || clashes.length !== 1 || clash.deleted) return null;
+    const { me, people } = room.getState();
+    const took = clash.column === 'assignee_id' && change.was?.assignee_id === null && clash.yours === me.id;
+    if (!took || Object.keys(change.set!).length !== 1) return null;
+    return `${people.find((person) => person.id === clash.theirs)?.name ?? 'Someone else'} took it first.`;
   }
 
   function drop(unwanted: (change: Change) => boolean) {
@@ -291,10 +337,36 @@ export function createClubKeeper(
       if (document.visibilityState === 'visible') retry();
     };
     if (queue.length > 0) retry();
+
+    let gathering: ReturnType<typeof setTimeout> | undefined;
+    let settling: ReturnType<typeof setTimeout> | undefined;
+    // A hidden tab waits: coming back to it looks anyway
+    const soon = () => {
+      if (document.visibilityState !== 'visible') return;
+      clearTimeout(gathering);
+      gathering = setTimeout(() => void refresh(), GATHER_MS);
+    };
+    const stop = server.listen(soon, (live) => {
+      if (live && !room.getState().live) {
+        soon();
+        clearTimeout(settling);
+        settling = setTimeout(soon, SETTLE_MS);
+      }
+      room.setState({ live });
+    });
+    const clock = setInterval(() => {
+      const due = room.getState().live ? LOOK_WHEN_LIVE_MS : LOOK_MS;
+      if (room.getState().link === 'ok' && Date.now() - room.getState().readAt >= due) soon();
+    }, CHECK_MS);
+
     window.addEventListener('online', look);
     window.addEventListener('focus', look);
     document.addEventListener('visibilitychange', look);
     return () => {
+      stop();
+      clearInterval(clock);
+      clearTimeout(gathering);
+      clearTimeout(settling);
       clearTimeout(timer);
       window.removeEventListener('online', look);
       window.removeEventListener('focus', look);

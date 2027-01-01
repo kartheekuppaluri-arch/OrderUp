@@ -67,6 +67,9 @@ export const loadKitchen = (slug: string) => ask<KitchenRecord>('get_kitchen', {
 export const applyChanges = (club: string, request: string, changes: Change[]) =>
   ask<void>('apply_changes', { p_club: club, p_request: request, p_changes: changes });
 
+export const readNotices = (club: string, notices: number[]) =>
+  ask<void>('read_notices', { p_club: club, p_notices: notices });
+
 // Invitations
 
 export const peekInvitation = (token: string) =>

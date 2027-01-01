@@ -27,6 +27,10 @@ beforeAll(async () => {
   await ok(owner.db.rpc('import_kitchen', {
     p_club: club.id, p_import: crypto.randomUUID(), p_data: { crew: [], projects: [], orders: [] },
   }));
+  // Gives the owner a notice, so there is one to steal
+  const { token } = await invite(owner, club.id, { p_needs_approval: true, p_max_uses: 2 });
+  const hopeful = await person('Hana');
+  await ok(hopeful.db.rpc('accept_invitation', { p_token: token, p_name: 'Hana' }));
   tables = (await database.query<{ relname: string }>(
     `select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'v', 'm', 'p')`,
   )).rows.map((row) => row.relname);
@@ -93,6 +97,8 @@ describe('every function', () => {
     await refused(db.rpc('import_kitchen', { p_club: club.id, p_import: crypto.randomUUID(), p_data: {} }), 'PT403');
     const imports = (await ok(owner.db.from('imports').select('id').eq('club_id', club.id))) as Array<{ id: string }>;
     await refused(db.rpc('undo_import', { p_import: imports[0].id }), 'PT404');
+    await ok(db.rpc('read_notices', { p_club: club.id, p_notices: kitchen.notices.map((notice) => notice.id) }));
+    expect((await look(owner, club.slug)).notices).toHaveLength(kitchen.notices.length);
     await refused(db.rpc('join_requests', { p_club: club.id }), 'PT403');
     expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
   });

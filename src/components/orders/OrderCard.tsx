@@ -30,6 +30,8 @@ interface OrderCardProps {
   assignee?: CrewMember;
   onInspect: (order: Order) => void;
   onMoveStatus: (orderId: string, status: OrderStatus) => void;
+  /** Takes a free order, or says yes to an offered one. Only in a shared club. */
+  onTake?: (order: Order) => void;
   isDragOverlay?: boolean;
   /** Place in the printer queue while this ticket is being printed, otherwise -1. */
   printIndex?: number;
@@ -63,11 +65,19 @@ export function OrderCard({
   assignee,
   onInspect,
   onMoveStatus,
+  onTake,
   isDragOverlay = false,
   printIndex = -1,
 }: OrderCardProps) {
   const calm = useCalmMotion();
-  const mayMove = useRights().work(order);
+  const rights = useRights();
+  const mayMove = rights.work(order);
+  const isOffer = Boolean(order.isOffered) && Boolean(order.assigneeId);
+  const mayTake =
+    Boolean(onTake) &&
+    !isDragOverlay &&
+    order.status !== 'served' &&
+    (order.assigneeId === null || (isOffer && order.assigneeId === rights.me));
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
     id: isDragOverlay ? `${order.id}-overlay` : order.id,
     disabled: isDragOverlay || !mayMove,
@@ -249,7 +259,10 @@ export function OrderCard({
                 size="xs"
                 tone={isServed ? 'cream' : 'charcoal'}
               />
-              <span className="text-xs text-[#292827] truncate">{assignee.name}</span>
+              <span className="text-xs text-[#292827] truncate">
+                {assignee.name}
+                {isOffer && <span className="text-[#54514C] italic"> (offered)</span>}
+              </span>
             </>
           ) : (
             <span className="font-mono text-[11px] text-[#66625C] italic">Unassigned</span>
@@ -298,6 +311,29 @@ export function OrderCard({
           )}
         </div>
       </div>
+
+      {/* The stub: torn off by whoever takes the order */}
+      <AnimatePresence initial={false}>
+        {mayTake && (
+          <motion.div
+            key="stub"
+            className="mt-2.5"
+            exit={calm ? { opacity: 0, transition: { duration: 0 } } : { x: 36, y: 10, rotate: 7, opacity: 0 }}
+            transition={{ duration: DURATION.quick, ease: EASE_PAPER }}
+            onMouseDown={(event) => event.stopPropagation()}
+            onTouchStart={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => onTake!(order)}
+              className="tap press flex min-h-9 w-full cursor-pointer items-center justify-center rounded-[3px] border border-dashed border-[#292827]/60 bg-[#F5EEDC] font-mono text-xs font-semibold tracking-[0.12em] text-[#292827] uppercase hover:border-solid hover:bg-[#292827] hover:text-[#F5EEDC] max-lg:min-h-11"
+            >
+              {order.assigneeId ? 'Take it' : 'Mine'}
+              <span className="sr-only">: {order.title}</span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Accessible status selector for keyboard/touch users */}
       {!isDragOverlay && mayMove && (

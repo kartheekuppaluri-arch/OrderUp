@@ -76,6 +76,7 @@ export interface KitchenRecord {
     status: OrderStatus;
     priority: OrderPriority;
     due_date: string | null;
+    is_offered: boolean;
     is_blocked: boolean;
     blocked_reason: BlockedReason | null;
     blocked_note: string | null;
@@ -93,6 +94,15 @@ export interface KitchenRecord {
     orders: TemplateOrderDef[];
     created_at: string;
     updated_at: string;
+  }>;
+  notices: Array<{
+    id: number;
+    kind: string;
+    actor_id: string | null;
+    order_id: string | null;
+    project_id: string | null;
+    about_id: string | null;
+    created_at: string;
   }>;
   activity: Array<{
     id: number;
@@ -162,6 +172,7 @@ export function toSnapshot(record: KitchenRecord, selectedProjectId: string): Ki
       status: order.status,
       priority: order.priority,
       dueDate: order.due_date,
+      isOffered: order.is_offered || undefined,
       isBlocked: order.is_blocked,
       blockedReason: order.blocked_reason ?? undefined,
       blockedNote: order.blocked_note ?? undefined,
@@ -247,6 +258,8 @@ const orderRow = (o: Order): Row => ({
   status: o.status,
   priority: o.priority,
   due_date: o.dueDate,
+  // The server decides what is an offer. Only "yes, I take it" is said from here
+  is_offered: o.isOffered ?? false,
   is_blocked: o.isBlocked ?? false,
   blocked_reason: o.blockedReason ?? null,
   blocked_note: o.blockedNote ?? null,

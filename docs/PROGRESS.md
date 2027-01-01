@@ -51,7 +51,6 @@ What is needed from the owner is in [SETUP.md](./SETUP.md).
 ### Not built, on purpose or not yet
 
 - The app sends no invitation emails. Links are shared by the person who invites.
-- Others' changes appear on coming back to the tab, not live.
 - A club cannot be renamed at its address, archived or deleted from the app.
 - Unfinished orders of someone who left become free; their name stays only on finished work.
 
@@ -64,3 +63,22 @@ What is needed from the owner is in [SETUP.md](./SETUP.md).
 
 - `npm audit` reports issues in `zod` 3 (slow on hostile input; forms only see the person's own typing and files)
   and in test-only tools. Fixing them means breaking upgrades, left for a separate change.
+
+## Phase 2: the live board
+
+Implemented and locally tested. Not externally configured or production-verified.
+
+| Done when | How it is checked |
+| --- | --- |
+| A ticket moved on one phone moves on another within about two seconds | `live.spec.ts`, two phone-sized browsers, with a two-second limit |
+| Twenty people press Mine at once and exactly one gets the order | `live.test.ts` |
+| Fifty orders created at once have fifty numbers | `live.test.ts` |
+| An out-of-date edit is never saved silently | `club.spec.ts`, `rules.test.ts` |
+
+Also: offers that wait for a yes, a "For you" list on the Overview, "Only mine" in the Kitchen.
+
+- The roadmap asks for a pause here, so that two or three real clubs can run an event before more is
+  built. The owner asked to continue while the tests pass. The advice stands: a real club's experience
+  should still decide the order of Phases 4 to 6.
+- The very first live signal after the database service restarts can be missed. The app looks again four
+  seconds after connecting for that reason.

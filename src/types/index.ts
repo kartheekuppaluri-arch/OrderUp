@@ -122,6 +122,8 @@ export interface Order {
   blockedReason?: BlockedReason;
   blockedNote?: string;
   blockedAt?: string;
+  /** Given to someone who has not said yes yet. Only in a shared club. */
+  isOffered?: boolean;
   /** The crew member who wrote it. Only known in a shared club. */
   createdBy?: string;
   createdAt: string;

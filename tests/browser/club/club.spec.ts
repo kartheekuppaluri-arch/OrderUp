@@ -65,7 +65,7 @@ test('from nothing to a club with two people on two devices', async ({ browser }
 
   // Both see the same order. Maya takes it and serves it; Olivia sees that when she comes back
   await maya.goto(`/k/${slug}/kitchen`);
-  await ticket(maya, 'Order the pizza').getByRole('button', { name: 'Order the pizza' }).click();
+  await ticket(maya, 'Order the pizza').getByRole('button', { name: 'Order the pizza', exact: true }).click();
   await maya.getByRole('button', { name: "I'll take it" }).click();
   await maya.getByRole('dialog').getByRole('button', { name: 'Served' }).click();
   await maya.keyboard.press('Escape');
@@ -91,17 +91,20 @@ test('two people change the same deadline: nobody is overwritten unasked', async
   const [a, b] = await Promise.all([deviceOf(browser, club.owner), deviceOf(browser, club.owner)]);
   await Promise.all([a, b].map((page) => page.goto(`/k/${club.slug}/kitchen`)));
   const setDeadline = async (page: Page, date: string) => {
-    await ticket(page, 'Book the hall').getByRole('button', { name: 'Book the hall' }).click();
+    await ticket(page, 'Book the hall').getByRole('button', { name: 'Book the hall', exact: true }).click();
     await page.getByRole('button', { name: 'Edit Order' }).click();
     await page.getByRole('dialog').getByLabel(/Deadline/).fill(date);
     await page.getByRole('button', { name: 'Save Changes' }).click();
   };
   await expect(ticket(b, 'Book the hall')).toBeVisible();
+  // One of them has no connection for a moment, so neither sees what the other does
+  await b.context().setOffline(true);
   const saved = a.waitForResponse((reply) => reply.url().endsWith('/rpc/apply_changes'));
   await setDeadline(a, '2099-03-01');
   expect((await saved).status()).toBe(204);
 
   await setDeadline(b, '2099-04-01');
+  await b.context().setOffline(false);
   const question = b.getByRole('dialog', { name: 'Two people changed this at once' });
   await expect(question).toContainText('Deadline');
   await question.getByRole('button', { name: 'Use mine' }).click();
@@ -134,7 +137,7 @@ test('a member is offered what they may do, and nothing else', async ({ browser 
   await noSidewaysScroll(page);
   await page.goto(`/k/${club.slug}/kitchen`);
   await expect(ticket(page, 'Book the hall').getByRole('combobox')).toHaveCount(0);
-  await ticket(page, 'Book the hall').getByRole('button', { name: 'Book the hall' }).click();
+  await ticket(page, 'Book the hall').getByRole('button', { name: 'Book the hall', exact: true }).click();
   await expect(page.getByText('Nobody has this yet')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete' })).toHaveCount(0);
   await page.goto(`/k/${club.slug}/people`);

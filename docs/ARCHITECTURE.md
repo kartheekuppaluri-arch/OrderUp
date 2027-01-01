@@ -52,6 +52,12 @@ A change says which fields it sets and what they were. Different fields both sur
 already changed the *same* field, nothing is written and the person is asked which one to keep.
 Ticket numbers are given out by the database, so two people cannot get the same one.
 
+## Offers and notices
+
+Work given to someone with an account is an *offer* until they take it, start it, or say no. The database
+decides that, so nobody can accept for somebody else. `notices` tell one person what concerns them; they
+point at records and never repeat their contents.
+
 ## History
 
 `activity` is written by the database, with the real author, and nobody can edit it. Imported entries
@@ -60,8 +66,12 @@ have no author and say so.
 ## Decisions worth keeping
 
 - **Invitation links are shown once.** Only a fingerprint is stored, so a leaked database opens no door.
-- **No live updates yet.** A club is read again on coming back to the tab. This keeps within the free
-  plan and is where later phases can add signals, which must never carry money or guest details.
+- **Live signals are empty.** The database says "something changed in this club" and each device then
+  reads it with its own rights, because an open connection can outlive a membership by up to an hour.
+  Devices also look again shortly after connecting, every three minutes, and every half minute where a
+  network blocks live connections, so a lost signal only costs time.
+- **Each look reads the whole club.** Simple and always consistent. If a large club nears the free plan's
+  5 GB a month, read only what changed instead.
 - **The demo is never uploaded by itself.** Moving it in is a deliberate step, adds and never replaces,
   can be repeated safely, and can be undone until someone works on it.
 - **Free tools only.** Nothing here needs a paid plan. The limits that follow are in `SETUP.md`.

@@ -19,18 +19,34 @@ export interface ClubPerson {
   leads: string[];
 }
 
+/** Something one person should know. It points at records, and their contents are looked up here. */
+export interface Notice {
+  id: number;
+  kind: string;
+  actorId: string | null;
+  orderId: string | null;
+  projectId: string | null;
+  aboutId: string | null;
+  at: string;
+}
+
 /** What a shared club knows beyond its kitchen: who is here, and how the connection is doing. */
 export interface ClubRoom {
   id: string;
   slug: string;
   me: ClubPerson;
   people: ClubPerson[];
+  /** What this person has not put away yet, newest first. */
+  notices: Notice[];
+  putAway: (ids: number[]) => void;
   /** Changes made here that the club does not have yet. */
   unsent: number;
   link: 'ok' | 'offline' | 'signed-out' | 'gone';
   clashes: Clash[] | null;
   /** When the club was last read, in milliseconds. */
   readAt: number;
+  /** Others' changes arrive by themselves. When false, the club is looked at every half minute. */
+  live: boolean;
   refresh: () => Promise<void>;
   /** Tries again at once instead of waiting for the next try. */
   retry: () => void;

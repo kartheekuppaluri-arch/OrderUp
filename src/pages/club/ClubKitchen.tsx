@@ -8,8 +8,9 @@ import { MoveInCard } from '@/components/club/MoveInCard';
 import { AppShell } from '@/components/layout/AppShell';
 import { KitchenBase } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
-import { applyChanges, loadKitchen } from '@/data-layer/clubs';
+import { applyChanges, loadKitchen, readNotices } from '@/data-layer/clubs';
 import { createClubKeeper } from '@/data-layer/clubKeeper';
+import { listenToClub } from '@/data-layer/live';
 import { ClubError, messageOf } from '@/data-layer/errors';
 import { CrewPage } from '@/pages/app/CrewPage';
 import { DecoderPage } from '@/pages/app/DecoderPage';
@@ -35,6 +36,8 @@ async function openClub(slug: string, user: string): Promise<OpenClub> {
     {
       load: () => loadKitchen(slug),
       apply: (request, changes) => applyChanges(first.club.id, request, changes),
+      readNotices: (ids) => readNotices(first.club.id, ids),
+      listen: (onChange, onConnection) => listenToClub(first.club.id, onChange, onConnection),
     },
     (message) => toast.error(message, { duration: 8000 }),
     user,

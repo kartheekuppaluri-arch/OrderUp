@@ -18,7 +18,7 @@ interface OrderDetailModalProps {
   onMoveStatus: (orderId: string, status: OrderStatus) => void;
   onBlock: (order: Order) => void;
   onUnblock: (orderId: string) => void;
-  /** Takes the order, or gives it back with null. Only in a shared club. */
+  /** Takes the order or says yes to an offer, or gives it back with null. Only in a shared club. */
   onAssign?: (order: Order, memberId: string | null) => void;
 }
 
@@ -108,6 +108,9 @@ export function OrderDetailModal({
             </span>
             <p className="mt-1 font-semibold text-[#292827]">
               {assignee ? assignee.name : 'Unassigned'}
+              {assignee && order.isOffered && (
+                <span className="font-normal text-[#54514C]"> (offered, not taken yet)</span>
+              )}
             </p>
           </div>
           <div>
@@ -193,9 +196,9 @@ export function OrderDetailModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-          {onAssign && rights.me && order.status !== 'served' && order.assigneeId === null && (
+          {onAssign && rights.me && order.status !== 'served' && (order.assigneeId === null || (order.isOffered && order.assigneeId === rights.me)) && (
             <Button
-              variant={mayWork ? 'outline' : 'primary'}
+              variant={mayWork && !order.isOffered ? 'outline' : 'primary'}
               size="sm"
               onClick={() => onAssign(order, rights.me)}
             >
@@ -204,7 +207,7 @@ export function OrderDetailModal({
           )}
           {onAssign && rights.me && order.status !== 'served' && order.assigneeId === rights.me && (
             <Button variant="outline" size="sm" onClick={() => onAssign(order, null)}>
-              Give it back
+              {order.isOffered ? 'Not me' : 'Give it back'}
             </Button>
           )}
           {mayWork && (

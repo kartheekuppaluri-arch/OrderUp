@@ -12,9 +12,10 @@ const record = (): KitchenRecord => ({
   keys: [],
   leads: [],
   projects: [{ id: 'p1', name: 'HackNight', description: '', category: 'Event', status: 'active', start_date: '2027-02-01', deadline: '2027-02-10', location: null, latitude: null, longitude: null, venue: null, registration: null, is_outdoor_event: false, created_at: at, updated_at: at }],
-  orders: [{ id: 'o1', number: 1, title: 'Book the hall', description: '', project_id: 'p1', assignee_id: 'maya', status: 'todo', priority: 'medium', due_date: null, is_blocked: false, blocked_reason: null, blocked_note: null, blocked_at: null, created_by: 'me', created_at: at, updated_at: at }],
+  orders: [{ id: 'o1', number: 1, title: 'Book the hall', description: '', project_id: 'p1', assignee_id: 'maya', status: 'todo', priority: 'medium', due_date: null, is_offered: false, is_blocked: false, blocked_reason: null, blocked_note: null, blocked_at: null, created_by: 'me', created_at: at, updated_at: at }],
   templates: [],
   activity: [],
+  notices: [],
 });
 
 /** Lets everything that is already on its way finish. */
@@ -24,15 +25,23 @@ function open() {
   const there = record();
   const sent: Array<{ request: string; changes: Change[] }> = [];
   const refusals: string[] = [];
+  let signal = () => {};
+  let connection = (_: boolean) => {};
   const server = {
     load: vi.fn(async () => structuredClone(there)),
     apply: vi.fn(async (request: string, changes: Change[]) => {
       sent.push(structuredClone({ request, changes }));
     }),
+    readNotices: vi.fn(async (_: number[]) => {}),
+    listen: vi.fn((onChange: () => void, onConnection: (live: boolean) => void) => {
+      signal = onChange;
+      connection = onConnection;
+      return () => {};
+    }),
   };
   const built = createClubKeeper(structuredClone(there), server, (m) => refusals.push(m), 'user');
   const { keeper, room, listen } = built;
-  return { listen, there, sent, refusals, server, room, store: createKitchenStore(keeper) };
+  return { signal: () => signal(), connect: (live: boolean) => connection(live), listen, there, sent, refusals, server, room, store: createKitchenStore(keeper) };
 }
 
 beforeEach(() => {
@@ -162,6 +171,49 @@ describe('a shared kitchen', () => {
     there.orders.push({ ...there.orders[0], id: 'o2', number: 2, title: 'Print posters' });
     await room.getState().refresh();
     expect(store.getState().orders.map((order) => order.title)).toContain('Print posters');
+  });
+
+  it('says who was first when two people press Mine, instead of asking', async () => {
+    const { store, server, refusals, room, there } = open();
+    there.orders[0].assignee_id = null;
+    await room.getState().refresh();
+    server.apply.mockImplementationOnce(async () => {
+      there.orders[0].assignee_id = 'maya';
+      throw new ClubError('clash', '', [{ entity: 'order', id: 'o1', column: 'assignee_id', theirs: 'maya', yours: 'me' }]);
+    });
+    store.getState().updateOrder('o1', { assigneeId: 'me', isOffered: false });
+    await settled();
+    expect(refusals).toEqual(['maya took it first.']);
+    expect(room.getState().clashes).toBeNull();
+    expect(store.getState().orders[0].assigneeId).toBe('maya');
+  });
+
+  it('reads once for several signals, and again shortly after connecting', async () => {
+    const club = open();
+    const stop = club.listen();
+    club.connect(true);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(club.server.load).toHaveBeenCalledTimes(2);
+    club.there.orders[0].status = 'served';
+    club.signal();
+    club.signal();
+    club.signal();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(club.server.load).toHaveBeenCalledTimes(3);
+    expect(club.store.getState().orders[0].status).toBe('served');
+    stop();
+  });
+
+  it('looks by itself every half minute where live connections are blocked', async () => {
+    const club = open();
+    const stop = club.listen();
+    club.connect(false);
+    await vi.advanceTimersByTimeAsync(125_000);
+    expect(club.server.load.mock.calls.length).toBeGreaterThanOrEqual(3);
+    stop();
+    const before = club.server.load.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(95_000);
+    expect(club.server.load).toHaveBeenCalledTimes(before);
   });
 
   it('closes when the club is no longer theirs to see', async () => {

@@ -70,7 +70,7 @@ export function BottomNavigation() {
               key={item.id}
               to={item.path}
               end={item.end}
-              aria-label={`Go to ${TAB_LABELS[item.id]}`}
+              aria-label={`Go to ${TAB_LABELS[item.id]}${item.waiting ? `, ${item.waiting} for you` : ''}`}
               className={({ isActive }) => tabClass(isActive)}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />

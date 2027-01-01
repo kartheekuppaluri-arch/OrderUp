@@ -82,6 +82,7 @@ export interface UpdateOrderInput {
   priority?: OrderPriority;
   dueDate?: string | null;
   status?: OrderStatus;
+  isOffered?: boolean;
 }
 
 export interface CreateCrewInput {
@@ -559,6 +560,7 @@ const kitchenActions = (
         assigneeId: nextAssigneeId,
         priority: updates.priority ?? existing.priority,
         status: updates.status ?? existing.status,
+        isOffered: updates.isOffered ?? existing.isOffered,
         dueDate:
           updates.dueDate !== undefined
             ? updates.dueDate && updates.dueDate.trim() !== ''
