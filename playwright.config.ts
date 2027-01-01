@@ -17,7 +17,7 @@ export default defineConfig({
   retries: 0,
   workers: process.env.CI ? 2 : 4,
   timeout: 45_000,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+  reporter: process.env.CI ? [['list'], ['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
     ...devices['Desktop Chrome'],
