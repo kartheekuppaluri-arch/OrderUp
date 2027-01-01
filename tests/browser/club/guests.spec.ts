@@ -1,11 +1,11 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { chromium, expect, test, type Page } from '@playwright/test';
+import { chromium, expect, type Page } from '@playwright/test';
 import pg from 'pg';
 import { encode } from 'uqr';
 import { localSupabase, visitor } from '../../localSupabase';
-import { clubWithOrder, device, deviceOf, joined, type TestClub } from './people';
+import { clubWithOrder, device, deviceOf, joined, type TestClub, test } from './people';
 
 // One switch for the whole local database, so these take turns
 test.describe.configure({ mode: 'serial' });
@@ -178,7 +178,7 @@ test('without a camera people are found by name, a wrong tap is undone, and a pa
 
   const door = await device(browser, PHONE);
   await door.goto(link);
-  await expect(door.getByRole('alert')).toContainText('find people by name below');
+  await expect(door.getByRole('alert')).toContainText(/find people by name below/i);
   const find = async () => {
     await door.getByLabel('No ticket? Find them by name or number').fill('verma');
     await door.getByRole('button', { name: 'Find' }).click();

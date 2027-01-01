@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
-import { clubWithOrder, deviceOf, joined } from './people';
+import { expect, type Page } from '@playwright/test';
+import { clubWithOrder, deviceOf, joined, test } from './people';
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true };
 const dialog = (page: Page) => page.getByRole('dialog');

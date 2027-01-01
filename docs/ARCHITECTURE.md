@@ -146,6 +146,25 @@ Known limits: an address is not checked by email, so somebody can sign up with a
 is told so, which reveals to whoever types it that it is on the list. The door needs a connection, and says so when it has none.
 Backups made before the erasing still hold the details, so delete old ones.
 
+## Closing, the Recipe Book and handover
+
+- **Closing is one step in the database** (`close_event`). It refuses while an order is open, writes the recipe and completes
+  the event, or does none of it. Adding an order waits for a closing in progress and is then refused.
+- **A recipe has two halves.** `facts` is the record as it was on closing, and no permission exists to change it. The review
+  is editable by whoever ran the event. Amounts of money are not in it, since every member reads the book: the comparison
+  and the report read them live from the Till, for people with that key.
+- **Starting again copies.** `start_from_recipe` makes a new event with orders, checklists, waiting orders, schedule and
+  places moved to the new date, and `projects.made_from` says where it came from. Places arrive as ideas, orders without a
+  person. The budget comes along only for somebody who holds the Till key. The new id is chosen by the client, so sending it
+  twice makes one event.
+- **Opening again** is setting the status back to Active. The recipe says so, and the next closing writes its facts anew.
+- **Handover counts, it does not ask.** What is on a person's ring (`private.ring_of`) is worked out from the records each
+  time, so nothing can be forgotten. Each thing is offered by name and moves when that person accepts. Both sides are checked
+  again at that moment.
+- Roles and keys are the owner's to give, and end by themselves when nobody takes them. Work does not: a handover finishes
+  only when the ring holds no work and the club has no order, debt or sponsor promise without somebody. A debt always has
+  somebody, because the owner holds the Till and a club is never without an owner.
+
 ## History
 
 `activity` is written by the database, with the real author, and nobody can edit it. Imported entries

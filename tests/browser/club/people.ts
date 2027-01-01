@@ -1,12 +1,27 @@
-import type { Browser, BrowserContextOptions, Page } from '@playwright/test';
+import { test as base, type Browser, type BrowserContext, type BrowserContextOptions, type Page } from '@playwright/test';
 import { localSupabase, person, type Person } from '../../localSupabase';
 import { stayOffline } from '../offline';
 
 const SUPABASE = '127.0.0.1:54321';
 
+const inUse = new Set<BrowserContext>();
+
+/** Puts every device away after its test. Left open, they keep working and slow down the tests after them. */
+export const test = base.extend<{ putAway: void }>({
+  putAway: [
+    async ({}, use) => {
+      await use();
+      await Promise.all([...inUse].map((context) => context.close()));
+      inUse.clear();
+    },
+    { auto: true },
+  ],
+});
+
 /** A fresh device: nothing stored, nobody signed in. */
 export async function device(browser: Browser, options: BrowserContextOptions = {}): Promise<Page> {
   const context = await browser.newContext({ locale: 'en-IN', timezoneId: 'Asia/Kolkata', reducedMotion: 'reduce', ...options });
+  inUse.add(context);
   const page = await context.newPage();
   await stayOffline(page, [SUPABASE]);
   return page;

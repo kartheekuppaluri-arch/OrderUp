@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { clubWithOrder, deviceOf, joined } from './people';
+import { expect, type Page } from '@playwright/test';
+import { clubWithOrder, deviceOf, joined, test } from './people';
 
 const ticket = (page: Page, title: string) => page.locator('article').filter({ hasText: title });
 const open = (page: Page, title: string) => page.getByRole('button', { name: title, exact: true }).first().click();

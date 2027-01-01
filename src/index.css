@@ -227,8 +227,14 @@
 
 /* The bottom bar steps aside while the on-screen keyboard is up */
 @media (pointer: coarse) {
+  /* Comes back a moment late: a tap on a button under it takes the focus away first, and must still
+     land on that button */
+  .bottom-nav {
+    transition: visibility 0s 0.4s;
+  }
   body:has(main :is(input:not([type="checkbox"]), textarea):focus) .bottom-nav {
-    display: none;
+    visibility: hidden;
+    transition-delay: 0s;
   }
 }
 

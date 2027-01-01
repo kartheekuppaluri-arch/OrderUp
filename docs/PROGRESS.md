@@ -172,3 +172,34 @@ Implemented and locally tested, and **switched off**. Not externally configured 
 
 Not built: email to guests, teams or groups, uploading a list, scanning without a connection, and an inventory of the club's
 own equipment.
+
+## Phase 7: Closing the kitchen
+
+Implemented and locally tested. Not externally configured or production-verified.
+
+| Done when | How it is checked |
+| --- | --- |
+| A new committee can restart last year's event in one sitting, without asking the old one | `closing.spec.ts`: from the recipe to a planned event in one dialog. Whether real people manage is still to be tried |
+| Reusing a recipe never changes the original | `closing.test.ts`: the recipe is identical after the copy is edited and both events are deleted |
+| No handover completes while an open order, debt or sponsor promise has no owner | `closing.test.ts` and `closing.spec.ts`. For debts see ARCHITECTURE |
+
+Also there: last orders, the searchable Recipe Book, comparing two events, and a report for the college that leaves out what
+went wrong.
+
+### Not built, on purpose or not yet
+
+- Photos and files in a recipe, tags, and turning a lesson into a checklist item by itself.
+- Guest numbers are typed in, not taken from the door, while guests are switched off.
+- A handover for a whole committee at once. Each person hands over their own ring.
+
+### Found by the tests along the way
+
+- An order added in the same moment as the closing got in. Both now take turns.
+- On phones, the bottom bar came back under the finger when a tap on a button ended typing, and took the tap. It now waits.
+- A change could wait unsent without a word: a reading that was already on its way when a sending failed ended the retries
+  and took the warning away. An answer now makes waiting changes try again, and only their arrival ends the warning.
+- Browser tests left their pages open, which slowed down the ones after them until one ran out of time. Each puts its own away.
+- The landing comparison failed on slow machines with the locked page itself, because of how parts moved by scrolling were
+  painted. Reproduced on a slowed-down Linux copy: 8 of 30 runs failed. The check now makes the browser paint afresh before
+  each picture, and 30 of 30 passed there. Because the locked page also rounds a few pixels differently now and then, a picture
+  may be painted up to four times. Zero pixels may still differ, and letters 0.3 px further apart still fail it. The stored pictures were recorded again from the locked commit; the page is unchanged.

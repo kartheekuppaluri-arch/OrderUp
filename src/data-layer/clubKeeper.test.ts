@@ -91,6 +91,25 @@ describe('a shared kitchen', () => {
     expect(sent.map((batch) => batch.changes[0].set!.status)).toEqual(['in-progress', 'served']);
   });
 
+  it('keeps saying that a change is waiting when an older reading still arrives', async () => {
+    const { store, server, room, sent } = open();
+    const record = await server.load();
+    let answer = () => {};
+    server.load.mockImplementationOnce(() => new Promise((resolve) => (answer = () => resolve(record))));
+    void room.getState().refresh();
+    server.apply.mockRejectedValueOnce(new ClubError('offline', '')).mockRejectedValueOnce(new ClubError('offline', ''));
+    store.getState().moveOrder('o1', 'served');
+    await settled();
+    answer();
+    await settled();
+    expect(room.getState()).toMatchObject({ link: 'offline', unsent: 1 });
+    expect(store.getState().orders[0].status).toBe('served');
+
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(room.getState()).toMatchObject({ link: 'ok', unsent: 0 });
+    expect(sent).toHaveLength(1);
+  });
+
   it('sends what a closed tab could not, the next time the club is opened', async () => {
     const closed = open();
     closed.server.apply.mockRejectedValue(new ClubError('offline', ''));

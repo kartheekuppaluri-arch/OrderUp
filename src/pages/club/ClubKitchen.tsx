@@ -21,10 +21,14 @@ import { SettingsPage } from '@/pages/app/SettingsPage';
 import { ClubContext, useClub, type ClubRoom } from '@/store/clubContext';
 import { createKitchenStore, KitchenContext, type KitchenState } from '@/store/useKitchenStore';
 import { BorrowedPage } from './BorrowedPage';
+import { ClosePage } from './ClosePage';
 import { EventPage } from './EventPage';
 import { EventsPage } from './EventsPage';
 import { GuestsPage } from './GuestsPage';
+import { HandoverPage } from './HandoverPage';
 import { PeoplePage } from './PeoplePage';
+import { RecipePage } from './RecipePage';
+import { RecipesPage } from './RecipesPage';
 import { ServicePage } from './ServicePage';
 import { SponsorPage } from './SponsorPage';
 import { SponsorsPage } from './SponsorsPage';
@@ -148,6 +152,10 @@ function ClubScreens({ signedIn, slug }: { signedIn: boolean; slug: string }) {
         <Route path="events" element={<EventsPage />} />
         <Route path="events/:event" element={<EventPage />} />
         <Route path="events/:event/guests" element={<GuestsPage />} />
+        <Route path="events/:event/close" element={<ClosePage />} />
+        <Route path="recipes" element={<RecipesPage />} />
+        <Route path="recipes/:recipe" element={<RecipePage />} />
+        <Route path="handover" element={<HandoverPage />} />
         <Route path="kitchen" element={<KitchenPage />} />
         <Route path="crew" element={<CrewPage />} />
         <Route path="intelligence" element={<IntelligencePage />} />

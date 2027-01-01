@@ -256,8 +256,14 @@ export function createClubKeeper(
     const startedAt = edits;
     try {
       const record = await server.load();
+      if (queue.length > 0) {
+        // Not proof that the changes here can leave: this answer may be older than a failed sending.
+        // Trying them again is, and it ends with a new reading
+        void send();
+        return;
+      }
       reached();
-      if (edits !== startedAt || queue.length > 0) return; // sending ends with a new reading
+      if (edits !== startedAt) return; // sending ended with a new reading
       arrived = toSnapshot(record, seen.selectedProjectId);
       room.setState({ ...peopleOf(record), readAt: Date.now() });
       tellScreens();

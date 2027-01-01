@@ -13,7 +13,10 @@ let tables: string[];
 let expense: string;
 let sponsorship: string;
 let session: string;
-const CLOSED = ['guests', 'door_passes', 'check_ins'];
+let recipe: string;
+let offered: string;
+const handover = crypto.randomUUID();
+const CLOSED = ['guests', 'door_passes', 'check_ins', 'handovers', 'handover_keys'];
 
 beforeAll(async () => {
   await database.connect();
@@ -74,6 +77,15 @@ beforeAll(async () => {
   const { token } = await invite(owner, club.id, { p_needs_approval: true, p_max_uses: 2 });
   const hopeful = await person('Hana');
   await ok(hopeful.db.rpc('accept_invitation', { p_token: token, p_name: 'Hana' }));
+  // A closed event, and somebody handing over
+  const old = project('Old night');
+  await ok(change(owner, club.id, [old]));
+  recipe = (await ok(owner.db.rpc('close_event', { p_project: old.id, p_serves: 5, p_well: '', p_badly: '', p_next: '' }))) as string;
+  const [lee, mia] = [await join('Lee', owner, club), await join('Mia', owner, club)];
+  await ok(owner.db.from('project_leads').insert({ ...here, project_id: event.id, member_id: lee.member }));
+  await ok(owner.db.rpc('start_handover', { p_club: club.id, p_from: lee.member, p_id: handover, p_note: 'x' }));
+  await ok(owner.db.rpc('offer_key', { p_handover: handover, p_kind: 'event', p_project: event.id, p_to: mia.member }));
+  offered = ((await ok(mia.db.rpc('get_handovers', { p_club: club.id }))) as { for_me: Array<{ id: string }> }).for_me[0].id;
   tables = (await database.query<{ relname: string }>(
     `select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'v', 'm', 'p')`,
   )).rows.map((row) => row.relname);
@@ -169,6 +181,15 @@ describe('every function', () => {
     await refused(db.rpc('get_sign_ups', { p_club: club.id }), 'PT404');
     await refused(db.rpc('get_guests', { p_project: event.id }), 'PT404');
     await refused(db.rpc('make_door_pass', { p_project: event.id, p_label: 'x', p_hours: 1 }), 'PT404');
+    await refused(db.rpc('close_event', { p_project: event.id, p_serves: 1, p_well: '', p_badly: '', p_next: '' }), 'PT404');
+    await refused(db.rpc('start_from_recipe', { p_recipe: recipe, p_id: at, p_name: 'x', p_start: '2028-01-01', p_parts: [] }), 'PT404');
+    await refused(db.rpc('get_handovers', { p_club: club.id }), 'PT404');
+    await refused(db.rpc('start_handover', { p_club: club.id, p_from: kitchen.me.id, p_id: at, p_note: '' }), 'PT404');
+    await refused(db.rpc('offer_key', { p_handover: handover, p_kind: 'event', p_project: event.id, p_to: kitchen.me.id }), 'PT404');
+    await refused(db.rpc('answer_key', { p_key: offered, p_accept: true }), 'PT404');
+    await refused(db.rpc('finish_handover', { p_handover: handover }), 'PT404');
+    await refused(db.rpc('cancel_handover', { p_handover: handover }), 'PT404');
+    await refused(db.rpc('edit_handover_note', { p_handover: handover, p_was: 'x', p_note: 'y' }), 'PT404');
     await refused(db.rpc('join_requests', { p_club: club.id }), 'PT403');
     expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
   });

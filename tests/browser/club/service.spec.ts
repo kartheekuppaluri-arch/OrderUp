@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { clubWithOrder, deviceOf, joined } from './people';
+import { expect, type Page } from '@playwright/test';
+import { clubWithOrder, deviceOf, joined, test } from './people';
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true };
 const gone = (page: Page) => expect(page.getByRole('dialog')).toHaveCount(0);

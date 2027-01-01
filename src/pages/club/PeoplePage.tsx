@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { InviteModal } from '@/components/club/InviteModal';
 import { KEY_LABEL, PersonModal, ROLE_LABEL } from '@/components/club/PersonModal';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
 import { ConfirmationDialog } from '@/components/shared/ConfirmationDialog';
 import { FIELD_CLASS } from '@/components/shared/fieldStyles';
@@ -31,6 +32,7 @@ export function PeoplePage() {
   const club = useClub()!;
   const { organiser } = useRights();
   const navigate = useNavigate();
+  const path = useKitchenPath();
   const projects = useKitchenStore((state) => state.projects);
 
   const [requests, setRequests] = useState<JoinRequest[]>([]);
@@ -265,6 +267,10 @@ export function PeoplePage() {
             </ul>
           </section>
         )}
+
+        <p className="text-sm">
+          Somebody is moving on? <Link to={path('/app/handover')} className="tap font-semibold text-[#B03227] underline">Handover</Link> passes on what they look after, one thing at a time.
+        </p>
 
         {club.me.role !== 'owner' && (
           <Button variant="ghost" size="sm" onClick={() => setLeaving(true)}>

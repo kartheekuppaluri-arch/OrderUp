@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { PrepSheet } from '@/components/club/event/PrepSheet';
 import { TasteTest, useTasteTest } from '@/components/club/event/TasteTest';
+import { Closing } from '@/components/club/close/parts';
 import { SignUpSection } from '@/components/club/guests/SignUpSection';
 import { Borrowed, Places, RunOfShow, useService } from '@/components/club/service/sections';
 import { useTill } from '@/components/club/till/useTill';
@@ -90,6 +91,8 @@ function Event({ project }: { project: Project }) {
       <p className="-mt-2 mb-6 text-sm text-[#54514C] sm:-mt-4">
         {leads.length > 0 ? `Led by ${leads.join(', ')}.` : 'Nobody leads this event yet, so organisers decide.'}
       </p>
+
+      <Closing project={project} runs={runs} />
 
       <div className="space-y-10">
         <EventDesk title="When, where and sign-ups" project={project} onOpen={setTab} />

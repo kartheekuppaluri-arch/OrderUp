@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { clubWithOrder, deviceOf, joined } from './people';
+import { expect, type Page } from '@playwright/test';
+import { clubWithOrder, deviceOf, joined, test } from './people';
 
 const ticket = (page: Page, title: string) => page.locator('article').filter({ hasText: title });
 /** Live updates of a page are on once it has joined the club's channel. */

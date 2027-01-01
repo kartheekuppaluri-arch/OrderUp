@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { person } from '../../localSupabase';
-import { clubWithOrder, device, deviceOf, joined, mailTo } from './people';
+import { clubWithOrder, device, deviceOf, joined, mailTo, test } from './people';
 
 const ticket = (page: Page, title: string) => page.locator('article').filter({ hasText: title });
 /** What happens when someone comes back to a tab they left open. */

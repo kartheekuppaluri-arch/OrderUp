@@ -109,6 +109,16 @@ export function ForYou() {
           detail: 'You can hand out its orders and set its dates.',
           actions: close(notice),
         };
+      case 'key_offered':
+        return {
+          text: <>{who} asks you to take something over from <strong className="font-semibold">{nameOf(notice.aboutId)}</strong></>,
+          actions: <>{link('/app/handover', 'See what it is')}{close(notice)}</>,
+        };
+      case 'key_declined':
+        return {
+          text: <>{who} cannot take that over from <strong className="font-semibold">{nameOf(notice.aboutId)}</strong></>,
+          actions: <>{link('/app/handover', 'Ask somebody else')}{close(notice)}</>,
+        };
       case 'expense_submitted':
         if (!club.me.keys.includes('till')) return null;
         return {

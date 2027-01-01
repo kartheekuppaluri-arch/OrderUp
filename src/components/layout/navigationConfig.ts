@@ -7,6 +7,7 @@ import {
   MessageSquareText,
   Settings,
   KeyRound,
+  BookMarked,
   CalendarDays,
   Handshake,
   ReceiptIndianRupee,
@@ -106,6 +107,14 @@ const SPONSORS: AppNavItem = {
   icon: Handshake,
 };
 
+const RECIPES: AppNavItem = {
+  id: 'recipes',
+  label: 'Recipe Book',
+  path: '/app/recipes',
+  description: 'Closed events, what they taught, and starting again from them',
+  icon: BookMarked,
+};
+
 /**
  * A club opens on its line-up, and its events have pages of their own. What the demo calls Kitchen
  * Intelligence is answered there per event, so it is linked from Events instead of listed here.
@@ -115,7 +124,7 @@ function clubItems(holdsSponsors: boolean): AppNavItem[] {
     if (item.id === 'overview') return [{ ...item, label: 'Today', description: 'Your orders, news and the week' }];
     if (item.id === 'kitchen') return [item, EVENTS];
     if (item.id === 'intelligence') return [];
-    return item.id === 'settings' ? [TILL, ...(holdsSponsors ? [SPONSORS] : []), PEOPLE, item] : [item];
+    return item.id === 'settings' ? [TILL, ...(holdsSponsors ? [SPONSORS] : []), RECIPES, PEOPLE, item] : [item];
   });
 }
 
