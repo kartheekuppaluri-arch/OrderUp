@@ -41,10 +41,18 @@ jobs:
         run: npm run test:landing
       - name: How large are the differences?
         if: failure()
-        run: node scripts/landing-differences.mjs
+        run: |
+          node scripts/landing-differences.mjs
+          cp -r test-results first-results
+      - name: Does the locked page match its own pictures on this machine?
+        if: failure()
+        run: |
+          PREVIEW_DIR=dist-reference npx playwright test --project=landing --repeat-each=3 --reporter=list > control.txt 2>&1 || true
+          echo "::notice title=Control, the locked page against itself::$(grep -E '^ +[0-9]+ (passed|failed)' control.txt | xargs)"
+          node scripts/landing-differences.mjs | sed 's/^::error title=/::notice title=Control /'
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: landing-differences, path: test-results, retention-days: 7 }
+        with: { name: landing-differences, path: first-results, retention-days: 7 }
 
   clubs:
     name: Shared clubs, database and two people

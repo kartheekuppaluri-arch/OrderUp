@@ -7,7 +7,7 @@
  * for a landing page change.
  */
 import { execSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -26,6 +26,8 @@ try {
   run('npx playwright test --project=landing --update-snapshots=all', root, {
     PREVIEW_DIR: path.join(copy, 'dist'),
   });
+  // Kept, so a failing comparison can be tried with the locked page itself
+  cpSync(path.join(copy, 'dist'), path.join(root, 'dist-reference'), { recursive: true });
 } finally {
   run(`git worktree remove --force "${copy}"`);
 }

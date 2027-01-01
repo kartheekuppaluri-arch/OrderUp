@@ -2,6 +2,7 @@
 node_modules/
 dist/
 dist-club/
+dist-reference
 
 # Backups hold personal details. Keep them somewhere private, never here
 backups/
