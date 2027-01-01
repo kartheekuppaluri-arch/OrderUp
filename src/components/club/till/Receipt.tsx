@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { messageOf } from '@/data-layer/errors';
-import { openReceipt } from '@/data-layer/till';
+import { openReceipt, type Bucket } from '@/data-layer/till';
 
 /** One receipt, read when it is shown and forgotten when it is not. */
-export function Receipt({ path, label }: { path: string; label: string }) {
+export function Receipt({ path, label, bucket = 'receipts' }: { path: string; label: string; bucket?: Bucket }) {
   const [file, setFile] = useState<{ url: string; isPdf: boolean } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [large, setLarge] = useState(false);
   useEffect(() => {
     let wanted = true;
     let url: string | null = null;
-    openReceipt(path).then(
+    openReceipt(path, bucket).then(
       (opened) => {
         if (!wanted) return URL.revokeObjectURL(opened.url);
         url = opened.url;
@@ -22,7 +22,7 @@ export function Receipt({ path, label }: { path: string; label: string }) {
       wanted = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [path]);
+  }, [path, bucket]);
 
   if (problem) return <p className="text-sm text-[#B03227]">{problem}</p>;
   if (!file) return <p className="text-sm text-[#54514C]">Opening {label.toLowerCase()}</p>;

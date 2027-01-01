@@ -90,12 +90,24 @@ point at records and never repeat their contents.
 - **An approval names the version that was looked at**, so an amount cannot be changed in between.
 - **Without the Till key there are no amounts**, apart from someone's own expenses. Row rules do this, not the
   screens. Notices and log sentences never contain an amount, even for keyholders.
-- **Receipts have no links.** The app reads them with the reader's own sign-in. A signed-in person who may see a
+- **Receipts and sponsor files have no links.** The app reads them with the reader's own sign-in. A signed-in person who may see a
   receipt could still make a temporary link by hand, just as they could pass on a screenshot.
 - **Photos are redrawn smaller before sending.** That fits the free gigabyte, and drops hidden data such as the
   place a photo was taken.
 - **Money waits for its answer.** Unlike the board, nothing is shown as done before the club has it. New records
   get their id on the device, so sending again after a lost reply records them once.
+
+## Sponsors
+
+- **Everything needs the Sponsors key**, whatever someone's role. The Till key and the Sponsors key stay apart: with
+  only the first, someone writing down income sees the names of companies that pledged and nothing else; with only
+  the second, someone sees the ledger entries that came from sponsors and no others.
+- **Three amounts that are never added up**: an estimate, a pledge, and received money. The last exists only in
+  the ledger. Once money has arrived, the pledge cannot be undone unless the entry is reversed first.
+- **A promise has no status of its own.** It points at a real order, and whether it is kept or at risk is read from
+  that order. Promise and order are made in one step. The crew sees the order, not the sponsor behind it.
+- **Forgetting a contact deletes the row.** The log says that a contact was changed or removed, never who or what.
+- **The report** holds only what the sponsor may read, on one printed page.
 
 ## History
 

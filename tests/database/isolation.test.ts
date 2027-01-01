@@ -11,6 +11,7 @@ let event: ReturnType<typeof project>;
 let task: ReturnType<typeof order>;
 let tables: string[];
 let expense: string;
+let sponsorship: string;
 
 beforeAll(async () => {
   await database.connect();
@@ -41,6 +42,18 @@ beforeAll(async () => {
   await ok(chef.db.rpc('save_expense', { p_club: club.id, p_id: spent, p_data: { amount_paise: 100, spent_on: '2026-12-01', description: 'Tape' } }));
   await ok(owner.db.rpc('decide_expense', { p_expense: spent, p_revision: 1, p_approve: true }));
   expense = spent;
+  // A sponsor with everything
+  const [company, deal, promise] = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+  sponsorship = deal;
+  const here = { club_id: club.id };
+  await ok(owner.db.from('companies').insert({ ...here, id: company, name: 'Acme' }));
+  await ok(owner.db.from('contacts').insert({ ...here, company_id: company, name: 'Priya' }));
+  await ok(owner.db.from('touches').insert({ ...here, company_id: company, happened_on: '2026-12-01', body: 'Called' }));
+  await ok(owner.db.from('sponsorships').insert({ ...here, id: deal, company_id: company, stage: 'pledged', pledged_paise: 5 }));
+  await ok(owner.db.rpc('add_promise', { p_sponsorship: deal, p_id: promise, p_text: 'Logo', p_order: task.id }));
+  const path = `${club.id}/${deal}/${crypto.randomUUID()}.pdf`;
+  await owner.db.storage.from('sponsors').upload(path, new Blob(['%PDF'], { type: 'application/pdf' }));
+  await ok(owner.db.from('sponsor_files').insert({ ...here, sponsorship_id: deal, path, name: 'Agreement' }));
   // Gives the owner a notice, so there is one to steal
   const { token } = await invite(owner, club.id, { p_needs_approval: true, p_max_uses: 2 });
   const hopeful = await person('Hana');
@@ -126,6 +139,9 @@ describe('every function', () => {
     await refused(db.rpc('save_budget_line', { p_club: club.id, p_id: at, p_name: 'x', p_planned_paise: 1 }), 'PT404');
     await refused(db.rpc('remove_budget_line', { p_line: line.id }), 'PT404');
     await refused(db.rpc('set_own_approval', { p_club: club.id, p_on: true }), 'PT403');
+    await refused(db.rpc('get_sponsors', { p_club: club.id }), 'PT404');
+    await refused(db.rpc('open_pledges', { p_club: club.id }), 'PT403');
+    await refused(db.rpc('add_promise', { p_sponsorship: sponsorship, p_id: at, p_text: 'x', p_order: task.id }), 'PT404');
     await refused(db.rpc('join_requests', { p_club: club.id }), 'PT403');
     expect(JSON.stringify(await ok(db.rpc('my_clubs')))).not.toContain(club.id);
   });

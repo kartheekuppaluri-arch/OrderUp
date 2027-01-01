@@ -23,6 +23,8 @@ import { createKitchenStore, KitchenContext, type KitchenState } from '@/store/u
 import { EventPage } from './EventPage';
 import { EventsPage } from './EventsPage';
 import { PeoplePage } from './PeoplePage';
+import { SponsorPage } from './SponsorPage';
+import { SponsorsPage } from './SponsorsPage';
 import { TillPage } from './TillPage';
 import { TodayPage } from './TodayPage';
 import { useAccount } from './useAccount';
@@ -147,6 +149,8 @@ function ClubScreens({ signedIn, slug }: { signedIn: boolean; slug: string }) {
         <Route path="intelligence" element={<IntelligencePage />} />
         <Route path="decoder" element={<DecoderPage />} />
         <Route path="till" element={<TillPage />} />
+        <Route path="sponsors" element={<SponsorsPage />} />
+        <Route path="sponsors/:company" element={<SponsorPage />} />
         <Route path="people" element={<PeoplePage />} />
         <Route path="settings" element={<SettingsPage extra={<><EventSettings /><MoveInCard /></>} />} />
       </Route>

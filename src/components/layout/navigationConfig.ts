@@ -8,6 +8,7 @@ import {
   Settings,
   KeyRound,
   CalendarDays,
+  Handshake,
   ReceiptIndianRupee,
   type LucideIcon,
 } from 'lucide-react';
@@ -97,16 +98,24 @@ const TILL: AppNavItem = {
   icon: ReceiptIndianRupee,
 };
 
+const SPONSORS: AppNavItem = {
+  id: 'sponsors',
+  label: 'Sponsors',
+  path: '/app/sponsors',
+  description: 'Companies, pledges and promises',
+  icon: Handshake,
+};
+
 /**
  * A club opens on its line-up, and its events have pages of their own. What the demo calls Kitchen
  * Intelligence is answered there per event, so it is linked from Events instead of listed here.
  */
-function clubItems(): AppNavItem[] {
+function clubItems(holdsSponsors: boolean): AppNavItem[] {
   return APP_NAV_ITEMS.flatMap((item) => {
     if (item.id === 'overview') return [{ ...item, label: 'Today', description: 'Your orders, news and the week' }];
     if (item.id === 'kitchen') return [item, EVENTS];
     if (item.id === 'intelligence') return [];
-    return item.id === 'settings' ? [TILL, PEOPLE, item] : [item];
+    return item.id === 'settings' ? [TILL, ...(holdsSponsors ? [SPONSORS] : []), PEOPLE, item] : [item];
   });
 }
 
@@ -123,7 +132,7 @@ export function useNavItems(): AppNavItem[] {
   const waiting = (club?.notices.filter((notice) => notice.kind !== 'at_pass').length ?? 0) + (onPass > 0 ? 1 : 0);
   return useMemo(
     () =>
-      (inClub ? clubItems() : APP_NAV_ITEMS).map(
+      (inClub ? clubItems(club?.me.keys.includes('sponsors') ?? false) : APP_NAV_ITEMS).map(
         (item) => ({
           ...item,
           path: path(item.path),

@@ -29,8 +29,10 @@ export const rejectExpense = (id: string, revision: number, note: string) =>
   ask<void>('decide_expense', { p_expense: id, p_revision: revision, p_approve: false, p_note: note });
 export const recordRepayment = (expense: string, id: string, paise: number, on: string, note: string) =>
   ask<void>('record_repayment', { p_expense: expense, p_id: id, p_amount_paise: paise, p_on: on, p_note: note });
-export const recordIncome = (club: string, id: string, paise: number, on: string, text: string, project: string | null) =>
-  ask<void>('record_income', { p_club: club, p_id: id, p_amount_paise: paise, p_on: on, p_text: text, p_project: project });
+export const recordIncome = (club: string, id: string, paise: number, on: string, text: string, project: string | null, sponsorship: string | null) =>
+  ask<void>('record_income', { p_club: club, p_id: id, p_amount_paise: paise, p_on: on, p_text: text, p_project: project, p_sponsorship: sponsorship });
+/** Names only: whoever writes money down has to say which pledge it is for. */
+export const openPledges = (club: string) => ask<Array<{ id: string; name: string; project_id: string | null }>>('open_pledges', { p_club: club });
 export const reverseEntry = (entry: string, id: string, reason: string) =>
   ask<void>('reverse_entry', { p_entry: entry, p_id: id, p_reason: reason });
 export const saveBudgetLine = (club: string, id: string, name: string, paise: number, project: string | null, revision: number | null) =>
@@ -40,6 +42,8 @@ export const setOwnApproval = (club: string, on: boolean) => ask<void>('set_own_
 
 // Receipts
 
+/** Sponsor files are kept and read the same way, in a place of their own. */
+export type Bucket = 'receipts' | 'sponsors';
 const TYPES: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' };
 const LONGEST_SIDE = 1600;
 const MOST_BYTES = 5 * 1024 * 1024;
@@ -72,8 +76,8 @@ export async function prepareReceipt(file: File): Promise<Blob> {
 export const receiptPath = (club: string, me: string, expense: string, file: Blob) =>
   `${club}/${me}/${expense}/${crypto.randomUUID()}.${file.type === 'application/pdf' ? 'pdf' : 'jpg'}`;
 
-export async function uploadReceipt(path: string, file: Blob): Promise<void> {
-  const { error } = await supabase().storage.from('receipts').upload(path, file, { contentType: file.type });
+export async function uploadReceipt(path: string, file: Blob, bucket: Bucket = 'receipts'): Promise<void> {
+  const { error } = await supabase().storage.from(bucket).upload(path, file, { contentType: file.type });
   if (!error) return;
   const status = Number((error as { statusCode?: string; status?: number }).statusCode ?? (error as { status?: number }).status ?? 0);
   if (status === 409) return; // It arrived the first time, only the answer got lost
@@ -84,16 +88,16 @@ export async function uploadReceipt(path: string, file: Blob): Promise<void> {
 }
 
 /** Takes back files no expense uses. If it fails they stay private and unused, so nothing is said. */
-export const dropReceipts = async (paths: string[]) => {
-  if (paths.length > 0) await supabase().storage.from('receipts').remove(paths);
+export const dropReceipts = async (paths: string[], bucket: Bucket = 'receipts') => {
+  if (paths.length > 0) await supabase().storage.from(bucket).remove(paths);
 };
 
 /**
  * Reads a receipt with the reader's own sign-in, into this tab only. No link is made, so there is
  * nothing that could be passed on.
  */
-export async function openReceipt(path: string): Promise<{ url: string; isPdf: boolean }> {
-  const { data, error } = await supabase().storage.from('receipts').download(path);
+export async function openReceipt(path: string, bucket: Bucket = 'receipts'): Promise<{ url: string; isPdf: boolean }> {
+  const { data, error } = await supabase().storage.from(bucket).download(path);
   if (error) throw new ClubError('refused', 'The receipt could not be opened.');
   const type = TYPES[path.split('.').pop() ?? ''] ?? 'application/octet-stream';
   return { url: URL.createObjectURL(new Blob([data], { type })), isPdf: type === 'application/pdf' };

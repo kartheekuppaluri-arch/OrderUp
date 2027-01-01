@@ -1,78 +1,19 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Camera, X } from 'lucide-react';
-import { Button } from '@/components/shared/Button';
 import { ERROR_CLASS, FIELD_CLASS, LABEL_CLASS } from '@/components/shared/fieldStyles';
-import { DialogActions, Modal } from '@/components/shared/Modal';
+import { Modal } from '@/components/shared/Modal';
 import { messageOf } from '@/data-layer/errors';
 import {
-  dropReceipts, prepareReceipt, receiptPath, recordIncome, recordRepayment, rejectExpense, reverseEntry,
+  dropReceipts, openPledges, prepareReceipt, receiptPath, recordIncome, recordRepayment, rejectExpense, reverseEntry,
   saveBudgetLine, saveExpense, uploadReceipt,
 } from '@/data-layer/till';
 import { useClub } from '@/store/clubContext';
-import { useKitchenStore } from '@/store/useKitchenStore';
 import { getTodayIsoDate } from '@/utils/dateUtils';
 import { formatPaise, parseRupees, plainRupees, type BudgetLine, type Expense, type LedgerEntry } from '@/utils/till';
+import { Actions, AMOUNT, EventChoice, Field, Money, useSending } from '../formParts';
 import type { TillDesk } from './useTill';
 
-const AMOUNT = 'Write an amount in rupees, such as 450 or 1,250.50.';
 const MOST_RECEIPTS = 6;
-
-export function Field({ label, error, hint, children }: { label: string; error?: string | false; hint?: string; children: ReactNode }) {
-  return (
-    <div>
-      <label className="block">
-        <span className={LABEL_CLASS}>{label}</span>
-        {children}
-      </label>
-      {hint && !error && <p className="mt-1 text-xs text-[#54514C]">{hint}</p>}
-      {error && <p role="alert" className={ERROR_CLASS}>{error}</p>}
-    </div>
-  );
-}
-
-function EventChoice({ value, onChange, club = 'No event, for the club itself' }: { value: string; onChange: (id: string) => void; club?: string }) {
-  const projects = useKitchenStore((state) => state.projects);
-  return (
-    <select value={value} onChange={(event) => onChange(event.target.value)} className={FIELD_CLASS}>
-      <option value="">{club}</option>
-      {projects.map((project) => (
-        <option key={project.id} value={project.id}>
-          {project.name}
-        </option>
-      ))}
-    </select>
-  );
-}
-
-const Money = ({ value, onChange }: { value: string; onChange: (text: string) => void }) => (
-  <input inputMode="decimal" autoComplete="off" value={value} onChange={(event) => onChange(event.target.value)} className={`${FIELD_CLASS} font-mono`} />
-);
-
-const Actions = ({ busy, label, onClose }: { busy: boolean; label: string; onClose: () => void }) => (
-  <DialogActions>
-    <Button variant="outline" size="sm" onClick={onClose}>
-      Cancel
-    </Button>
-    <Button type="submit" size="sm" loading={busy}>
-      {label}
-    </Button>
-  </DialogActions>
-);
-
-/** Sends once at a time, and closes only when it worked, so nothing typed is lost. */
-function useSending(onClose: () => void) {
-  const [busy, setBusy] = useState(false);
-  return {
-    busy,
-    send: async (work: () => Promise<boolean>) => {
-      if (busy) return;
-      setBusy(true);
-      const worked = await work();
-      setBusy(false);
-      if (worked) onClose();
-    },
-  };
-}
 
 interface FormProps {
   desk: TillDesk;
@@ -222,6 +163,12 @@ export function IncomeForm({ desk, onClose }: FormProps) {
   const [from, setFrom] = useState('');
   const [on, setOn] = useState(getTodayIsoDate());
   const [project, setProject] = useState('');
+  const [pledges, setPledges] = useState<Awaited<ReturnType<typeof openPledges>>>([]);
+  const [pledge, setPledge] = useState('');
+  useEffect(() => {
+    // Without it the money can still be written down, only not tied to a sponsor
+    openPledges(club.id).then(setPledges, () => {});
+  }, [club.id]);
   const [tried, setTried] = useState(false);
   const { busy, send } = useSending(onClose);
   const paise = parseRupees(amount);
@@ -230,7 +177,7 @@ export function IncomeForm({ desk, onClose }: FormProps) {
       <form noValidate className="space-y-4" onSubmit={(event) => {
         event.preventDefault();
         setTried(true);
-        if (paise && from.trim() && on) void send(() => desk.act(() => recordIncome(club.id, id, paise, on, from.trim(), project || null), 'Written into the ledger.'));
+        if (paise && from.trim() && on) void send(() => desk.act(() => recordIncome(club.id, id, paise, on, from.trim(), project || null, pledge || null), 'Written into the ledger.'));
       }}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Amount in rupees" error={tried && !paise && AMOUNT}>
@@ -240,6 +187,25 @@ export function IncomeForm({ desk, onClose }: FormProps) {
             <input type="date" value={on} max={getTodayIsoDate()} onChange={(event) => setOn(event.target.value)} className={FIELD_CLASS} />
           </Field>
         </div>
+        {pledges.length > 0 && (
+          <Field label="From a sponsor?">
+            <select value={pledge} className={FIELD_CLASS} onChange={(event) => {
+              const chosen = pledges.find((one) => one.id === event.target.value);
+              setPledge(event.target.value);
+              if (chosen) {
+                setFrom(chosen.name);
+                setProject(chosen.project_id ?? '');
+              }
+            }}>
+              <option value="">No</option>
+              {pledges.map((one) => (
+                <option key={one.id} value={one.id}>
+                  {one.name}, {desk.event(one.project_id)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         <Field label="Where from?" hint="Such as ticket money, a college grant, or what was in the box to begin with." error={tried && !from.trim() && 'Say where it came from.'}>
           <input value={from} maxLength={200} onChange={(event) => setFrom(event.target.value)} className={FIELD_CLASS} />
         </Field>

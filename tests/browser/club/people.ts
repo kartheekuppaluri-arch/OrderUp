@@ -61,11 +61,12 @@ export async function clubWithOrder(title = 'Book the hall'): Promise<TestClub> 
   return { id, slug, owner, project };
 }
 
-export async function joined(club: TestClub, name: string): Promise<Person> {
+export async function joined(club: TestClub, name: string): Promise<Person & { member: string }> {
   const who = await person(name);
   const made = await club.owner.db.rpc('create_invitation', { p_club: club.id });
   if (made.error) throw made.error;
   const { error } = await who.db.rpc('accept_invitation', { p_token: (made.data as { token: string }).token, p_name: name });
   if (error) throw error;
-  return who;
+  const { data } = await who.db.from('members').select('id').eq('club_id', club.id).eq('user_id', who.id).single();
+  return { ...who, member: data!.id as string };
 }

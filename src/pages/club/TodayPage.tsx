@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Lines, OrderLine } from '@/components/club/event/OrderLine';
 import { ForYou } from '@/components/club/ForYou';
+import { SponsorsToday } from '@/components/club/sponsors/parts';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { useKitchenPath } from '@/components/layout/kitchenPath';
 import { Button } from '@/components/shared/Button';
@@ -60,6 +61,7 @@ export function TodayPage() {
         }
       />
       <ForYou />
+      <SponsorsToday />
 
       <div className="grid gap-x-12 gap-y-9 lg:grid-cols-[3fr_2fr]">
         <section aria-labelledby="hands-heading" className="min-w-0">

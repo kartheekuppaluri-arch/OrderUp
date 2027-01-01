@@ -126,3 +126,19 @@ production-verified.
 - Payments, bank details, several currencies, and limits above which two approvals are needed.
 - Files nobody attached in the end stay in storage, private, until someone cleans them up.
 - An expense sent in by someone else for a person without an account can only be corrected by who sent it.
+
+## Phase 5: Sponsors
+
+Implemented and locally tested. Not externally configured or production-verified.
+
+| Done when | How it is checked |
+| --- | --- |
+| Estimated, pledged and received money are never added together | `sponsors.test.ts` (unit), and the page shows them side by side with what each one means |
+| Every promise leads to a real order, and a late order puts its promise at risk | `sponsors.test.ts` (both): made together or not at all, and seven cases of risk; `sponsors.spec.ts` follows one from promise to served |
+| A report for one sponsor can be sent as a single page | `sponsors.spec.ts` prints it and counts the pages, and looks for anything internal. That is a report with one promise; a very long list, or several large photos, can take more |
+
+### Not built, on purpose or not yet
+
+- Sending emails to sponsors. The report is copied or saved as a PDF and sent by a person.
+- Own pipeline stages, tags, payment schedules with several dates, and approval of proof by a second person.
+- Files that were sent but never attached stay in storage, private, as with receipts.
